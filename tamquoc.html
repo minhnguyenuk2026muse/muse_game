@@ -646,10 +646,12 @@ function renderPanel() {
         </div>
         <label style="font-weight:700">🎖️ Danh tướng cầm quân</label>
         <select id="atkGeneral" style="margin:6px 0 12px">
-          <option value="">— Không có tướng —</option>
+          <option value="">${S.generals.length === 0 ? "— Chưa chiêu mộ tướng nào —" : freeGens.length === 0 ? "— Tướng đang cầm quân hết rồi —" : "— Không có tướng —"}</option>
           ${freeGens.map(rec => { const g = genById(rec.id);
             return `<option value="${g.id}" ${draft && draft.general === g.id ? "selected" : ""}>${g.icon} ${g.name} Lv${rec.level} · ${g.skill} (${g.desc})</option>`; }).join("")}
         </select>
+        ${S.generals.length === 0 ? `<div class="report">🎖️ Chị chưa có danh tướng nào. Vào tab <b>Danh tướng</b> chiêu mộ Quan Vũ, Triệu Vân… rồi quay lại chọn tướng cầm quân nhé!
+          <button class="small" data-goto-generals style="margin-left:8px">🎖️ Đi chiêu mộ tướng</button></div>` : ""}
         <div style="display:flex;gap:9px;flex-wrap:wrap">
           <button data-attack="raid">🏴‍☠️ Cướp bóc</button>
           <button data-attack="conquer">🚩 Chiếm thành (cần ≥12 quân sống sót)</button>
@@ -714,9 +716,15 @@ function renderChat() {
     `<div style="clear:both"></div>`;
   box.scrollTop = box.scrollHeight;
 }
-function render() { renderRes(); drawMap(); renderPanel(); }
+function render() {
+  renderRes(); drawMap();
+  const ae = document.activeElement;
+  if (ae && ["atkInfantry","atkArcher","atkCavalry","atkSiege","atkGeneral"].includes(ae.id)) return;
+  renderPanel();
+}
 
 // ---------- Hành động ----------
+document.addEventListener("change", e => { if (e.target.id === "atkGeneral") e.target.blur(); });
 document.addEventListener("input", e => {
   if (["atkInfantry","atkArcher","atkCavalry","atkSiege","atkGeneral"].includes(e.target.id)) {
     atkDraft = { infantry: $("atkInfantry").value, archer: $("atkArcher").value,
@@ -725,6 +733,7 @@ document.addEventListener("input", e => {
   }
 });
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-goto-generals]")) { S.tab = "generals"; render(); return; }
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) { S.tab = tabBtn.dataset.tab; render(); return; }
   const recallBtn = e.target.closest("[data-recall]");
