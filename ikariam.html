@@ -351,11 +351,13 @@ function fleetArrives(fleet) {
       const capacity = r.survivors * 26 + (fleet.ships || 0) * 120;
       const loot = Math.min(target.loot, capacity);
       target.loot -= loot; fleet.loot = loot;
+      const willConquer = fleet.mission === "conquer" && r.survivors >= 12;
       report("🏆 Thắng trận ở " + target.name + "! Mất " + r.atkLoss + " quân, địch mất " + r.defLoss +
-        ". Cướp được " + fmt(loot) + " tài nguyên. " + r.survivors + " quân còn sống đang lên thuyền về nhà, tới nơi sau " + fleet.total + " giây.", "win");
-      if (fleet.mission === "conquer" && r.survivors >= 12) {
+        ". Cướp được " + fmt(loot) + " tài nguyên." +
+        (willConquer ? "" : " " + r.survivors + " quân còn sống đang lên thuyền về nhà, tới nơi sau " + fleet.total + " giây."), "win");
+      if (willConquer) {
         const wasMarlowe = target.owner === "marlowe", wasCapital = target.capital;
-        target.owner = "player"; target.garrison = r.survivors;
+        target.owner = "player"; target.garrison = r.survivors; target.garrisonArmy = { ...fleet.troops };
         target.level = Math.max(1, target.level);
         fleet.troops = { hoplite: 0, archer: 0, catapult: 0 };
         report("🚩 ĐÃ CHIẾM " + target.name + "! Đảo này giờ là của Aria. " + r.survivors + " quân ở lại giữ thành (không trở về), thuyền trống đang quay về cảng.", "win");
@@ -570,7 +572,7 @@ function renderRes() {
   $("clock").textContent = "⏳ Ngày " + (1 + Math.floor(S.tick / 180)) + (S.tick < S.truceUntil ? " · 🕊️ Đang hòa hoãn" : "");
   $("scoreboard").innerHTML = `
     <div class="side"><div style="font-size:26px">🟢 Aria</div><div class="big">${myCities().length} thành</div>
-      <div>⚔️ ${totalTroops(S.army)} quân · ⛵ ${S.army.ship} thuyền</div>
+      <div>⚔️ ${totalTroops(S.army)} quân cơ động · 🛡️ ${Math.round(myCities().reduce((s,c)=>s+c.garrison,0))} đồn trú · ⛵ ${S.army.ship} thuyền</div>
       ${S.fleets.filter(f=>f.owner==="player").map(f=>`<div style="font-size:13px;margin-top:4px">⛵ ${f.returning ? "Đang về " + S.cities[f.fromId].name : "Đang tới " + S.cities[f.targetId].name} · ${totalTroops(f.troops)} quân · còn ${f.left} giây</div>`).join("")}</div>
     <div class="vs">VS</div>
     <div class="side"><div style="font-size:26px">🟣 Marlowe</div><div class="big">${aiCities().length} thành</div>
@@ -595,6 +597,9 @@ function renderPanel() {
       Quân đồn trú 🛡️ ${Math.round(c.garrison)} · Tường Lv${c.buildings.wall} ·
       Chiến lợi phẩm có thể cướp ~${fmt(c.loot)}</p>`;
     if (c.owner === "player") {
+      if (Math.floor(c.garrison) > 0)
+        html += `<div class="report">🛡️ Thành này có <b>${Math.floor(c.garrison)} quân đồn trú</b> giữ thành.
+          <button class="small" data-recall="${c.id}" style="margin-left:8px">↩️ Rút quân đồn trú về quân đội</button></div>`;
       html += Object.entries(BUILDINGS).map(([key, b]) => {
         const lv = c.buildings[key], cost = buildingCost(key, lv + 1);
         return `<div class="row"><span class="icon">${b.icon}</span>
@@ -682,6 +687,21 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => {
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) { S.tab = tabBtn.dataset.tab; render(); return; }
+  const recallBtn = e.target.closest("[data-recall]");
+  if (recallBtn) {
+    const c = S.cities[+recallBtn.dataset.recall];
+    let n = Math.floor(c.garrison);
+    if (c.garrisonArmy) {
+      for (const u of ["hoplite", "archer", "catapult"]) {
+        const take = Math.min(n, c.garrisonArmy[u] || 0);
+        S.army[u] += take; n -= take;
+      }
+      if (n > 0) S.army.hoplite += n;
+    } else S.army.hoplite += n;
+    report("↩️ Đã rút " + Math.floor(c.garrison) + " quân đồn trú ở " + c.name + " về quân đội cơ động.", "");
+    c.garrison = 0; c.garrisonArmy = null;
+    save(); render(); return;
+  }
   const buildBtn = e.target.closest("[data-build]");
   if (buildBtn) {
     const c = S.cities[S.selected], key = buildBtn.dataset.build;
