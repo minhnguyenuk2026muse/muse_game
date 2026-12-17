@@ -581,7 +581,10 @@ function buildingCost(key, level) {
   for (const [k, v] of Object.entries(base)) cost[k] = Math.round(v * Math.pow(1.55, level - 1));
   return cost;
 }
+let atkDraft = null, atkDraftTarget = null;
 function renderPanel() {
+  const focusId = document.activeElement && document.activeElement.id;
+  const focusSel = focusId && document.activeElement.selectionStart;
   const c = S.cities[S.selected];
   const panel = $("panel");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
@@ -606,9 +609,9 @@ function renderPanel() {
         <p class="hint">Thời gian hành quân ~${dist} giây. Cần thuyền chở quân (mỗi thuyền chở 15 quân) — bạn có ⛵ ${S.army.ship}.
         ${S.research.sailing ? "" : "<b>Chưa nghiên cứu Hàng hải thì chưa đóng thêm thuyền được!</b>"}</p>
         <div class="attack-grid">
-          <label>🛡️ Hoplite (có ${S.army.hoplite})</label><input type="number" id="atkHoplite" min="0" max="${S.army.hoplite}" value="${Math.min(S.army.hoplite, 25)}">
-          <label>🏹 Cung thủ (có ${S.army.archer})</label><input type="number" id="atkArcher" min="0" max="${S.army.archer}" value="${S.army.archer}">
-          <label>☄️ Máy bắn đá (có ${S.army.catapult})</label><input type="number" id="atkCatapult" min="0" max="${S.army.catapult}" value="${S.army.catapult}">
+          <label>🛡️ Hoplite (có ${S.army.hoplite})</label><input type="number" id="atkHoplite" min="0" max="${S.army.hoplite}" value="${atkDraft && atkDraftTarget === c.id ? atkDraft.hoplite : Math.min(S.army.hoplite, 25)}">
+          <label>🏹 Cung thủ (có ${S.army.archer})</label><input type="number" id="atkArcher" min="0" max="${S.army.archer}" value="${atkDraft && atkDraftTarget === c.id ? atkDraft.archer : S.army.archer}">
+          <label>☄️ Máy bắn đá (có ${S.army.catapult})</label><input type="number" id="atkCatapult" min="0" max="${S.army.catapult}" value="${atkDraft && atkDraftTarget === c.id ? atkDraft.catapult : S.army.catapult}">
         </div>
         <div style="display:flex;gap:9px;flex-wrap:wrap">
           <button data-attack="raid">🏴‍☠️ Cướp bóc</button>
@@ -651,6 +654,10 @@ function renderPanel() {
       (S.reports.length ? S.reports.map(r => `<div class="report ${r.cls}">${r.text}</div>`).join("")
                         : `<p class="hint">Chưa có báo cáo nào.</p>`);
   }
+  if (focusId && $(focusId)) {
+    const el = $(focusId); el.focus();
+    try { el.setSelectionRange(focusSel, focusSel); } catch (e) {}
+  }
 }
 function renderChat() {
   const box = $("chatbox");
@@ -661,6 +668,15 @@ function renderChat() {
   box.scrollTop = box.scrollHeight;
 }
 function render() { renderRes(); drawMap(); renderPanel(); }
+
+document.addEventListener("input", e => {
+  if (["atkHoplite", "atkArcher", "atkCatapult"].includes(e.target.id)) {
+    atkDraft = {
+      hoplite: $("atkHoplite").value, archer: $("atkArcher").value, catapult: $("atkCatapult").value,
+    };
+    atkDraftTarget = S.selected;
+  }
+});
 
 // ---------- Hành động ----------
 document.addEventListener("click", e => {
