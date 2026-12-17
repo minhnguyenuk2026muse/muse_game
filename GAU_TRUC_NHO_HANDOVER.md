@@ -29,12 +29,14 @@
 
 ## 4. Phong cách & trụ nội dung (Aria chốt lại 17/12/2026)
 
-Aria xem bản tập 1 đầu tiên (hình tĩnh + zoom chậm) và chê "chỉ có 1 hình, không sống động", yêu cầu: **"làm giống Tom & Jerry"** — tức hài **slapstick truy đuổi thị giác** kiểu phim câm. Chỉ lấy cảm hứng phong cách, **tuyệt đối không dùng nhân vật/nhạc/hình ảnh bản quyền Tom & Jerry**.
+Aria xem bản tập 1 đầu tiên (hình tĩnh + zoom chậm) và chê "chỉ có 1 hình, không sống động", yêu cầu: **"làm giống Tom & Jerry"** — hài **slapstick truy đuổi thị giác**. Nhưng bản 2 slapstick không lời lại bị chê **"không có nội dung gì"**. Bài học chốt lại: cần **cả hai** — nội dung rõ ràng VÀ chuyển động sống động. Chỉ lấy cảm hứng phong cách Tom & Jerry, **tuyệt đối không dùng nhân vật/nhạc/hình ảnh bản quyền**.
+
+**CÔNG THỨC BẮT BUỘC cho mọi tập (bản 3 trở đi): câu chuyện 3 hồi + mục tiêu rõ ngay từ đầu + thoại/giọng kể nữ tiếng Việt dẫn chuyện xuyên suốt (lời khớp hành động, nêu rõ mục tiêu và bài học) + bài học/kiến thức nói rõ ở cuối + câu đố/kêu gọi tập sau + chuyển động slapstick truy đuổi thật trong khung.** Cấu trúc: (a) mở đầu nêu sự cố và mục tiêu; (b) giữa: 2–3 lần thử thất bại hài hước có nguyên nhân–kết quả, mỗi lần nhân vật rút ra điều gì đó; (c) cao trào: nghĩ ra cách, phối hợp giải quyết; kết: bài học + câu đố tập sau. Cấm cả hai cực đoan: hình tĩnh zoompan và gag không lời không cốt truyện.
 
 Chuẩn phong cách từ nay:
 - Truy đuổi/rượt đuổi liên tục, gag thị giác dồn dập: trượt vỏ chuối, đâm bong bóng nảy ngược, bị bong bóng khổng lồ nuốt rồi lăn như bánh xe, voi thổi bay khủng long, thỏ nhảy qua đầu gấu trúc, sao quay đầu khi choáng, nhân vật bị ép dẹt rồi bật lại.
 - Biểu cảm phóng đại, **squash-and-stretch mạnh**, tốc độ nhanh, **cắt cảnh 1–3 giây**, camera pan nhanh theo hành động, parallax nhiều lớp, bong bóng/sao/confetti trôi liên tục.
-- **Ít hoặc không giọng kể:** chủ yếu nhạc nền hài nhộn đồng bộ hành động + hiệu ứng cartoon (boing, bốp, vèo, trượt ngã, còi trượt). Nếu giữ giọng, chỉ vài câu ngắn.
+- **Thoại dẫn chuyện xuyên suốt:** giọng kể nữ tiếng Việt (TTS) hoặc thoại nhân vật phân vai, lời khớp hành động trên hình; nhạc hài + hiệu ứng cartoon (boing, bốp, vèo, còi trượt) nằm dưới giọng kể, không át lời.
 - An toàn trẻ em: ngã đau kiểu cartoon, không thương tích, không bạo lực thật, nhân vật luôn bật dậy vui vẻ.
 
 Ba trụ nội dung, trong đó hài truy đuổi là trụ chính:
@@ -55,10 +57,10 @@ Mỗi tập một chuỗi gag mới, không lặp lại tập đã đăng.
 
 Công cụ tạo video chuyển động thật bị chặn theo khu vực của tài khoản (lỗi 403, không retry được) — **không dùng lại**. Cũng **không** dựng kiểu hình tĩnh + zoompan chậm giữ cảnh ~10 giây nữa (Aria đã chê). Quy trình chuẩn:
 
-1. **Kịch bản gag:** chia tập thành các gag 4–6 giây (truy đuổi, trượt ngã, nảy ngược, thổi bay, ép dẹt...), cắt cảnh nền 1–3 giây, hook ngay giây đầu.
+1. **Kịch bản 3 hồi có thoại:** viết lời dẫn từng đoạn cảnh (mỗi đoạn 7–11 giây), TTS tiếng Việt từng đoạn để khớp thời lượng cảnh với lời; gag slapstick nằm trong từng đoạn, cắt cảnh nền 2–4 giây, hook + mục tiêu ngay giây đầu. Script mẫu bản 3: `~/workspace/gau-truc-nho/ep01-v3/render_v3.py` + `script.txt`.
 2. **Sprite nhân vật:** tạo hình toàn thân từng nhân vật trên nền magenta thuần (#FF00FF) bằng công cụ tạo ảnh (tham chiếu `gau-truc-nho-avatar.jpg` cho gấu trúc), tách nền bằng chromakey (lưu ý tính khoảng cách màu bằng float, tránh tràn số nguyên), cắt bounding box. Sprite sẵn có: `~/workspace/gau-truc-nho/ep01-v2/sprite-{panda,rabbit,elephant,dino}.png`.
 3. **Hoạt hình frame-by-frame bằng PIL:** nền cảnh pan nhanh + parallax; nhân vật di chuyển thật trong khung (chạy qua lại, nhảy/nảy bounce, squash-and-stretch, xoay khi lăn/trượt ngã, lật hướng), bong bóng bay/vỡ, sao choáng quay đầu, speed lines, confetti. Script mẫu: `~/workspace/gau-truc-nho/ep01-v2/render_slapstick.py` (1280×720, 30fps, 60 giây, 10 gag).
-4. **Âm thanh phim câm hài:** nhạc nền gốc vui nhộn (tự tổng hợp, không dùng nhạc bản quyền) + hiệu ứng cartoon đồng bộ gag (boing/bốp/vèo/còi trượt/va chạm). Không giọng kể, hoặc tối đa vài câu ngắn.
+4. **Âm thanh:** giọng kể nữ tiếng Việt là lớp chính; nhạc nền gốc vui nhộn (tự tổng hợp, không dùng nhạc bản quyền) + hiệu ứng cartoon đồng bộ gag ở âm lượng thấp dưới giọng kể.
 5. **Kiểm chứng chuyển động trước khi publish:** trích frame cách nhau 1 giây, xác nhận vị trí/pose nhân vật thay đổi rõ rệt giữa các frame (so sánh pixel/nhìn trực tiếp montage).
 6. Xuất MP4 H.264 + AAC (ngang 1280×720 hoặc 1920×1080; Shorts dọc 1080×1920 cùng kỹ thuật), lưu theo ngày trong `~/workspace/gau-truc-nho/`, ghi tiêu đề đã đăng tránh trùng.
 
@@ -77,7 +79,8 @@ Công cụ tạo video chuyển động thật bị chặn theo khu vực của 
 |---|---|---|
 | 17/12/2026 | Shorts: Vì Sao Gấu Trúc Chỉ Ăn Tre? 🐼 Bí Mật Ngón Tay Cái Giả | https://youtube.com/shorts/B2_r-lf0ls0 |
 | 17/12/2026 | Tập 1 (bản cũ hình tĩnh, Aria chê không sống động — đã chuyển Private) | https://youtu.be/BGWMhZgUboU |
-| 17/12/2026 | Tập 1 bản slapstick làm lại (60 giây, hài truy đuổi, không giọng kể) | https://youtu.be/0_dNnv8Eh5s |
+| 17/12/2026 | Tập 1 bản 2 slapstick (60 giây, hài truy đuổi, không giọng kể — Aria chê "không có nội dung", chuyển Private khi bản 3 lên sóng) | https://youtu.be/0_dNnv8Eh5s |
+| 17/12/2026 | Tập 1 bản 3 (câu chuyện 3 hồi + thoại dẫn + bài học + slapstick, ~74 giây) | _đang publish, cập nhật link sau_ |
 
 Câu đố đang treo từ Shorts đầu: "Mỗi ngày gấu trúc ăn bao nhiêu ki-lô-gam tre?" — tập khoa học tiếp theo cần trả lời (khoảng 12–38 kg tre/ngày tùy nguồn; nói "hơn 10 kg" cho an toàn) rồi mới đố câu mới.
 
