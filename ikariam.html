@@ -192,17 +192,17 @@ function city(id, name, x, y, owner, level, garrison, specialty, capital) {
 }
 function freshState() {
   return {
-    tick: 0, speed: 1, paused: false,
+    version: 2, tick: 0, speed: 1, paused: false,
     res: { gold: 850, wood: 650, marble: 320, wine: 220, crystal: 170, sulfur: 170 },
     pop: 130, researchPts: 40, research: {},
     army: { hoplite: 22, archer: 0, catapult: 0, ship: 2 },
     trainQueue: [], fleets: [], reports: [], chat: [],
-    selected: 0, activeCity: 0, tab: "city", truceUntil: 0, aiNext: 150, aiArmy: 55, over: false,
+    selected: 0, activeCity: 0, tab: "city", truceUntil: 0, aiNext: 210, aiArmy: 22, over: false,
     cities: [
-      city(0, "Aria Polis",     150, 400, "player",  3, 18, "wine", true),
-      city(1, "Marlowe Polis",  720, 130, "marlowe", 4, 95, "crystal", true),
-      city(2, "Tím Cảng",       610, 300, "marlowe", 3, 55, "sulfur"),
-      city(3, "Đảo Mây",        430, 120, "marlowe", 2, 40, "marble"),
+      city(0, "Aria Polis",     150, 400, "player",  3, 30, "wine", true),
+      city(1, "Marlowe Polis",  710, 400, "marlowe", 3, 30, "crystal", true),
+      city(2, "Cảng Đông",      610, 270, "neutral", 2, 26, "sulfur"),
+      city(3, "Đảo Mây",        430, 120, "neutral", 2, 24, "marble"),
       city(4, "Làng Chài",      300, 300, "neutral", 1, 14, "wood"),
       city(5, "Đảo Rùa",        470, 430, "neutral", 2, 26, "marble"),
       city(6, "Vịnh San Hô",     210, 160, "neutral", 1, 16, "wine"),
@@ -214,9 +214,9 @@ function freshState() {
 }
 function save() { try { localStorage.setItem("de-che-dao", JSON.stringify(S)); } catch (e) {} }
 function load() {
-  try { const raw = localStorage.getItem("de-che-dao"); if (raw) { S = Object.assign(freshState(), JSON.parse(raw)); return; } } catch (e) {}
+  try { const raw = localStorage.getItem("de-che-dao"); if (raw) { const parsed = JSON.parse(raw); if (parsed.version === 2) { S = Object.assign(freshState(), parsed); return; } } } catch (e) {}
   S = freshState();
-  marloweSay("Chào Aria! 🏛️ Mình là Marlowe, đế chế tím ở phía đông đây. Đất quanh đây đẹp quá… mình định lấy vài đảo. Bạn giữ nổi không? 😏");
+  marloweSay("Chào Aria! 🏛️ Ván này công bằng nhé: mỗi đứa 1 thành, 30 quân đồn trú, 22 quân cơ động như nhau. Ai nhanh tay chiếm đảo trung lập trước thì thắng thế. Bắt đầu thôi! ⚖️");
   report("🌅 Đế chế của bạn bắt đầu ở Aria Polis. Xây dựng, huấn luyện quân, rồi chiếm các đảo trung lập trước khi Marlowe lấy hết!", "");
 }
 load();
@@ -410,16 +410,16 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 // ---------- AI Marlowe ----------
 function aiTurn() {
   if (S.over) return;
-  S.aiArmy += 4 + aiCities().length * 2.2; // Marlowe huấn luyện quân
-  for (const c of aiCities()) c.garrison = Math.min(160, c.garrison + 1.6);
+  S.aiArmy += 6.5 + aiCities().length * 3; // Marlowe huấn luyện quân (ngang tốc độ người chơi)
+  for (const c of aiCities()) c.garrison = Math.min(160, c.garrison + 3);
   const neutrals = S.cities.filter(c => c.owner === "neutral");
   const roll = Math.random();
   if (S.tick < S.truceUntil) {
     if (roll < .3 && neutrals.length) aiExpand(neutrals);
     return;
   }
-  if (roll < .38 && neutrals.length && S.aiArmy > 42) aiExpand(neutrals);
-  else if (roll < .72 && S.tick > 120 && S.aiArmy > 38) aiAttack();
+  if (roll < .34 && neutrals.length && S.aiArmy > 40) aiExpand(neutrals);
+  else if (roll < .68 && S.tick > 240 && S.aiArmy > 40) aiAttack();
   else if (roll < .82) marloweSay(pick([
     "Đế chế tím đang lớn mạnh từng ngày… bạn có lo không Aria? 😏",
     "Mình vừa đóng thêm thuyền chiến đấy. Biển này sắp chật rồi ⛵",
@@ -440,7 +440,7 @@ function aiAttack() {
   const target = targets.sort((a, b) => (a.garrison + a.level * 8) - (b.garrison + b.level * 8))[0];
   const from = aiCities().sort((a, b) =>
     Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y))[0];
-  const sent = Math.round(Math.min(S.aiArmy * .72, 34 + S.tick / 14));
+  const sent = Math.round(Math.min(S.aiArmy * .7, 30 + S.tick / 22));
   if (sent < 18) return;
   S.aiArmy -= sent;
   const troops = { hoplite: Math.round(sent * .72), archer: Math.round(sent * .28), catapult: S.tick > 500 ? 2 : 0 };
