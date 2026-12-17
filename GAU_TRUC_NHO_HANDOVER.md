@@ -76,8 +76,8 @@ Công cụ tạo video chuyển động thật bị chặn theo khu vực của 
 | Ngày | Phim | Link |
 |---|---|---|
 | 17/12/2026 | Shorts: Vì Sao Gấu Trúc Chỉ Ăn Tre? 🐼 Bí Mật Ngón Tay Cái Giả | https://youtube.com/shorts/B2_r-lf0ls0 |
-| 17/12/2026 | Tập 1 (bản cũ hình tĩnh, Aria chê không sống động — chuyển Private khi bản slapstick lên sóng) | https://youtu.be/BGWMhZgUboU |
-| 17/12/2026 | Tập 1 bản slapstick làm lại (60 giây, hài truy đuổi, không giọng kể) | _đang publish, cập nhật link sau_ |
+| 17/12/2026 | Tập 1 (bản cũ hình tĩnh, Aria chê không sống động — đã chuyển Private) | https://youtu.be/BGWMhZgUboU |
+| 17/12/2026 | Tập 1 bản slapstick làm lại (60 giây, hài truy đuổi, không giọng kể) | https://youtu.be/0_dNnv8Eh5s |
 
 Câu đố đang treo từ Shorts đầu: "Mỗi ngày gấu trúc ăn bao nhiêu ki-lô-gam tre?" — tập khoa học tiếp theo cần trả lời (khoảng 12–38 kg tre/ngày tùy nguồn; nói "hơn 10 kg" cho an toàn) rồi mới đố câu mới.
 
