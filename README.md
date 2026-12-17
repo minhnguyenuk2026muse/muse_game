@@ -1,6 +1,9 @@
-# Thao Thiết — Đấu Trường Đồng
+# Muse Game
 
-Game web mini đấu boss Thao Thiết (Taotie), chạy thẳng trong trình duyệt — không cần cài đặt hay build.
+Hai game web mini chạy thẳng trong trình duyệt — không cần cài đặt hay build.
+
+- **🌻 Nông Trại Vui Vẻ** (`farm.html`): trồng cây, tưới nước, nuôi thú, thu hoạch và bán nông sản kiếm tiền mua giống mới. Cây và thú đều bắt đầu từ nhỏ, phải chăm sóc và chờ thời gian mới lớn lên được. Game tự lưu tiến trình.
+- **Thao Thiết — Đấu Trường Đồng** (`index.html`): game đấu boss Thao Thiết (Taotie).
 
 ## Chơi thử
 

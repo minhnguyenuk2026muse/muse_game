@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nông Trại Vui Vẻ — Trồng cây, nuôi thú, kiếm tiền</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #8ed8ff 0%, #c9f2ff 34%, #a8e063 34.2%, #56ab2f 100%);
+    min-height: 100vh; color: #2d3a1e; padding: 14px 12px 40px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { text-align: center; padding: 10px 0 4px; position: relative; }
+  h1 { font-size: clamp(30px, 6vw, 52px); color: #fff; text-shadow: 0 3px 0 #3e7d1e, 0 6px 18px rgba(0,0,0,.25); letter-spacing: .5px; }
+  .sub { color: #1f4d0d; font-weight: 600; margin-top: 4px; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .sun { position: absolute; right: 4%; top: 0; font-size: 54px; animation: spin 24s linear infinite; }
+  .house { position: absolute; left: 3%; top: 6px; font-size: 52px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hud {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 12px;
+  }
+  .pill {
+    background: rgba(255,255,255,.92); border: 3px solid #7a4a21; border-radius: 999px;
+    padding: 8px 18px; font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 #7a4a21;
+  }
+  .pill small { display: block; font-size: 11px; font-weight: 700; color: #7a6a4a; text-transform: uppercase; letter-spacing: .6px; }
+  .goal { text-align: center; font-weight: 700; color: #274d12; background: rgba(255,248,220,.9);
+    border-radius: 12px; padding: 8px 14px; max-width: 720px; margin: 0 auto 16px; border: 2px dashed #b8860b; }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .sun,.house{display:none;} }
+  .card {
+    background: rgba(255,253,245,.96); border: 3px solid #7a4a21; border-radius: 20px;
+    padding: 16px; box-shadow: 0 8px 24px rgba(46,80,20,.28); margin-bottom: 16px;
+  }
+  .card h2 { font-size: 22px; margin-bottom: 4px; }
+  .hint { font-size: 14px; color: #6b5d43; margin-bottom: 12px; line-height: 1.45; }
+  .plots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .plots { grid-template-columns: repeat(3, 1fr); } }
+  .plot {
+    position: relative; aspect-ratio: 1 / 1.08; border-radius: 16px; cursor: pointer; overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg, #8a5a2b 0 14px, #7a4a21 14px 28px);
+    border: 3px solid #5d3a17; transition: transform .12s, box-shadow .12s; user-select: none;
+  }
+  .plot:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+  .plot.wet { background: repeating-linear-gradient(0deg, #5d3a17 0 14px, #4c2f12 14px 28px); }
+  .plot .plant {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    transition: font-size .5s; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35));
+  }
+  .plot.mature .plant { animation: bounce 1s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-7px);} }
+  .plot .empty-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color: rgba(255,255,255,.75); font-size: 26px; font-weight: 800; }
+  .bars { position: absolute; left: 7px; right: 7px; bottom: 7px; display: grid; gap: 4px; }
+  .bar { height: 9px; background: rgba(0,0,0,.45); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,.55); }
+  .bar i { display: block; height: 100%; border-radius: 99px; transition: width .4s linear; }
+  .bar .grow { background: linear-gradient(90deg,#7ee787,#2ea043); }
+  .bar .water { background: linear-gradient(90deg,#79c0ff,#1f6feb); }
+  .badge {
+    position: absolute; top: 6px; left: 6px; background: rgba(255,255,255,.94); border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; padding: 3px 8px; color: #4a3517; max-width: calc(100% - 12px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badge.alert { background: #ffe1e1; color: #a40e0e; animation: blink 1s infinite; }
+  .badge.ready { background: #d9f99d; color: #365314; }
+  @keyframes blink { 50% { opacity: .55; } }
+  .pens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .pens { grid-template-columns: repeat(2, 1fr); } }
+  .pen {
+    position: relative; aspect-ratio: 1 / 1.12; border-radius: 16px; cursor: pointer; overflow: hidden; user-select: none;
+    background: linear-gradient(180deg, #b7e48c 0 62%, #8fce5a 62% 100%);
+    border: 4px solid #a9743a; outline: 3px dashed rgba(122,74,33,.55); outline-offset: -10px;
+    transition: transform .12s;
+  }
+  .pen:hover { transform: translateY(-2px); }
+  .pen .animal { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    transition: font-size .6s; filter: drop-shadow(0 5px 3px rgba(0,0,0,.3)); }
+  .pen.adult .animal { animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100%{ transform: rotate(-2deg);} 50%{ transform: rotate(2deg) translateY(-3px);} }
+  .pen .empty-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color: rgba(60,90,30,.65); font-size: 25px; font-weight: 800; }
+  .product {
+    position: absolute; top: 30px; right: 6px; font-size: 27px; background: #fff; border: 2px solid #f0b429;
+    border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    animation: bounce 1s infinite; box-shadow: 0 4px 10px rgba(0,0,0,.25); z-index: 2;
+  }
+  .sell-animal {
+    position: absolute; top: 6px; right: 6px; z-index: 3; border: none; cursor: pointer;
+    background: #f0b429; color: #5a3a00; font-weight: 800; font-size: 11.5px; border-radius: 999px; padding: 4px 8px;
+    box-shadow: 0 2px 0 #b8860b;
+  }
+  .sell-animal:active { transform: translateY(2px); box-shadow: none; }
+  .shop-item {
+    display: flex; align-items: center; gap: 11px; padding: 10px; border: 2px solid #e7dcc3;
+    border-radius: 15px; margin-bottom: 9px; background: #fff; cursor: pointer; transition: all .12s; text-align: left; width: 100%;
+    font: inherit; color: inherit;
+  }
+  .shop-item:hover { border-color: #7a4a21; }
+  .shop-item.selected { border-color: #2ea043; background: #ecfdf3; box-shadow: 0 0 0 3px rgba(46,160,67,.25); }
+  .shop-item .icon { font-size: 34px; width: 46px; text-align: center; flex: none; }
+  .shop-item .info { flex: 1; min-width: 0; }
+  .shop-item .name { font-weight: 800; }
+  .shop-item .desc { font-size: 12.5px; color: #77694f; line-height: 1.35; }
+  .price { font-weight: 900; color: #92600a; white-space: nowrap; }
+  .count { background: #2d3a1e; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 800; }
+  .btn {
+    border: none; cursor: pointer; font: inherit; font-weight: 900; border-radius: 999px; padding: 12px 20px;
+    background: linear-gradient(180deg,#ffd95e,#f0b429); color: #5a3a00; box-shadow: 0 4px 0 #b8860b; width: 100%;
+    font-size: 16px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b8860b; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: #7a4a21; border: 2px solid #d8c9a3; box-shadow: 0 4px 0 #d8c9a3; margin-top: 9px; font-size: 14px; padding: 9px 16px; }
+  .inv-row { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px dashed #e7dcc3; font-weight:700; }
+  .inv-row .icon{font-size:26px;width:36px;text-align:center;}
+  .inv-row .grow{flex:1;}
+  .inv-row button { border:none; cursor:pointer; font:inherit; font-weight:800; background:#dcfce7; color:#166534;
+    border-radius:999px; padding:6px 13px; }
+  .empty-note { color:#8a7a5c; font-size:14px; padding:6px 0; }
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 90px); z-index: 50;
+    background: #2d3a1e; color: #fff; font-weight: 800; padding: 13px 22px; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .3s; max-width: 92vw; text-align: center;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+  .float { position: fixed; z-index: 60; font-weight: 900; color: #f0b429; text-shadow: 0 2px 0 #7a4a21;
+    pointer-events: none; animation: floatUp 1.2s ease-out forwards; font-size: 20px; }
+  @keyframes floatUp { to { transform: translateY(-64px); opacity: 0; } }
+  footer { text-align:center; color:#eaffea; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.4); margin-top: 8px; }
+  footer a { color:#fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="house">🏡</div>
+    <div class="sun">☀️</div>
+    <h1>🌻 Nông Trại Vui Vẻ 🐮</h1>
+    <p class="sub">Trồng cây · Tưới nước · Nuôi thú · Thu hoạch · Bán kiếm tiền</p>
+  </header>
+
+  <div class="hud">
+    <div class="pill"><small>Tiền của bạn</small>🪙 <span id="money">0</span> xu</div>
+    <div class="pill"><small>Thức ăn thú</small>🌾 <span id="feed">0</span> phần</div>
+    <div class="pill"><small>Cấp nông trại</small>⭐ Cấp <span id="level">1</span></div>
+    <div class="pill"><small>Tổng đã kiếm</small>💰 <span id="earned">0</span> xu</div>
+  </div>
+  <div class="goal" id="goal"></div>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>🌱 Ruộng trồng cây</h2>
+        <p class="hint">Chọn hạt giống ở cửa hàng rồi bấm vào ô đất trống để gieo. Cây bắt đầu từ mầm nhỏ xíu,
+        <b>bấm vào cây để tưới nước</b> — đất khô thì cây ngừng lớn. Khi cây chín và nhảy nhót, bấm vào để thu hoạch!</p>
+        <div class="plots" id="plots"></div>
+      </section>
+
+      <section class="card">
+        <h2>🐾 Chuồng nuôi thú</h2>
+        <p class="hint">Mua thú con ở cửa hàng rồi bấm vào chuồng trống để thả vào. Thú cũng bắt đầu từ bé,
+        <b>bấm vào thú để cho ăn</b> — đói thì không lớn được. Thú trưởng thành sẽ cho trứng, sữa, len… bấm vào sản phẩm để thu,
+        hoặc bán luôn cả con thú lấy tiền lớn.</p>
+        <div class="pens" id="pens"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>🛒 Cửa hàng hạt giống</h2>
+        <p class="hint">Bấm vào hạt để chọn, bấm lần nữa để mua thêm. Hạt đã mua nằm trong túi của bạn.</p>
+        <div id="seedShop"></div>
+      </section>
+
+      <section class="card">
+        <h2>🐣 Cửa hàng thú con</h2>
+        <p class="hint">Bấm chọn thú con, rồi bấm vào chuồng trống. Tiền sẽ trừ khi thả thú vào chuồng.</p>
+        <div id="animalShop"></div>
+        <button class="shop-item" id="buyFeed">
+          <span class="icon">🌾</span>
+          <span class="info"><span class="name">Thức ăn cho thú ×5</span>
+          <span class="desc" style="display:block">Mỗi lần cho ăn thú no một lúc và lớn dần lên.</span></span>
+          <span class="price">15 xu</span>
+        </button>
+      </section>
+
+      <section class="card">
+        <h2>🧺 Kho nông sản</h2>
+        <p class="hint">Thu hoạch xong nông sản vào kho. Bán để lấy tiền mua giống và thú mới nhé!</p>
+        <div id="inventory"></div>
+        <button class="btn" id="sellAll" style="margin-top:12px">💰 Bán tất cả nông sản</button>
+        <button class="btn secondary" id="reset">🔄 Chơi lại từ đầu</button>
+      </section>
+    </div>
+  </div>
+
+  <footer>Game tự lưu tiến trình trên trình duyệt của bạn · <a href="index.html">← Chơi game Thao Thiết</a></footer>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const CROPS = {
+  carrot:     { name:"Cà rốt",  icon:"🥕", seed:5,  sell:14, time:30,  yield:2 },
+  tomato:     { name:"Cà chua", icon:"🍅", seed:10, sell:26, time:60,  yield:2 },
+  corn:       { name:"Bắp ngô", icon:"🌽", seed:16, sell:42, time:90,  yield:2 },
+  strawberry: { name:"Dâu tây", icon:"🍓", seed:22, sell:60, time:110, yield:2 },
+  pumpkin:    { name:"Bí ngô",  icon:"🎃", seed:30, sell:88, time:150, yield:1 },
+};
+const ANIMALS = {
+  chicken: { name:"Gà",  baby:"🐣", young:"🐤", adult:"🐔", cost:40,  grow:90,  product:"egg",  productEvery:45, sellAdult:95 },
+  pig:     { name:"Heo", baby:"🐷", young:"🐷", adult:"🐖", cost:90,  grow:180, product:"mushroom", productEvery:90, sellAdult:240 },
+  sheep:   { name:"Cừu", baby:"🐑", young:"🐑", adult:"🐏", cost:120, grow:210, product:"wool", productEvery:100, sellAdult:320 },
+  cow:     { name:"Bò",  baby:"🐄", young:"🐄", adult:"🐄", cost:180, grow:300, product:"milk", productEvery:75, sellAdult:470 },
+};
+const PRODUCTS = {
+  carrot:{name:"Cà rốt",icon:"🥕",sell:14}, tomato:{name:"Cà chua",icon:"🍅",sell:26},
+  corn:{name:"Bắp ngô",icon:"🌽",sell:42}, strawberry:{name:"Dâu tây",icon:"🍓",sell:60},
+  pumpkin:{name:"Bí ngô",icon:"🎃",sell:88}, egg:{name:"Trứng gà",icon:"🥚",sell:12},
+  mushroom:{name:"Nấm rừng",icon:"🍄",sell:30}, wool:{name:"Len cừu",icon:"🧶",sell:45},
+  milk:{name:"Sữa bò",icon:"🥛",sell:35},
+};
+const PLOTS = 12, PENS = 6;
+let S;
+function freshState() {
+  return {
+    money: 120, feed: 6, earned: 0,
+    seeds: { carrot: 4, tomato: 2 },
+    inventory: {},
+    plots: Array(PLOTS).fill(null),
+    pens: Array(PENS).fill(null),
+    selectedSeed: "carrot", selectedAnimal: null,
+    last: Date.now(),
+  };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem("nong-trai-vui-ve");
+    if (raw) { S = Object.assign(freshState(), JSON.parse(raw)); return; }
+  } catch (e) {}
+  S = freshState();
+}
+function save() {
+  S.last = Date.now();
+  try { localStorage.setItem("nong-trai-vui-ve", JSON.stringify(S)); } catch (e) {}
+}
+load();
+
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+let audioCtx = null;
+function beep(freq, dur) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + (dur || .18));
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (dur || .18));
+  } catch (e) {}
+}
+function floatText(x, y, text) {
+  const el = document.createElement("div");
+  el.className = "float"; el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1250);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return sec >= 60 ? Math.floor(sec/60) + "p" + String(sec%60).padStart(2,"0") + "s" : sec + "s";
+}
+function level() { return 1 + Math.floor(S.earned / 500); }
+
+function tick(dt) {
+  for (const p of S.plots) {
+    if (!p || p.growth >= 100) continue;
+    const crop = CROPS[p.crop];
+    if (p.water > 0) {
+      p.growth = Math.min(100, p.growth + dt * 100 / crop.time);
+      p.water = Math.max(0, p.water - dt * 100 / (crop.time * 0.62));
+      if (p.growth >= 100 && !p.announced) { p.announced = true; toast(crop.icon + " " + crop.name + " đã chín, thu hoạch thôi!"); beep(880, .25); }
+    }
+  }
+  for (const a of S.pens) {
+    if (!a) continue;
+    const spec = ANIMALS[a.type];
+    if (a.growth < 100) {
+      if (a.fullness > 0) {
+        a.growth = Math.min(100, a.growth + dt * 100 / spec.grow);
+        a.fullness = Math.max(0, a.fullness - dt * 100 / (spec.grow * 0.55));
+        if (a.growth >= 100 && !a.announced) { a.announced = true; toast(spec.adult + " " + spec.name + " đã trưởng thành rồi!"); beep(660, .3); }
+      }
+    } else if (!a.productReady) {
+      if (a.fullness > 0) {
+        a.productTimer += dt;
+        a.fullness = Math.max(0, a.fullness - dt * 100 / (spec.productEvery * 1.6));
+        if (a.productTimer >= spec.productEvery) {
+          a.productReady = true; a.productTimer = 0;
+          toast(PRODUCTS[spec.product].icon + " " + spec.name + " cho " + PRODUCTS[spec.product].name.toLowerCase() + " rồi, bấm để thu!");
+          beep(990, .25);
+        }
+      }
+    }
+  }
+}
+// Tiến trình khi đóng trang (tối đa 2 tiếng)
+(function offline() {
+  const elapsed = Math.min(7200, (Date.now() - (S.last || Date.now())) / 1000);
+  if (elapsed > 5) { for (let t = 0; t < elapsed; t += 5) tick(Math.min(5, elapsed - t)); }
+})();
+
+function plantStage(p) {
+  const crop = CROPS[p.crop];
+  if (p.growth >= 100) return { icon: crop.icon, size: 62, label: "Chín rồi! Bấm thu hoạch" };
+  if (p.growth < 18) return { icon: "🌱", size: 26, label: "Mầm " + crop.name.toLowerCase() };
+  if (p.growth < 45) return { icon: "🌿", size: 38, label: crop.name + " đang lớn" };
+  if (p.growth < 75) return { icon: "🪴", size: 50, label: crop.name + " lớn nhanh" };
+  return { icon: crop.icon, size: 46, label: crop.name + " sắp chín" };
+}
+function animalStage(a) {
+  const spec = ANIMALS[a.type];
+  if (a.growth >= 100) return { icon: spec.adult, size: 64, label: spec.name + " trưởng thành" };
+  if (a.growth < 40) return { icon: spec.baby, size: 34, label: spec.name + " con bé xíu" };
+  if (a.growth < 75) return { icon: spec.young, size: 48, label: spec.name + " đang lớn" };
+  return { icon: spec.young, size: 56, label: spec.name + " sắp lớn" };
+}
+function animalPrice(a) {
+  const spec = ANIMALS[a.type];
+  return Math.round(spec.cost * 0.6 + (spec.sellAdult - spec.cost * 0.6) * a.growth / 100);
+}
+
+function render() {
+  $("money").textContent = S.money;
+  $("feed").textContent = S.feed;
+  $("earned").textContent = S.earned;
+  $("level").textContent = level();
+  const nextGoal = level() * 500;
+  $("goal").textContent = "🎯 Mục tiêu: kiếm thêm " + (nextGoal - S.earned) + " xu để lên cấp " + (level() + 1) +
+    " · Mẹo: cà rốt lớn nhanh nhất, bò cho sữa bán rất được giá!";
+
+  // Ruộng
+  $("plots").innerHTML = S.plots.map((p, i) => {
+    if (!p) return `<div class="plot" data-plot="${i}"><div class="empty-label">＋</div></div>`;
+    const crop = CROPS[p.crop], st = plantStage(p);
+    const dry = p.growth < 100 && p.water <= 0;
+    const remain = (100 - p.growth) / 100 * crop.time;
+    const badge = p.growth >= 100
+      ? `<div class="badge ready">✅ ${st.label}</div>`
+      : dry ? `<div class="badge alert">💧 Khát nước! Bấm tưới</div>`
+      : `<div class="badge">${st.label} · còn ${fmtTime(remain)}</div>`;
+    return `<div class="plot ${p.water > 25 ? "wet" : ""} ${p.growth >= 100 ? "mature" : ""}" data-plot="${i}">
+      ${badge}<div class="plant" style="font-size:${st.size}px">${st.icon}</div>
+      <div class="bars">
+        <div class="bar"><i class="grow" style="width:${p.growth}%"></i></div>
+        <div class="bar"><i class="water" style="width:${p.water}%"></i></div>
+      </div></div>`;
+  }).join("");
+
+  // Chuồng
+  $("pens").innerHTML = S.pens.map((a, i) => {
+    if (!a) return `<div class="pen" data-pen="${i}"><div class="empty-label">＋</div></div>`;
+    const spec = ANIMALS[a.type], st = animalStage(a);
+    const hungry = a.fullness <= 0;
+    const remain = (100 - a.growth) / 100 * spec.grow;
+    const badge = a.productReady
+      ? `<div class="badge ready">🎁 Có ${PRODUCTS[spec.product].name.toLowerCase()}!</div>`
+      : hungry ? `<div class="badge alert">🍽️ Đói rồi! Bấm cho ăn</div>`
+      : a.growth >= 100 ? `<div class="badge">${st.label}</div>`
+      : `<div class="badge">${st.label} · còn ${fmtTime(remain)}</div>`;
+    return `<div class="pen ${a.growth >= 100 ? "adult" : ""}" data-pen="${i}">
+      ${badge}
+      <button class="sell-animal" data-sell-animal="${i}">Bán ${animalPrice(a)} xu</button>
+      ${a.productReady ? `<div class="product" data-product="${i}">${PRODUCTS[spec.product].icon}</div>` : ""}
+      <div class="animal" style="font-size:${st.size}px">${st.icon}</div>
+      <div class="bars">
+        <div class="bar"><i class="grow" style="width:${a.growth}%"></i></div>
+        <div class="bar"><i class="water" style="width:${a.fullness}%;background:linear-gradient(90deg,#fbbf24,#d97706)"></i></div>
+      </div></div>`;
+  }).join("");
+
+  // Cửa hàng hạt
+  $("seedShop").innerHTML = Object.entries(CROPS).map(([key, c]) => `
+    <button class="shop-item ${S.selectedSeed === key ? "selected" : ""}" data-seed="${key}">
+      <span class="icon">${c.icon}</span>
+      <span class="info"><span class="name">Hạt ${c.name.toLowerCase()}</span>
+      <span class="desc" style="display:block">Lớn trong ${fmtTime(c.time)} · thu ${c.yield} ${c.name.toLowerCase()} · bán ${c.sell} xu/cái</span></span>
+      <span class="count">×${S.seeds[key] || 0}</span>
+      <span class="price">${c.seed} xu</span>
+    </button>`).join("");
+
+  // Cửa hàng thú
+  $("animalShop").innerHTML = Object.entries(ANIMALS).map(([key, a]) => `
+    <button class="shop-item ${S.selectedAnimal === key ? "selected" : ""}" data-animal="${key}">
+      <span class="icon">${a.baby}</span>
+      <span class="info"><span class="name">${a.name} con</span>
+      <span class="desc" style="display:block">Lớn trong ${fmtTime(a.grow)} · cho ${PRODUCTS[a.product].name.toLowerCase()} ${PRODUCTS[a.product].icon} · bán trưởng thành ${a.sellAdult} xu</span></span>
+      <span class="price">${a.cost} xu</span>
+    </button>`).join("");
+
+  // Kho
+  const items = Object.entries(S.inventory).filter(([, n]) => n > 0);
+  $("inventory").innerHTML = items.length ? items.map(([key, n]) => {
+    const p = PRODUCTS[key];
+    return `<div class="inv-row"><span class="icon">${p.icon}</span>
+      <span class="grow">${p.name} ×${n}</span><span>${p.sell * n} xu</span>
+      <button data-sell="${key}">Bán</button></div>`;
+  }).join("") : `<p class="empty-note">Kho đang trống. Trồng cây, nuôi thú rồi thu hoạch nhé! 🌾</p>`;
+  const total = items.reduce((sum, [key, n]) => sum + PRODUCTS[key].sell * n, 0);
+  $("sellAll").disabled = total === 0;
+  $("sellAll").textContent = total ? `💰 Bán tất cả nông sản (+${total} xu)` : "💰 Bán tất cả nông sản";
+}
+
+function earn(amount, x, y) {
+  S.money += amount; S.earned += amount;
+  if (x !== undefined) floatText(x, y, "+" + amount + " xu 🪙");
+  beep(1180, .2);
+}
+
+document.addEventListener("click", e => {
+  const sellAnimalBtn = e.target.closest("[data-sell-animal]");
+  if (sellAnimalBtn) {
+    const i = +sellAnimalBtn.dataset.sellAnimal, a = S.pens[i];
+    if (a && confirm("Bán " + ANIMALS[a.type].name.toLowerCase() + " này lấy " + animalPrice(a) + " xu?")) {
+      earn(animalPrice(a), e.clientX, e.clientY);
+      toast("Đã bán " + ANIMALS[a.type].name.toLowerCase() + "! 🪙");
+      S.pens[i] = null; save(); render();
+    }
+    return;
+  }
+  const productEl = e.target.closest("[data-product]");
+  if (productEl) {
+    const a = S.pens[+productEl.dataset.product];
+    if (a && a.productReady) {
+      const key = ANIMALS[a.type].product;
+      S.inventory[key] = (S.inventory[key] || 0) + 1;
+      a.productReady = false;
+      toast("Thu được " + PRODUCTS[key].icon + " " + PRODUCTS[key].name + " vào kho!");
+      beep(1040, .2); save(); render();
+    }
+    return;
+  }
+  const plotEl = e.target.closest("[data-plot]");
+  if (plotEl) {
+    const i = +plotEl.dataset.plot, p = S.plots[i];
+    if (!p) {
+      const key = S.selectedSeed;
+      if (!key) { toast("Chọn hạt giống ở cửa hàng trước nhé! 🌱"); return; }
+      if ((S.seeds[key] || 0) <= 0) { toast("Hết hạt " + CROPS[key].name.toLowerCase() + " rồi, bấm vào hạt ở cửa hàng để mua thêm!"); beep(220, .2); return; }
+      S.seeds[key]--;
+      S.plots[i] = { crop: key, growth: 0, water: 0, announced: false };
+      toast("Đã gieo " + CROPS[key].icon + " " + CROPS[key].name.toLowerCase() + ". Bấm vào mầm để tưới nước! 💧");
+      beep(520, .15);
+    } else if (p.growth >= 100) {
+      const crop = CROPS[p.crop];
+      S.inventory[p.crop] = (S.inventory[p.crop] || 0) + crop.yield;
+      toast("Thu hoạch " + crop.icon + " ×" + crop.yield + " " + crop.name.toLowerCase() + " vào kho! 🧺");
+      beep(880, .25);
+      S.plots[i] = null;
+    } else {
+      p.water = 100;
+      toast("💧 Đã tưới nước cho " + CROPS[p.crop].name.toLowerCase() + ", cây lớn nhanh nào!");
+      beep(700, .18);
+    }
+    save(); render(); return;
+  }
+  const penEl = e.target.closest("[data-pen]");
+  if (penEl) {
+    const i = +penEl.dataset.pen, a = S.pens[i];
+    if (!a) {
+      const key = S.selectedAnimal;
+      if (!key) { toast("Chọn thú con ở cửa hàng trước nhé! 🐣"); return; }
+      const spec = ANIMALS[key];
+      if (S.money < spec.cost) { toast("Chưa đủ tiền mua " + spec.name.toLowerCase() + " con (" + spec.cost + " xu). Bán nông sản kiếm thêm nhé!"); beep(220, .2); return; }
+      S.money -= spec.cost;
+      S.pens[i] = { type: key, growth: 0, fullness: 0, productReady: false, productTimer: 0, announced: false };
+      toast("Đã thả " + spec.baby + " " + spec.name.toLowerCase() + " con vào chuồng. Bấm vào bé để cho ăn! 🌾");
+      beep(600, .2);
+    } else {
+      if (S.feed <= 0) { toast("Hết thức ăn rồi, mua thêm ở cửa hàng thú con nhé! 🌾"); beep(220, .2); return; }
+      if (a.fullness > 85) { toast(ANIMALS[a.type].name + " đang no căng bụng rồi! 😋"); return; }
+      S.feed--; a.fullness = 100;
+      toast("🌾 Đã cho " + ANIMALS[a.type].name.toLowerCase() + " ăn, bé lớn dần lên!");
+      beep(760, .18);
+    }
+    save(); render(); return;
+  }
+  const seedBtn = e.target.closest("[data-seed]");
+  if (seedBtn) {
+    const key = seedBtn.dataset.seed, c = CROPS[key];
+    if (S.selectedSeed !== key) {
+      S.selectedSeed = key;
+      toast("Đã chọn hạt " + c.name.toLowerCase() + " " + c.icon + " — bấm vào ô đất trống để gieo, hoặc bấm lại vào hạt để mua thêm.");
+    } else {
+      if (S.money < c.seed) { toast("Chưa đủ tiền mua hạt " + c.name.toLowerCase() + "!"); beep(220, .2); return; }
+      S.money -= c.seed; S.seeds[key] = (S.seeds[key] || 0) + 1;
+      toast("Đã mua 1 hạt " + c.name.toLowerCase() + " " + c.icon + " (còn " + S.seeds[key] + " hạt)");
+      beep(980, .15);
+    }
+    save(); render(); return;
+  }
+  const animalBtn = e.target.closest("[data-animal]");
+  if (animalBtn) {
+    const key = animalBtn.dataset.animal;
+    S.selectedAnimal = S.selectedAnimal === key ? null : key;
+    if (S.selectedAnimal) toast("Đã chọn " + ANIMALS[key].name.toLowerCase() + " con " + ANIMALS[key].baby + " — bấm vào chuồng trống để thả vào!");
+    save(); render(); return;
+  }
+  const sellBtn = e.target.closest("[data-sell]");
+  if (sellBtn) {
+    const key = sellBtn.dataset.sell, n = S.inventory[key] || 0;
+    if (n > 0) {
+      earn(PRODUCTS[key].sell * n, e.clientX, e.clientY);
+      toast("Đã bán " + PRODUCTS[key].icon + " ×" + n + " " + PRODUCTS[key].name.toLowerCase() + "!");
+      S.inventory[key] = 0; save(); render();
+    }
+    return;
+  }
+});
+
+$("buyFeed").addEventListener("click", () => {
+  if (S.money < 15) { toast("Chưa đủ 15 xu mua thức ăn!"); beep(220, .2); return; }
+  S.money -= 15; S.feed += 5;
+  toast("Đã mua 5 phần thức ăn 🌾"); beep(980, .15); save(); render();
+});
+$("sellAll").addEventListener("click", e => {
+  let total = 0;
+  for (const [key, n] of Object.entries(S.inventory)) {
+    if (n > 0) { total += PRODUCTS[key].sell * n; S.inventory[key] = 0; }
+  }
+  if (total > 0) { earn(total, e.clientX, e.clientY); toast("Bán hết nông sản, thu về " + total + " xu! 🎉"); save(); render(); }
+});
+$("reset").addEventListener("click", () => {
+  if (confirm("Chơi lại từ đầu? Nông trại hiện tại sẽ bị xóa hết đó!")) {
+    S = freshState(); save(); render(); toast("Nông trại mới tinh! Gieo hạt cà rốt đầu tiên nào 🌱");
+  }
+});
+
+render();
+setInterval(() => { tick(1); render(); }, 1000);
+setInterval(save, 5000);
+window.addEventListener("beforeunload", save);
+if (!localStorage.getItem("nong-trai-welcomed")) {
+  setTimeout(() => toast("Chào mừng tới nông trại! Bấm vào ô đất trống để gieo cà rốt nhé 🥕"), 500);
+  try { localStorage.setItem("nong-trai-welcomed", "1"); } catch (e) {}
+}
+</script>
+</body>
+</html>
