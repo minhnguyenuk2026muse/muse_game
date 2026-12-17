@@ -1,7 +1,8 @@
 # Muse Game
 
-Hai game web mini chạy thẳng trong trình duyệt — không cần cài đặt hay build.
+Các game web mini chạy thẳng trong trình duyệt — không cần cài đặt hay build.
 
+- **🔫 Contra — Jungle** (`contra.html`): game run-and-gun màn rừng rậm kiểu Contra gốc: chạy bắn 8 hướng, nhảy lộn, 1 phát chết, nhặt súng M/S/L/F/B/R, qua cầu, phá tường căn cứ cuối màn. Điều khiển: phím mũi tên chạy/ngắm, `Z` bắn, `X` nhảy, `Enter` bắt đầu. Thử mã huyền thoại ↑↑↓↓←→←→BA ở màn hình chính nhé!
 - **🌻 Nông Trại Vui Vẻ** (`farm.html`): trồng cây, tưới nước, nuôi thú, thu hoạch và bán nông sản kiếm tiền mua giống mới. Cây và thú đều bắt đầu từ nhỏ, phải chăm sóc và chờ thời gian mới lớn lên được. Game tự lưu tiến trình.
 - **Thao Thiết — Đấu Trường Đồng** (`index.html`): game đấu boss Thao Thiết (Taotie).
 

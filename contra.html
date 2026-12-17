@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CONTRA — Jungle Run &amp; Gun</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #05070d radial-gradient(ellipse at 50% -10%, #1c2b4a 0%, #05070d 60%);
+    color: #e8ecf4; font-family: "Courier New", ui-monospace, monospace;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 14px 10px 30px; overflow-x: hidden;
+  }
+  h1 {
+    font-size: clamp(34px, 7vw, 62px); letter-spacing: 10px; font-weight: 900; font-style: italic;
+    color: #ffd23f; text-shadow: 3px 3px 0 #c1272d, 6px 6px 0 #000, 0 0 26px rgba(255,150,0,.45);
+  }
+  .sub { letter-spacing: 3px; color: #9fb4d8; font-size: 13px; margin: 2px 0 12px; text-align: center; }
+  .frame {
+    border: 4px solid #2b3a55; border-radius: 10px; box-shadow: 0 0 0 4px #000, 0 18px 50px rgba(0,0,0,.7), 0 0 60px rgba(40,90,200,.25);
+    line-height: 0; max-width: 100%;
+  }
+  canvas { width: min(960px, 96vw); height: auto; image-rendering: pixelated; background: #000; border-radius: 6px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 14px;
+    font-size: 13.5px; color: #c6d2e8; max-width: 960px; text-align: center; line-height: 1.7;
+  }
+  kbd {
+    background: #1a2438; border: 1px solid #46587a; border-bottom-width: 3px; border-radius: 5px;
+    padding: 1px 7px; font-family: inherit; font-weight: 700; color: #fff;
+  }
+  .touch { display: none; width: min(960px, 96vw); justify-content: space-between; margin-top: 14px; user-select: none; }
+  .touch .cluster { display: flex; gap: 10px; align-items: center; }
+  .tbtn {
+    width: 62px; height: 62px; border-radius: 50%; border: 3px solid #46587a; background: rgba(26,36,56,.9);
+    color: #fff; font-size: 22px; font-weight: 900; font-family: inherit; touch-action: none;
+  }
+  .tbtn:active { background: #c1272d; }
+  .tbtn.big { width: 76px; height: 76px; background: rgba(193,39,45,.9); border-color: #ff8a8a; }
+  @media (pointer: coarse) { .touch { display: flex; } }
+  footer { margin-top: 16px; color: #7d8fb3; font-size: 13px; text-align: center; }
+  footer a { color: #ffd23f; }
+</style>
+</head>
+<body>
+<h1>CONTRA</h1>
+<p class="sub">JUNGLE · RUN &amp; GUN · 1 PHÁT CHẾT NHƯ BẢN GỐC</p>
+<div class="frame"><canvas id="game" width="960" height="540"></canvas></div>
+
+<div class="touch">
+  <div class="cluster">
+    <button class="tbtn" data-key="left">◀</button>
+    <button class="tbtn" data-key="up">▲</button>
+    <button class="tbtn" data-key="down">▼</button>
+    <button class="tbtn" data-key="right">▶</button>
+  </div>
+  <div class="cluster">
+    <button class="tbtn big" data-key="jump">B</button>
+    <button class="tbtn big" data-key="shoot">A</button>
+  </div>
+</div>
+
+<div class="controls">
+  <span><kbd>←</kbd><kbd>→</kbd> chạy</span>
+  <span><kbd>↑</kbd><kbd>↓</kbd> ngắm 8 hướng / ngồi bắn</span>
+  <span><kbd>Z</kbd> hoặc <kbd>J</kbd> bắn</span>
+  <span><kbd>X</kbd> hoặc <kbd>K</kbd> nhảy lộn</span>
+  <span><kbd>Enter</kbd> bắt đầu</span>
+  <span><kbd>P</kbd> tạm dừng</span>
+  <span><kbd>M</kbd> tắt/mở nhạc</span>
+</div>
+<footer>Bản fan-made chạy trên trình duyệt · <a href="farm.html">🌻 Nông Trại Vui Vẻ</a> · <a href="index.html">⚔️ Thao Thiết</a></footer>
+
+<script>
+"use strict";
+const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+const W = 960, H = 540, WORLD = 7300, GRAV = 0.62;
+const keys = {};
+let state = "title"; // title, intro, play, dead, clear, over, pause
+let frame = 0, camera = 0, score = 0, hiScore = +(localStorage.getItem("contra-hi") || 0);
+let lives = 3, shake = 0, stateTimer = 0, bossActive = false, bossDefeated = false;
+let bullets = [], ebullets = [], enemies = [], particles = [], powerups = [], floaters = [];
+let konami = [], konamiDone = false;
+const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+
+// ---------- Âm thanh chiptune ----------
+let AC = null, musicOn = true, musicTimer = 0, noteIdx = 0;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } return AC; }
+function tone(freq, dur, type, vol, slideTo) {
+  if (!audio()) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol || .06, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol) {
+  if (!audio()) return;
+  const len = AC.sampleRate * dur, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter();
+  src.buffer = buf; f.type = "lowpass"; f.frequency.value = 900; g.gain.value = vol || .18;
+  src.connect(f).connect(g).connect(AC.destination); src.start();
+}
+const sfx = {
+  shoot() { tone(920, .07, "square", .035, 240); },
+  eshoot() { tone(420, .1, "sawtooth", .025, 160); },
+  boom() { noise(.45, .22); tone(90, .4, "triangle", .14, 35); },
+  hit() { noise(.16, .14); },
+  power() { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.14,"square",.07), i*70)); },
+  jump() { tone(300, .16, "square", .04, 640); },
+  death() { tone(660, .7, "sawtooth", .08, 60); noise(.5, .16); },
+};
+const BASS = [110,0,110,0,131,0,110,0,98,0,98,0,147,0,131,0];
+const LEAD = [440,0,523,659,0,659,587,523,440,0,392,440,523,0,0,0];
+function musicTick() {
+  if (!musicOn || state !== "play" || !AC) return;
+  if (++musicTimer % 9) return;
+  const i = noteIdx++ % 16;
+  if (BASS[i]) tone(BASS[i], .16, "triangle", .09);
+  if (LEAD[i]) tone(LEAD[i], .14, "square", .028);
+}
+
+// ---------- Địa hình ----------
+const platforms = [];
+function ground(x, w, y) { platforms.push({ x, y: y || 472, w, h: 90, type: "ground" }); }
+function plat(x, y, w) { platforms.push({ x, y, w, h: 16, type: "platform" }); }
+function bridge(x, w) { platforms.push({ x, y: 462, w, h: 14, type: "bridge", hp: 999 }); }
+ground(-100, 1150);            // bờ bắt đầu
+bridge(1050, 420);             // cầu 1 qua sông
+ground(1470, 900);
+plat(1650, 372, 190); plat(1920, 300, 170);
+ground(2370, 620);
+bridge(2990, 520);             // cầu 2
+ground(3510, 980);
+plat(3720, 360, 200); plat(4050, 288, 180); plat(4330, 360, 160);
+ground(4490, 760);
+bridge(5250, 460);             // cầu 3
+ground(5710, 1750);            // tới căn cứ
+plat(5920, 368, 190); plat(6220, 300, 170);
+
+// ---------- Người chơi ----------
+const player = {
+  x: 90, y: 400, vx: 0, vy: 0, w: 26, h: 54, face: 1, onGround: false,
+  crouch: false, weapon: "RIFLE", rapid: false, barrier: 0, invuln: 0,
+  fireCd: 0, anim: 0, dead: false, aimX: 1, aimY: 0,
+};
+const WEAPONS = {
+  RIFLE:   { rate: 13, speed: 11, name: "RIFLE" },
+  M: { rate: 5,  speed: 12, name: "MACHINE GUN" },
+  S: { rate: 15, speed: 11, name: "SPREAD GUN" },
+  L: { rate: 17, speed: 15, name: "LASER" },
+  F: { rate: 11, speed: 9,  name: "FIRE GUN" },
+};
+
+// ---------- Kẻ địch ----------
+let spawnDefs = [];
+function defSpawns() {
+  spawnDefs = [];
+  const add = (type, x, y, opt) => spawnDefs.push(Object.assign({ type, x, y, done: false }, opt || {}));
+  // Lính chạy + lính bắn dọc màn
+  [700, 900, 1250, 1600, 1850, 2150, 2550, 2850, 3200, 3550, 3900, 4200, 4600, 4900, 5150, 5450, 5800, 6050, 6350]
+    .forEach(x => add("runner", x, 420));
+  [1000, 2000, 2700, 3400, 4100, 4750, 5600, 6150].forEach(x => add("shooter", x, 418));
+  add("turret", 1420, 428); add("turret", 2350, 428); add("turret", 3480, 428);
+  add("turret", 4470, 428); add("turret", 5690, 428);
+  add("sniper", 1780, 330); add("sniper", 4140, 246); add("sniper", 6300, 258);
+  add("grenadier", 2280, 418); add("grenadier", 4380, 318); add("grenadier", 5980, 326);
+  // Chim ưng / hộp vũ khí bay (falcon)
+  add("capsule", 820, 190, { item: "M" });
+  add("capsule", 1980, 150, { item: "S" });
+  add("capsule", 3050, 180, { item: "R" });
+  add("capsule", 3980, 140, { item: "L" });
+  add("capsule", 4880, 170, { item: "F" });
+  add("capsule", 5600, 150, { item: "B" });
+  add("capsule", 6400, 160, { item: "S" });
+  // Hộp vũ khí đặt trên mặt đất
+  add("box", 1150, 442, { item: "S" });
+  add("box", 3650, 442, { item: "M" });
+  add("box", 5320, 442, { item: "L" });
+}
+function spawnEnemy(d) {
+  const base = { type: d.type, x: d.x, y: d.y, vx: 0, vy: 0, t: 0, fireCd: 50 + Math.random() * 60, item: d.item };
+  if (d.type === "runner") Object.assign(base, { w: 26, h: 52, hp: 1, score: 100 });
+  if (d.type === "shooter") Object.assign(base, { w: 26, h: 52, hp: 1, score: 200 });
+  if (d.type === "grenadier") Object.assign(base, { w: 26, h: 52, hp: 2, score: 300 });
+  if (d.type === "sniper") Object.assign(base, { w: 30, h: 34, hp: 1, score: 300 });
+  if (d.type === "turret") Object.assign(base, { w: 40, h: 44, hp: 4, score: 500 });
+  if (d.type === "capsule") Object.assign(base, { w: 44, h: 24, hp: 1, score: 500, baseY: d.y });
+  if (d.type === "box") Object.assign(base, { w: 34, h: 30, hp: 1, score: 500 });
+  enemies.push(base);
+}
+
+// ---------- Boss: tường căn cứ ----------
+const boss = { x: 6920, coreHp: 70, coreMax: 70, turrets: [], spawnCd: 0, fireCd: 0 };
+function resetBoss() {
+  boss.coreHp = boss.coreMax; bossActive = false; bossDefeated = false; boss.spawnCd = 0; boss.fireCd = 90;
+  boss.turrets = [
+    { x: boss.x + 26, y: 286, w: 44, h: 44, hp: 16, fireCd: 70 },
+    { x: boss.x + 26, y: 428, w: 44, h: 44, hp: 16, fireCd: 120 },
+  ];
+}
+
+function resetGame() {
+  score = 0; lives = konamiDone ? 30 : 3; camera = 0; frame = 0;
+  bullets = []; ebullets = []; enemies = []; particles = []; powerups = []; floaters = [];
+  defSpawns(); resetBoss();
+  Object.assign(player, { x: 90, y: 400, vx: 0, vy: 0, face: 1, weapon: "RIFLE", rapid: false, barrier: 0, invuln: 0, dead: false });
+  state = "intro"; stateTimer = 150;
+}
+function explode(x, y, n, colors) {
+  for (let i = 0; i < (n || 22); i++) {
+    const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 4.6;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, life: 26 + Math.random() * 30,
+      color: (colors || ["#ffd23f", "#ff7b1c", "#e63946", "#fff3b0"])[i % 4], size: 2 + Math.random() * 5 });
+  }
+}
+function addScore(n, x, y) {
+  const before = Math.floor(score / 20000);
+  score += n;
+  if (Math.floor(score / 20000) > before) { lives++; floaters.push({ x, y: y - 30, text: "1UP!", life: 90, color: "#7ee787" }); sfx.power(); }
+  if (score > hiScore) { hiScore = score; localStorage.setItem("contra-hi", hiScore); }
+}
+
+// ---------- Điều khiển ----------
+addEventListener("keydown", e => {
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  keys[e.key.toLowerCase()] = true; keys[e.key] = true;
+  audio(); if (AC && AC.state === "suspended") AC.resume();
+  if (state === "title") {
+    konami.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    konami = konami.slice(-10);
+    if (JSON.stringify(konami) === JSON.stringify(KONAMI)) {
+      konamiDone = true; sfx.power();
+      floaters.push({ x: W/2 - 120, y: 430, text: "30 LIVES! ↑↑↓↓←→←→BA", life: 200, color: "#7ee787" });
+    }
+  }
+  if (e.key === "Enter" && (state === "title" || state === "over" || state === "clear")) resetGame();
+  if ((e.key === "p" || e.key === "P")) {
+    if (state === "play") state = "pause"; else if (state === "pause") state = "play";
+  }
+  if (e.key === "m" || e.key === "M") musicOn = !musicOn;
+});
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; keys[e.key] = false; });
+document.querySelectorAll(".tbtn").forEach(btn => {
+  const k = btn.dataset.key;
+  const on = e => { e.preventDefault(); audio();
+    if (state === "title" || state === "over" || state === "clear") { resetGame(); return; }
+    keys[k] = true; };
+  const off = e => { e.preventDefault(); keys[k] = false; };
+  btn.addEventListener("touchstart", on, { passive: false });
+  btn.addEventListener("touchend", off, { passive: false });
+  btn.addEventListener("mousedown", on); btn.addEventListener("mouseup", off); btn.addEventListener("mouseleave", off);
+});
+cv.addEventListener("pointerdown", () => {
+  audio(); if (AC && AC.state === "suspended") AC.resume();
+  if (state === "title" || state === "over" || state === "clear") resetGame();
+});
+const left = () => keys["ArrowLeft"] || keys["a"] || keys["left"];
+const right = () => keys["ArrowRight"] || keys["d"] || keys["right"];
+const up = () => keys["ArrowUp"] || keys["w"] || keys["up"];
+const down = () => keys["ArrowDown"] || keys["s"] || keys["down"];
+const shootKey = () => keys["z"] || keys["j"] || keys["shoot"];
+const jumpKey = () => keys["x"] || keys["k"] || keys[" "] || keys["jump"];
+let jumpWas = false;
+
+function solidAt(x, y, w, h) {
+  for (const p of platforms) {
+    if (x + w > p.x && x < p.x + p.w && y + h > p.y && y < p.y + p.h) return p;
+  }
+  return null;
+}
+function moveEntity(e, isPlayer) {
+  e.x += e.vx;
+  const prevBottom = e.y + e.h;
+  e.vy = Math.min(e.vy + GRAV, 15);
+  e.y += e.vy;
+  e.onGround = false;
+  for (const p of platforms) {
+    if (e.x + e.w > p.x + 2 && e.x < p.x + p.w - 2) {
+      if (e.vy >= 0 && prevBottom <= p.y + 14 && e.y + e.h >= p.y) {
+        e.y = p.y - e.h; e.vy = 0; e.onGround = true;
+      }
+    }
+  }
+  if (isPlayer) {
+    e.x = Math.max(camera + 4, Math.min(e.x, WORLD - 60));
+    if (bossActive) e.x = Math.min(e.x, boss.x - 70);
+  }
+}
+
+function playerShoot() {
+  const w = WEAPONS[player.weapon];
+  player.fireCd = Math.max(3, Math.round(w.rate * (player.rapid ? 0.55 : 1)));
+  const cx = player.x + player.w / 2, cy = player.y + (player.crouch ? 16 : 22);
+  const gx = cx + player.aimX * 24, gy = cy + player.aimY * 24;
+  const angles = player.weapon === "S" ? [-0.42, -0.21, 0, 0.21, 0.42] : [0];
+  for (const off of angles) {
+    const base = Math.atan2(player.aimY, player.aimX) + off;
+    bullets.push({ x: gx, y: gy, vx: Math.cos(base) * w.speed, vy: Math.sin(base) * w.speed,
+      kind: player.weapon, life: 90, t: 0 });
+  }
+  sfx.shoot();
+}
+function enemyShoot(e, speed, spread) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  const tx = player.x + player.w / 2, ty = player.y + player.h / 2;
+  const a = Math.atan2(ty - cy, tx - cx) + (spread || 0);
+  ebullets.push({ x: cx, y: cy, vx: Math.cos(a) * (speed || 3.4), vy: Math.sin(a) * (speed || 3.4), life: 260 });
+  sfx.eshoot();
+}
+function killPlayer() {
+  if (player.invuln > 0 || player.barrier > 0 || player.dead) return;
+  player.dead = true; state = "dead"; stateTimer = 110; shake = 10;
+  explode(player.x + 13, player.y + 26, 34); sfx.death();
+}
+function respawn() {
+  lives--;
+  if (lives < 0) { state = "over"; return; }
+  player.dead = false; player.weapon = "RIFLE"; player.rapid = false;
+  player.x = Math.max(camera + 90, 90); player.y = 120; player.vx = 0; player.vy = 0;
+  player.invuln = 200; state = "play";
+}
+
+function update() {
+  frame++;
+  musicTick();
+  if (shake > 0) shake *= 0.88;
+  particles = particles.filter(p => { p.x += p.vx; p.y += p.vy; p.vy += .16; return --p.life > 0; });
+  floaters = floaters.filter(f => { f.y -= .7; return --f.life > 0; });
+  if (state === "intro") { if (--stateTimer <= 0) state = "play"; return; }
+  if (state === "dead") { if (--stateTimer <= 0) respawn(); return; }
+  if (state !== "play") return;
+
+  // --- Người chơi ---
+  const p = player;
+  p.crouch = down() && p.onGround;
+  p.h = p.crouch ? 32 : 54;
+  const speed = 3.6;
+  p.vx = 0;
+  if (left() && !p.crouch) { p.vx = -speed; p.face = -1; }
+  if (right() && !p.crouch) { p.vx = speed; p.face = 1; }
+  if (p.vx !== 0 && p.onGround) p.anim += 0.28; else if (p.onGround) p.anim = 0;
+  // Ngắm 8 hướng
+  p.aimX = p.face; p.aimY = 0;
+  if (up()) { p.aimY = -1; p.aimX = (left() || right()) ? p.face : 0; }
+  else if (down() && !p.onGround) { p.aimY = 1; p.aimX = (left() || right()) ? p.face : 0; }
+  else if (down() && p.onGround) { p.aimX = p.face; p.aimY = 0; }
+  if (p.aimX === 0 && p.aimY === 0) p.aimX = p.face;
+  const norm = Math.hypot(p.aimX, p.aimY) || 1; p.aimX /= norm; p.aimY /= norm;
+
+  const j = jumpKey();
+  if (j && !jumpWas && p.onGround && !p.crouch) { p.vy = -13.2; p.onGround = false; sfx.jump(); }
+  if (j && !jumpWas && p.crouch && p.onGround) { p.y += 18; p.vy = 2; } // nhảy xuống xuyên sàn
+  jumpWas = j;
+  moveEntity(p, true);
+  if (p.y > H + 80) { p.invuln = 0; p.barrier = 0; killPlayer(); }
+  if (p.fireCd > 0) p.fireCd--;
+  if (shootKey() && p.fireCd <= 0 && !p.dead) playerShoot();
+  if (p.invuln > 0) p.invuln--;
+  if (p.barrier > 0) p.barrier--;
+
+  // Camera cuộn theo người chơi, khóa ở boss
+  const targetCam = Math.max(0, Math.min(p.x - 340, WORLD - W));
+  if (targetCam > camera) camera = Math.min(targetCam, camera + 5.2);
+  if (p.x > 6250 && !bossDefeated) bossActive = true;
+  if (bossActive) camera = Math.min(camera + 3, 6340);
+
+  // Sinh địch khi tới gần
+  for (const d of spawnDefs) {
+    if (!d.done && d.x < camera + W + 260 && d.x > camera - 300) { d.done = true; spawnEnemy(d); }
+  }
+
+  // --- Đạn người chơi ---
+  bullets = bullets.filter(b => {
+    b.t++; b.x += b.vx; b.y += b.vy;
+    if (b.kind === "F") { const px = -b.vy, py = b.vx, m = Math.hypot(px, py) || 1;
+      b.x += px / m * Math.sin(b.t * .55) * 2.4; b.y += py / m * Math.sin(b.t * .55) * 2.4; }
+    if (--b.life <= 0 || b.x < camera - 60 || b.x > camera + W + 80 || b.y < -40 || b.y > H + 40) return false;
+    // Trúng địch
+    for (const e of enemies) {
+      if (b.x > e.x - 4 && b.x < e.x + e.w + 4 && b.y > e.y - 4 && b.y < e.y + e.h + 4) {
+        e.hp -= b.kind === "L" ? 2 : 1; e.flash = 4;
+        if (e.hp <= 0) {
+          explode(e.x + e.w/2, e.y + e.h/2, e.type === "turret" ? 34 : 20);
+          addScore(e.score, e.x, e.y); sfx.boom(); shake = Math.max(shake, 4);
+          if (e.item) powerups.push({ x: e.x + e.w/2 - 15, y: e.y, vy: 0, item: e.item, t: 0 });
+          e.dead = true;
+        } else sfx.hit();
+        return b.kind === "L" ? true : false; // laser xuyên thấu
+      }
+    }
+    // Trúng boss
+    if (bossActive && !bossDefeated) {
+      for (const t of boss.turrets) {
+        if (t.hp > 0 && b.x > t.x && b.x < t.x + t.w && b.y > t.y && b.y < t.y + t.h) {
+          t.hp -= b.kind === "L" ? 2 : 1; t.flash = 4;
+          if (t.hp <= 0) { explode(t.x + 22, t.y + 22, 44); addScore(2000, t.x, t.y); sfx.boom(); shake = 9; }
+          return false;
+        }
+      }
+      const core = { x: boss.x + 4, y: 356, w: 62, h: 76 };
+      if (b.x > core.x && b.x < core.x + core.w && b.y > core.y && b.y < core.y + core.h) {
+        boss.coreHp -= b.kind === "L" ? 2 : 1; boss.flash = 4;
+        explode(b.x, b.y, 5, ["#ffd23f", "#fff3b0"]);
+        if (boss.coreHp <= 0 && !bossDefeated) {
+          bossDefeated = true; bossActive = false; addScore(10000, core.x, core.y);
+          for (let i = 0; i < 7; i++) setTimeout(() => {
+            explode(boss.x + 40 + Math.random() * 130, 250 + Math.random() * 230, 46); sfx.boom(); shake = 13;
+          }, i * 170);
+          setTimeout(() => { state = "clear"; }, 1400);
+        }
+        return false;
+      }
+      if (b.x > boss.x && b.y > 220) return false; // trúng tường
+    }
+    return true;
+  });
+  enemies = enemies.filter(e => !e.dead);
+
+  // --- Địch ---
+  for (const e of enemies) {
+    e.t++; if (e.flash > 0) e.flash--;
+    const dx = (p.x + 13) - (e.x + e.w / 2);
+    if (e.type === "runner") {
+      e.vx = dx > 0 ? 2.15 : -2.15; e.face = dx > 0 ? 1 : -1;
+      moveEntity(e); if (e.y > H + 90) e.dead = true;
+    } else if (e.type === "shooter") {
+      e.face = dx > 0 ? 1 : -1; moveEntity(e);
+      if (--e.fireCd <= 0 && Math.abs(dx) < 760) { enemyShoot(e, 3.6); e.fireCd = 105 + Math.random() * 50; }
+    } else if (e.type === "grenadier") {
+      e.face = dx > 0 ? 1 : -1; moveEntity(e);
+      if (--e.fireCd <= 0 && Math.abs(dx) < 700) {
+        ebullets.push({ x: e.x + 13, y: e.y + 8, vx: Math.sign(dx) * (1.6 + Math.random()), vy: -6.4, life: 300, grenade: true });
+        e.fireCd = 150 + Math.random() * 60;
+      }
+    } else if (e.type === "sniper") {
+      e.face = dx > 0 ? 1 : -1;
+      if (--e.fireCd <= 0 && Math.abs(dx) < 820) { enemyShoot(e, 4.6); e.fireCd = 135 + Math.random() * 60; }
+    } else if (e.type === "turret") {
+      if (--e.fireCd <= 0 && Math.abs(dx) < 800) { enemyShoot(e, 3.8); e.fireCd = 95 + Math.random() * 45; }
+    } else if (e.type === "capsule") {
+      e.x -= 2.5; e.y = e.baseY + Math.sin(e.t * .06) * 26;
+      if (e.x < camera - 90) e.dead = true;
+    }
+    // Va chạm với người chơi = chết
+    if (!p.dead && e.type !== "capsule" && e.type !== "box" &&
+        p.x + 6 < e.x + e.w && p.x + p.w - 6 > e.x && p.y + 6 < e.y + e.h && p.y + p.h > e.y + 6) {
+      killPlayer();
+    }
+  }
+  enemies = enemies.filter(e => !e.dead && e.x > camera - 420);
+
+  // --- Boss ---
+  if (bossActive && !bossDefeated) {
+    if (boss.flash > 0) boss.flash--;
+    for (const t of boss.turrets) {
+      if (t.flash > 0) t.flash--;
+      if (t.hp > 0 && --t.fireCd <= 0) { enemyShoot(t, 4); t.fireCd = 88 + Math.random() * 40; }
+    }
+    if (--boss.fireCd <= 0) {
+      const coreE = { x: boss.x + 4, y: 356, w: 62, h: 76 };
+      [-0.24, 0, 0.24].forEach(s => enemyShoot(coreE, 3.7, s));
+      boss.fireCd = 130;
+    }
+    if (--boss.spawnCd <= 0) {
+      spawnEnemy({ type: "runner", x: boss.x - 30, y: 420 });
+      boss.spawnCd = 260;
+    }
+  }
+
+  // --- Đạn địch ---
+  ebullets = ebullets.filter(b => {
+    if (b.grenade) b.vy += .3;
+    b.x += b.vx; b.y += b.vy;
+    if (--b.life <= 0 || b.y > H + 30 || b.x < camera - 80 || b.x > camera + W + 80) return false;
+    if (!p.dead && b.x > p.x + 5 && b.x < p.x + p.w - 5 && b.y > p.y + 4 && b.y < p.y + p.h) {
+      killPlayer(); return false;
+    }
+    return true;
+  });
+
+  // --- Vật phẩm ---
+  powerups = powerups.filter(u => {
+    u.t++; u.vy = Math.min(u.vy + .3, 4); u.y += u.vy;
+    const floor = solidAt(u.x, u.y + 28, 30, 6);
+    if (floor && u.vy > 0) { u.y = floor.y - 30; u.vy = 0; }
+    if (u.y > H + 60) return false;
+    if (!p.dead && u.x + 30 > p.x && u.x < p.x + p.w && u.y + 30 > p.y && u.y < p.y + p.h) {
+      if (u.item === "B") { p.barrier = 60 * 18; floaters.push({ x: p.x - 20, y: p.y - 24, text: "BARRIER!", life: 90, color: "#79c0ff" }); }
+      else if (u.item === "R") { p.rapid = true; floaters.push({ x: p.x - 10, y: p.y - 24, text: "RAPID!", life: 90, color: "#ffd23f" }); }
+      else { p.weapon = u.item; floaters.push({ x: p.x - 30, y: p.y - 24, text: WEAPONS[u.item].name + "!", life: 100, color: "#ffd23f" }); }
+      addScore(1000, u.x, u.y); sfx.power();
+      return false;
+    }
+    return true;
+  });
+}
+
+// ---------- Vẽ ----------
+function px(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawBackground() {
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#7ec8e3"); sky.addColorStop(.55, "#cfe8d8"); sky.addColorStop(1, "#e8f0d0");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // Núi lửa xa (parallax chậm)
+  ctx.fillStyle = "#6a8caf";
+  const vx = 620 - (camera * .12) % 1400;
+  ctx.beginPath(); ctx.moveTo(vx - 260, 380); ctx.lineTo(vx, 120); ctx.lineTo(vx + 260, 380); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#e8f4ff"; ctx.beginPath();
+  ctx.moveTo(vx - 42, 168); ctx.lineTo(vx, 120); ctx.lineTo(vx + 42, 168); ctx.lineTo(vx + 16, 156); ctx.lineTo(vx, 172); ctx.lineTo(vx - 18, 154);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  for (let i = 0; i < 5; i++) {
+    const cx = ((i * 340 + 120 - camera * .2) % 1250 + 1250) % 1250 - 140;
+    ctx.beginPath(); ctx.ellipse(cx, 62 + (i % 3) * 34, 58, 17, 0, 0, 7); ctx.fill();
+  }
+  // Rừng lớp xa
+  for (let layer = 0; layer < 2; layer++) {
+    const par = layer === 0 ? .35 : .6, base = layer === 0 ? 400 : 452;
+    ctx.fillStyle = layer === 0 ? "#3d7a44" : "#2c5f33";
+    const off = -(camera * par) % 120;
+    for (let x = off - 120; x < W + 120; x += 60) {
+      const hgt = 120 + ((x * 37 + layer * 91) % 70 + 70) % 70;
+      ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + 30, base - hgt); ctx.lineTo(x + 60, base); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 30, base - hgt + 16, 34, 26, 0, 0, 7); ctx.fill();
+    }
+  }
+  // Sông
+  const water = ctx.createLinearGradient(0, 486, 0, H);
+  water.addColorStop(0, "#2e86c9"); water.addColorStop(1, "#144a7a");
+  ctx.fillStyle = water; ctx.fillRect(0, 492, W, H - 492);
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 14; i++) {
+    const wx = ((i * 137 - camera * .9 - frame * 1.6) % 1100 + 1100) % 1100 - 70;
+    ctx.beginPath(); ctx.moveTo(wx, 506 + (i % 3) * 12); ctx.lineTo(wx + 34, 506 + (i % 3) * 12); ctx.stroke();
+  }
+}
+function drawPlatforms() {
+  for (const p of platforms) {
+    const x = p.x - camera;
+    if (x + p.w < -20 || x > W + 20) continue;
+    if (p.type === "ground") {
+      px(x, p.y, p.w, p.h, "#6b4a26");
+      px(x, p.y, p.w, 16, "#3f9e3a"); px(x, p.y, p.w, 6, "#63c74d");
+      ctx.fillStyle = "#573c1f";
+      for (let i = 0; i < p.w; i += 46) ctx.fillRect(x + i + ((p.x + i) % 23), p.y + 34 + ((i * 7) % 30), 16, 7);
+      ctx.fillStyle = "#2c7a2c";
+      for (let i = 6; i < p.w; i += 34) { ctx.fillRect(x + i, p.y - 7, 3, 8); ctx.fillRect(x + i + 6, p.y - 11, 3, 12); }
+    } else if (p.type === "bridge") {
+      px(x, p.y, p.w, 10, "#8a5a2b");
+      ctx.fillStyle = "#6e451e";
+      for (let i = 0; i < p.w; i += 30) ctx.fillRect(x + i, p.y, 4, 12);
+      px(x, p.y - 26, p.w, 4, "#a9743a");
+      ctx.fillStyle = "#7a4a21";
+      for (let i = 10; i < p.w; i += 90) ctx.fillRect(x + i, p.y - 26, 5, 28);
+      ctx.fillStyle = "#5d3a17";
+      for (let i = 30; i < p.w; i += 120) ctx.fillRect(x + i, p.y + 10, 8, 52);
+    } else {
+      px(x, p.y, p.w, 12, "#7a5a34"); px(x, p.y, p.w, 6, "#4caf50");
+      ctx.fillStyle = "#5d4426";
+      for (let i = 8; i < p.w; i += 40) ctx.fillRect(x + i, p.y + 12, 6, 20);
+    }
+  }
+}
+function drawSoldier(x, y, face, colors, anim, crouch, aimX, aimY, isPlayer) {
+  ctx.save(); ctx.translate(x + 13, y); ctx.scale(face, 1);
+  const skin = colors.skin, shirt = colors.shirt, pants = colors.pants;
+  if (crouch) {
+    px(-10, 14, 20, 12, shirt);              // thân ngồi
+    px(-7, -2, 14, 14, skin);                // đầu
+    px(-8, -6, 16, 7, colors.band);          // băng đô / mũ
+    px(-12, 26, 16, 7, pants); px(2, 26, 14, 7, pants); // chân gập
+    px(6, 16, 26, 5, "#222"); px(28, 14, 7, 4, "#444"); // súng
+    px(4, 18, 12, 6, skin);                  // tay
+  } else {
+    const run = Math.sin(anim * 6) * 9;
+    const airborne = anim === -1;
+    if (airborne) { // lộn vòng
+      ctx.translate(0, 26); ctx.rotate(frame * .42);
+      px(-9, -12, 18, 20, shirt); px(-7, -26, 14, 14, skin); px(-8, -30, 16, 7, colors.band);
+      px(-11, 8, 9, 16, pants); px(3, 8, 9, 16, pants); px(7, -8, 24, 5, "#222");
+    } else {
+      px(-8 + run * .6, 34, 8, 18, pants); px(1 - run * .6, 34, 8, 18, pants); // chân chạy
+      px(-9 + run * .6, 50, 11, 5, "#333"); px(0 - run * .6, 50, 11, 5, "#333"); // giày
+      px(-10, 13, 20, 23, shirt);            // thân
+      px(-10, 31, 20, 5, "#3a2a16");         // thắt lưng
+      px(-7, -3, 14, 15, skin);              // đầu
+      px(-8, -7, 16, 7, colors.band);        // băng đô
+      if (isPlayer) { px(7, -5, 9, 4, colors.band); } // đuôi băng đô bay
+      // Tay + súng theo hướng ngắm
+      const ang = Math.atan2(aimY, Math.abs(aimX) < .1 ? .001 : aimX * face);
+      ctx.save(); ctx.translate(6, 20); ctx.rotate(isPlayer ? Math.atan2(aimY, aimX * face) : 0);
+      px(0, -3, 15, 6, skin); px(10, -3, 27, 5, "#1c1c1c"); px(33, -5, 6, 4, "#444"); px(16, 2, 5, 8, "#333");
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function drawEnemies() {
+  for (const e of enemies) {
+    const x = e.x - camera;
+    if (x < -90 || x > W + 90) continue;
+    const flash = e.flash > 0;
+    if (e.type === "runner" || e.type === "shooter" || e.type === "grenadier") {
+      drawSoldier(x, e.y, e.face || -1,
+        flash ? { skin:"#fff", shirt:"#fff", pants:"#fff", band:"#fff" }
+              : e.type === "runner" ? { skin:"#e8b08a", shirt:"#4a6741", pants:"#3c5540", band:"#2e4634" }
+              : { skin:"#e8b08a", shirt:"#8a3324", pants:"#5d4037", band:"#641e16" },
+        e.type === "runner" ? frame * .045 : 0, e.type !== "runner", -1, 0, false);
+    } else if (e.type === "sniper") {
+      px(x, e.y + 22, 32, 12, "#2c5f33"); // bụi cỏ
+      ctx.fillStyle = "#3f9e3a";
+      for (let i = 0; i < 6; i++) ctx.fillRect(x + i * 6, e.y + 12 - (i % 3) * 4, 4, 14);
+      px(x + 9, e.y, 14, 14, flash ? "#fff" : "#e8b08a");
+      px(x + 8, e.y - 4, 16, 6, "#2e4634");
+      px(x + ((e.face || -1) > 0 ? 20 : -16), e.y + 8, 26, 4, "#222");
+    } else if (e.type === "turret") {
+      px(x + 4, e.y + 26, 32, 18, flash ? "#fff" : "#5a6b7a");
+      px(x + 10, e.y + 8, 20, 20, flash ? "#fff" : "#7d8fa3");
+      const a = Math.atan2((player.y + 26) - (e.y + 18), (player.x + 13) - (e.x + 20));
+      ctx.save(); ctx.translate(x + 20, e.y + 18); ctx.rotate(a);
+      px(6, -3, 30, 6, "#2b2b2b"); ctx.restore();
+      px(x + 15, e.y + 13, 10, 10, "#e63946");
+    } else if (e.type === "capsule") {
+      ctx.save(); ctx.translate(x + 22, e.y + 12);
+      ctx.fillStyle = flash ? "#fff" : "#c0c8d4";
+      ctx.beginPath(); ctx.ellipse(0, 0, 24, 11, 0, 0, 7); ctx.fill();
+      px(-24, -3, 10, 6, "#8a94a6"); px(12, -8, 12, 5, "#e63946");
+      ctx.fillStyle = "#ffd23f"; ctx.font = "900 15px monospace"; ctx.textAlign = "center";
+      ctx.fillText(e.item, 0, 5); ctx.restore();
+    } else if (e.type === "box") {
+      px(x, e.y, 34, 30, flash ? "#fff" : "#7d8fa3");
+      px(x, e.y, 34, 7, "#e63946");
+      ctx.fillStyle = "#fff"; ctx.font = "900 17px monospace"; ctx.textAlign = "center";
+      ctx.fillText(e.item, x + 17, e.y + 24);
+    }
+  }
+}
+function drawBoss() {
+  const x = boss.x - camera;
+  if (x > W + 260) return;
+  // Tường căn cứ
+  px(x, 210, 210, 262, "#6b7686");
+  px(x, 210, 210, 18, "#49536a");
+  ctx.fillStyle = "#59647a";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++)
+    ctx.fillRect(x + 12 + c * 52 + (r % 2) * 24, 244 + r * 38, 40, 5);
+  px(x + 150, 250, 46, 222, "#39445c"); // cửa
+  ctx.fillStyle = "#ffd23f"; ctx.font = "900 15px monospace"; ctx.textAlign = "center";
+  ctx.fillText("⚠", x + 173, 292);
+  // Lõi năng lượng
+  const core = { x: x + 4, y: 356, w: 62, h: 76 };
+  px(core.x - 8, core.y - 8, core.w + 16, core.h + 16, "#39445c");
+  const pulse = .72 + Math.sin(frame * .16) * .28;
+  ctx.fillStyle = boss.flash > 0 ? "#ffffff" : `rgba(230,57,70,${pulse})`;
+  ctx.beginPath(); ctx.ellipse(core.x + 31, core.y + 38, 27, 34, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ffd23f";
+  ctx.beginPath(); ctx.ellipse(core.x + 31, core.y + 38, 12, 17, 0, 0, 7); ctx.fill();
+  // Tháp súng
+  for (const t of boss.turrets) {
+    if (t.hp <= 0) { px(t.x - camera, t.y + 26, 44, 18, "#333a47"); continue; }
+    const tx = t.x - camera;
+    px(tx, t.y, 44, 44, t.flash > 0 ? "#fff" : "#7d8fa3");
+    px(tx + 6, t.y + 6, 32, 32, t.flash > 0 ? "#fff" : "#5a6b7a");
+    const a = Math.atan2((player.y + 26) - (t.y + 22), (player.x + 13) - (t.x + 22));
+    ctx.save(); ctx.translate(tx + 22, t.y + 22); ctx.rotate(a);
+    px(8, -4, 38, 8, "#1c1c1c"); ctx.restore();
+    px(tx + 16, t.y + 16, 12, 12, "#e63946");
+  }
+  // Thanh máu lõi
+  if (bossActive && !bossDefeated) {
+    px(W/2 - 210, 52, 420, 16, "rgba(0,0,0,.65)");
+    px(W/2 - 206, 56, 412 * Math.max(0, boss.coreHp) / boss.coreMax, 8, "#e63946");
+    ctx.fillStyle = "#fff"; ctx.font = "900 14px monospace"; ctx.textAlign = "center";
+    ctx.fillText("DEFENSE WALL CORE", W/2, 46);
+  }
+}
+function drawPlayer() {
+  const p = player;
+  if (p.dead) return;
+  if (p.invuln > 0 && frame % 6 < 3) return; // nhấp nháy khi bất tử
+  const x = p.x - camera;
+  drawSoldier(x, p.y, p.face,
+    { skin: "#f2c094", shirt: "#d98e5f", pants: "#2456a6", band: "#c1272d" },
+    p.onGround ? p.anim : -1, p.crouch, p.aimX, p.aimY, true);
+  if (p.barrier > 0) {
+    ctx.strokeStyle = `rgba(121,192,255,${.55 + Math.sin(frame * .3) * .35})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(x + 13, p.y + 27, 30, 38, 0, 0, 7); ctx.stroke();
+  }
+}
+function drawHUD() {
+  ctx.textAlign = "left"; ctx.font = "900 19px monospace";
+  ctx.fillStyle = "#000"; ctx.fillText("1P  " + String(score).padStart(6, "0"), 22, 32);
+  ctx.fillStyle = "#fff"; ctx.fillText("1P  " + String(score).padStart(6, "0"), 20, 30);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#000"; ctx.fillText("HI  " + String(hiScore).padStart(6, "0"), W/2 + 2, 32);
+  ctx.fillStyle = "#ffd23f"; ctx.fillText("HI  " + String(hiScore).padStart(6, "0"), W/2, 30);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#000"; ctx.fillText(WEAPONS[player.weapon].name + (player.rapid ? " +RAPID" : ""), W - 18, 32);
+  ctx.fillStyle = "#7ee787"; ctx.fillText(WEAPONS[player.weapon].name + (player.rapid ? " +RAPID" : ""), W - 20, 30);
+  // Mạng còn lại
+  for (let i = 0; i < Math.min(lives, 12); i++) {
+    const x = 22 + i * 24;
+    px(x, 44, 12, 12, "#f2c094"); px(x - 1, 41, 14, 6, "#c1272d"); px(x, 56, 12, 12, "#2456a6");
+  }
+  if (lives > 12) { ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "900 16px monospace";
+    ctx.fillText("×" + lives, 22 + 12 * 24, 60); }
+}
+function centerText(text, y, size, color, shadow) {
+  ctx.textAlign = "center"; ctx.font = "900 " + size + "px monospace";
+  if (shadow) { ctx.fillStyle = shadow; ctx.fillText(text, W/2 + 4, y + 4); }
+  ctx.fillStyle = color; ctx.fillText(text, W/2, y);
+}
+function draw() {
+  ctx.save();
+  if (shake > .4) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  drawBackground();
+  drawPlatforms();
+  drawBoss();
+  // Vật phẩm
+  for (const u of powerups) {
+    const x = u.x - camera, bob = Math.sin(u.t * .15) * 3;
+    px(x, u.y + bob, 30, 30, "#39445c"); px(x + 2, u.y + bob + 2, 26, 26, "#7d8fa3");
+    ctx.fillStyle = "#ffd23f"; ctx.font = "900 19px monospace"; ctx.textAlign = "center";
+    ctx.fillText(u.item, x + 15, u.y + bob + 22);
+  }
+  drawEnemies();
+  drawPlayer();
+  // Đạn
+  for (const b of bullets) {
+    const x = b.x - camera;
+    if (b.kind === "L") { ctx.strokeStyle = "#7ee7ff"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x - b.vx * 2.2, b.y - b.vy * 2.2); ctx.lineTo(x, b.y); ctx.stroke(); }
+    else if (b.kind === "F") { ctx.fillStyle = "#ff7b1c"; ctx.beginPath(); ctx.arc(x, b.y, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(x, b.y, 3.6, 0, 7); ctx.fill(); }
+    else if (b.kind === "S") { ctx.fillStyle = "#fff3b0"; ctx.beginPath(); ctx.arc(x, b.y, 4.6, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = "#ffe66d"; ctx.fillRect(x - 4, b.y - 2, 9, 4); }
+  }
+  for (const b of ebullets) {
+    const x = b.x - camera;
+    if (b.grenade) { ctx.fillStyle = "#2e4634"; ctx.beginPath(); ctx.arc(x, b.y, 6, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = "#ff5964"; ctx.beginPath(); ctx.arc(x, b.y, 4.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, b.y, 1.8, 0, 7); ctx.fill(); }
+  }
+  for (const p of particles) { ctx.globalAlpha = Math.min(1, p.life / 22);
+    px(p.x - camera, p.y, p.size, p.size, p.color); }
+  ctx.globalAlpha = 1;
+  for (const f of floaters) centerText(f.text, f.y, 21, f.color, "#000");
+  ctx.restore();
+
+  if (state === "title") {
+    ctx.fillStyle = "rgba(3,6,14,.72)"; ctx.fillRect(0, 0, W, H);
+    centerText("CONTRA", 190, 104, "#ffd23f", "#c1272d");
+    centerText("— JUNGLE —", 238, 30, "#7ee787", "#000");
+    centerText("1 PLAYER", 320, 27, "#fff", "#000");
+    if (frame % 70 < 46) centerText("PRESS ENTER / TAP TO START", 386, 24, "#ffd23f", "#000");
+    centerText("Z: BẮN   X: NHẢY   ←→↑↓: CHẠY & NGẮM 8 HƯỚNG", 448, 18, "#c6d2e8", "#000");
+    centerText("NHẶT S = SPREAD · M = MACHINE · L = LASER · F = FIRE · B = BARRIER", 482, 16, "#9fb4d8", "#000");
+    if (konamiDone) centerText("★ 30 LIVES UNLOCKED ★", 522, 20, "#7ee787", "#000");
+  } else if (state === "intro") {
+    ctx.fillStyle = "rgba(3,6,14,.55)"; ctx.fillRect(0, 0, W, H);
+    centerText("STAGE 1", 238, 58, "#fff", "#c1272d");
+    centerText("JUNGLE", 300, 40, "#7ee787", "#000");
+    drawHUD();
+  } else if (state === "over") {
+    ctx.fillStyle = "rgba(3,6,14,.78)"; ctx.fillRect(0, 0, W, H);
+    centerText("GAME OVER", 240, 72, "#e63946", "#000");
+    centerText("SCORE  " + score, 308, 30, "#fff", "#000");
+    if (frame % 70 < 46) centerText("PRESS ENTER TO RETRY", 386, 23, "#ffd23f", "#000");
+  } else if (state === "clear") {
+    ctx.fillStyle = "rgba(3,6,14,.66)"; ctx.fillRect(0, 0, W, H);
+    centerText("STAGE CLEAR!", 230, 66, "#7ee787", "#14532d");
+    centerText("CĂN CỨ ĐÃ BỊ PHÁ HỦY 🎉", 292, 27, "#fff", "#000");
+    centerText("SCORE  " + score, 344, 30, "#ffd23f", "#000");
+    if (frame % 70 < 46) centerText("PRESS ENTER TO PLAY AGAIN", 412, 22, "#fff", "#000");
+  } else if (state === "pause") {
+    drawHUD();
+    ctx.fillStyle = "rgba(3,6,14,.6)"; ctx.fillRect(0, 0, W, H);
+    centerText("PAUSED", 280, 54, "#fff", "#000");
+  } else {
+    drawHUD();
+  }
+}
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+defSpawns(); resetBoss();
+loop();
+</script>
+</body>
+</html>
