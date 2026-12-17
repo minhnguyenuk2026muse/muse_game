@@ -332,13 +332,16 @@ function fleetArrives(fleet) {
     if (fleet.owner === "player") {
       for (const u of ["hoplite", "archer", "catapult"]) S.army[u] += fleet.troops[u] || 0;
       S.army.ship += fleet.ships || 0;
+      const back = totalTroops(fleet.troops);
       if (fleet.loot > 0) {
         const kinds = ["gold", "wood", "marble", "wine", "crystal", "sulfur"];
         const share = fleet.loot / kinds.length;
         for (const k of kinds) S.res[k] = Math.min(storageCap(), S.res[k] + share);
-        report("⛵ Hạm đội trở về mang theo " + fmt(fleet.loot) + " tài nguyên cướp được!", "win");
-        toast("⛵ Hạm đội mang chiến lợi phẩm về rồi!");
       }
+      report("⛵ Hạm đội đã về " + from.name + ": " + back + " quân sống sót nhập lại quân đội, " +
+        (fleet.ships || 0) + " thuyền cập cảng" +
+        (fleet.loot > 0 ? ", mang theo " + fmt(fleet.loot) + " tài nguyên cướp được!" : "."), "win");
+      toast("⛵ Hạm đội về nhà rồi: +" + back + " quân!");
     }
     return;
   }
@@ -349,13 +352,13 @@ function fleetArrives(fleet) {
       const loot = Math.min(target.loot, capacity);
       target.loot -= loot; fleet.loot = loot;
       report("🏆 Thắng trận ở " + target.name + "! Mất " + r.atkLoss + " quân, địch mất " + r.defLoss +
-        ". Cướp được " + fmt(loot) + " tài nguyên.", "win");
+        ". Cướp được " + fmt(loot) + " tài nguyên. " + r.survivors + " quân còn sống đang lên thuyền về nhà, tới nơi sau " + fleet.total + " giây.", "win");
       if (fleet.mission === "conquer" && r.survivors >= 12) {
         const wasMarlowe = target.owner === "marlowe", wasCapital = target.capital;
         target.owner = "player"; target.garrison = r.survivors;
         target.level = Math.max(1, target.level);
         fleet.troops = { hoplite: 0, archer: 0, catapult: 0 };
-        report("🚩 ĐÃ CHIẾM " + target.name + "! Đảo này giờ là của Aria. " + r.survivors + " quân ở lại giữ thành.", "win");
+        report("🚩 ĐÃ CHIẾM " + target.name + "! Đảo này giờ là của Aria. " + r.survivors + " quân ở lại giữ thành (không trở về), thuyền trống đang quay về cảng.", "win");
         toast("🚩 Chiếm được " + target.name + " rồi!");
         if (wasCapital) {
           S.over = true;
@@ -373,7 +376,7 @@ function fleetArrives(fleet) {
         report("⚠️ Thắng trận nhưng còn quá ít quân (" + r.survivors + ") để giữ thành, hạm đội rút về với chiến lợi phẩm.", "");
       }
     } else {
-      report("💀 Thua trận ở " + target.name + ". Mất " + r.atkLoss + " quân, địch mất " + r.defLoss + ". Quân còn sống rút về.", "lose");
+      report("💀 Thua trận ở " + target.name + ". Mất " + r.atkLoss + " quân, địch mất " + r.defLoss + ". " + r.survivors + " quân còn sống đang rút về, tới nhà sau " + fleet.total + " giây.", "lose");
       toast("💀 Thua trận ở " + target.name + "…");
       if (target.owner === "marlowe") marloweSay(pick([
         "Ha! Quân của bạn bị đẩy lui ở " + target.name + " rồi 😏 Luyện thêm đi Aria.",
@@ -567,7 +570,8 @@ function renderRes() {
   $("clock").textContent = "⏳ Ngày " + (1 + Math.floor(S.tick / 180)) + (S.tick < S.truceUntil ? " · 🕊️ Đang hòa hoãn" : "");
   $("scoreboard").innerHTML = `
     <div class="side"><div style="font-size:26px">🟢 Aria</div><div class="big">${myCities().length} thành</div>
-      <div>⚔️ ${totalTroops(S.army)} quân · ⛵ ${S.army.ship} thuyền</div></div>
+      <div>⚔️ ${totalTroops(S.army)} quân · ⛵ ${S.army.ship} thuyền</div>
+      ${S.fleets.filter(f=>f.owner==="player").map(f=>`<div style="font-size:13px;margin-top:4px">⛵ ${f.returning ? "Đang về " + S.cities[f.fromId].name : "Đang tới " + S.cities[f.targetId].name} · ${totalTroops(f.troops)} quân · còn ${f.left} giây</div>`).join("")}</div>
     <div class="vs">VS</div>
     <div class="side"><div style="font-size:26px">🟣 Marlowe</div><div class="big">${aiCities().length} thành</div>
       <div>⚔️ ~${Math.round(S.aiArmy + aiCities().reduce((s,c)=>s+c.garrison,0))} quân</div></div>`;
