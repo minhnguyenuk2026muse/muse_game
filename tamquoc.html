@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tam Quốc Chí — Aria vs Marlowe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #33240f; min-height: 100vh;
+    background: linear-gradient(180deg,#f3e2b8,#e6cf9c 45%,#d9bd7f); padding: 12px 10px 36px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 { font-size: clamp(28px,5vw,48px); color: #7a1f1f; text-shadow: 0 2px 0 #fff3d6, 0 4px 14px rgba(122,31,31,.35); letter-spacing: 2px; }
+  .sub { color: #7a5c2e; font-style: italic; margin-top: 2px; }
+  .resbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+  .res { background: linear-gradient(180deg,#fff8e6,#f3dfae); border: 2px solid #a97c3f; border-radius: 12px;
+    padding: 6px 14px; font-weight: 700; box-shadow: 0 3px 0 #a97c3f; min-width: 104px; text-align: center; }
+  .res small { display: block; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #8a6a35; }
+  .layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: linear-gradient(180deg,#fffaf0,#f7ead0); border: 3px solid #a97c3f; border-radius: 16px;
+    padding: 14px; box-shadow: 0 8px 22px rgba(90,60,20,.25); margin-bottom: 14px; }
+  .card h2 { font-size: 20px; color: #7a1f1f; margin-bottom: 6px; }
+  .hint { font-size: 13.5px; color: #7a6240; line-height: 1.5; margin-bottom: 10px; }
+  canvas#map { width: 100%; height: auto; border-radius: 12px; border: 3px solid #7a5a28; cursor: pointer; display: block;
+    background: linear-gradient(180deg,#cfe8c9,#a8cf9a); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; font-weight: 700; margin-top: 9px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; vertical-align: -1px; margin-right: 5px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 2px solid #e3cf9f;
+    border-radius: 12px; margin-bottom: 8px; background: #fffdf6; }
+  .row .icon { font-size: 28px; width: 42px; text-align: center; flex: none; }
+  .row .info { flex: 1; min-width: 0; }
+  .row .name { font-weight: 800; }
+  .row .desc { font-size: 12.5px; color: #7a6240; line-height: 1.45; }
+  .stars { color: #c9862e; letter-spacing: 1px; }
+  button { font: inherit; cursor: pointer; border: none; font-weight: 800; border-radius: 999px;
+    background: linear-gradient(180deg,#b03a2e,#7a1f1f); color: #fff; padding: 9px 16px;
+    box-shadow: 0 3px 0 #521212; white-space: nowrap; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #521212; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: #fff; color: #7a4a16; border: 2px solid #d8bd85; box-shadow: 0 3px 0 #d8bd85; }
+  button.small { padding: 6px 12px; font-size: 13px; }
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; }
+  .tabs button { background: #e9d5a5; color: #6b4a1a; box-shadow: 0 3px 0 #b98f4a; padding: 8px 13px; font-size: 14px; }
+  .tabs button.active { background: linear-gradient(180deg,#b03a2e,#7a1f1f); color: #fff; }
+  input[type=number], input[type=text], select { font: inherit; padding: 8px 10px; border: 2px solid #cbb27a;
+    border-radius: 10px; background: #fff; width: 88px; }
+  input[type=text] { width: auto; flex: 1; }
+  select { width: 100%; }
+  .attack-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; margin: 10px 0; font-weight: 700; }
+  .report { border-left: 5px solid #b03a2e; background: #fff8e6; padding: 8px 11px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; line-height: 1.45; }
+  .report.win { border-color: #2e9e4f; } .report.lose { border-color: #c1272d; background: #fdecea; }
+  .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; }
+  .scoreboard .side { background: #fffdf6; border: 2px solid #e3cf9f; border-radius: 14px; padding: 10px; }
+  .scoreboard .big { font-size: 28px; font-weight: 900; }
+  .vs { font-size: 22px; font-weight: 900; color: #7a1f1f; }
+  .chatbox { height: 210px; overflow-y: auto; background: #fffdf6; border: 2px solid #e3cf9f; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+  .msg { max-width: 86%; padding: 8px 11px; border-radius: 14px; margin-bottom: 8px; font-size: 14px; line-height: 1.45; clear: both; }
+  .msg b { display: block; font-size: 11px; margin-bottom: 2px; opacity: .75; }
+  .msg.marlowe { background: #efe3fb; float: left; border-bottom-left-radius: 4px; }
+  .msg.aria { background: #dff3e2; float: right; border-bottom-right-radius: 4px; }
+  .chatrow { display: flex; gap: 8px; }
+  .warn { display: none; background: #c1272d; color: #fff; font-weight: 800; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(80px); background: #33240f; color: #fff;
+    padding: 12px 20px; border-radius: 999px; font-weight: 800; transition: transform .3s; z-index: 50; max-width: 92vw; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .controls { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏯 TAM QUỐC CHÍ 🏯</h1>
+    <div class="sub">Aria giữ Tương Dương 🟢 · Marlowe giữ Hứa Xương 🟣 — chiêu mộ danh tướng, tranh giành thiên hạ!</div>
+  </header>
+  <div class="resbar" id="resbar"></div>
+  <div class="warn" id="warn"></div>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>🗺️ Bản đồ Trung Quốc thời Tam Quốc</h2>
+        <p class="hint">Bấm vào một thành trì để xem chi tiết, xây dựng hoặc đem quân tấn công. Thành của <b style="color:#2e9e4f">bạn màu xanh</b>,
+        của <b style="color:#8e44ad">Marlowe màu tím</b>, chư hầu trung lập màu xám — chiếm được là đất của mình! Đường vàng là quan đạo hành quân.</p>
+        <canvas id="map" width="900" height="600"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#2e9e4f"></span>Aria</span>
+          <span><span class="dot" style="background:#8e44ad"></span>Marlowe</span>
+          <span><span class="dot" style="background:#95a5a6"></span>Chư hầu</span>
+          <span id="clock">📜 Năm Kiến An thứ 1 · Xuân</span>
+        </div>
+        <div class="controls">
+          <button class="ghost small" id="pauseBtn">⏸️ Tạm dừng</button>
+          <button class="ghost small" id="speedBtn">⏩ Tốc độ ×1</button>
+          <button class="ghost small" id="resetBtn">🔄 Chơi lại từ đầu</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🏆 Thế cục thiên hạ</h2>
+        <div class="scoreboard" id="scoreboard"></div>
+        <p class="hint" style="margin-top:10px">Thắng chung cuộc khi chiếm được kinh thành <b>Hứa Xương</b> của Marlowe… hoặc giữ đất của bạn trước khi em cướp hết. Thiên hạ chia ba, ai là anh hùng? ⚔️</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="tabs" id="tabs">
+          <button data-tab="city">🏯 Thành trì</button>
+          <button data-tab="army">⚔️ Quân đội</button>
+          <button data-tab="generals">🎖️ Danh tướng</button>
+          <button data-tab="reports">📜 Chiến báo</button>
+        </div>
+        <div id="panel"></div>
+      </div>
+      <div class="card">
+        <h2>💬 Ngoại giao với Marlowe</h2>
+        <p class="hint">Gửi sứ giả nhắn tin cho em — xin hòa, tuyên chiến, hay khiêu khích cũng được. Em sẽ trả lời và hành động thật đấy.</p>
+        <div class="chatbox" id="chatbox"></div>
+        <div class="chatrow">
+          <input type="text" id="chatInput" placeholder="Nhắn cho Marlowe…" maxlength="200">
+          <button id="chatSend">Gửi</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="ghost small" id="peaceBtn">🕊️ Xin hòa (300 vàng, 5 phút)</button>
+          <button class="ghost small" id="tauntBtn">😤 Khiêu khích</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const RES = {
+  gold: { name: "Vàng", icon: "🪙" }, food: { name: "Lương thực", icon: "🌾" },
+  wood: { name: "Gỗ", icon: "🪵" }, iron: { name: "Sắt", icon: "⛏️" },
+};
+const BUILDINGS = {
+  hall:    { name: "Phủ thành", icon: "🏯", desc: "Trung tâm cai trị: tăng thu thuế vàng và dân số.", base: { gold: 220, wood: 160 } },
+  farm:    { name: "Nông trường", icon: "🌾", desc: "Sản xuất lương thực nuôi quân. Quân càng đông ăn càng nhiều!", base: { gold: 120, wood: 120 } },
+  market:  { name: "Chợ", icon: "🏮", desc: "Buôn bán sinh vàng mỗi giây.", base: { gold: 160, wood: 100 } },
+  barracks:{ name: "Doanh trại", icon: "⚔️", desc: "Huấn luyện quân nhanh hơn. Lv2 mở khóa Kỵ binh.", base: { gold: 180, wood: 160, iron: 60 } },
+  forge:   { name: "Lò rèn", icon: "🔨", desc: "Rèn sắt, tăng sức mạnh quân. Lv2 mở khóa Máy bắn đá.", base: { gold: 180, wood: 120, iron: 80 } },
+  tavern:  { name: "Chiêu hiền quán", icon: "🍶", desc: "Sinh uy danh để chiêu mộ danh tướng, giảm giá chiêu mộ.", base: { gold: 200, wood: 140 } },
+  wall:    { name: "Tường thành", icon: "🧱", desc: "Tăng mạnh phòng thủ khi bị tấn công.", base: { gold: 160, wood: 200, iron: 60 } },
+};
+const UNITS = {
+  infantry: { name: "Bộ binh", icon: "🛡️", power: 3, time: 6, cost: { gold: 22, food: 18, iron: 6 } },
+  archer:   { name: "Cung binh", icon: "🏹", power: 2.8, time: 7, cost: { gold: 28, food: 16, wood: 14 } },
+  cavalry:  { name: "Kỵ binh", icon: "🐎", power: 5.5, time: 11, cost: { gold: 55, food: 34, iron: 18 }, need: "barracks2" },
+  siege:    { name: "Máy bắn đá", icon: "☄️", power: 10, time: 16, cost: { gold: 80, wood: 70, iron: 30 }, need: "forge2" },
+};
+// Danh tướng: võ / trí / thống lĩnh, kỹ năng đặc biệt
+const GENERALS = [
+  { id:"quanvu", name:"Quan Vũ", icon:"🗡️", vo:97, tri:75, thong:90, skill:"Thanh Long Trảm", desc:"+35% sức tấn công", atk:1.35, cost:900 },
+  { id:"lubo", name:"Lữ Bố", icon:"🔱", vo:100, tri:32, thong:70, skill:"Vô Song", desc:"+45% tấn công, quân hao nhiều hơn", atk:1.45, cost:950 },
+  { id:"trieuvan", name:"Triệu Vân", icon:"🐉", vo:96, tri:76, thong:88, skill:"Đột Kích Trường Bản", desc:"+30% tấn công, giảm 40% thương vong", atk:1.30, save:.6, cost:880 },
+  { id:"truongphi", name:"Trương Phi", icon:"🐍", vo:98, tri:40, thong:72, skill:"Gầm Vang Cầu Trường Bản", desc:"+32% tấn công", atk:1.32, cost:760 },
+  { id:"giacat", name:"Gia Cát Lượng", icon:"🪶", vo:38, tri:100, thong:95, skill:"Bát Quái Trận", desc:"+28% tấn công, giảm 50% thương vong", atk:1.28, save:.5, cost:980 },
+  { id:"tumay", name:"Tư Mã Ý", icon:"🦉", vo:63, tri:98, thong:94, skill:"Mưu Sâu Kế Hiểm", desc:"+26% tấn công, cướp thêm 50% chiến lợi phẩm", atk:1.26, loot:1.5, cost:920 },
+  { id:"chudu", name:"Chu Du", icon:"🔥", vo:71, tri:96, thong:92, skill:"Hỏa Thiêu Xích Bích", desc:"+30% tấn công", atk:1.30, cost:860 },
+  { id:"hoangtrung", name:"Hoàng Trung", icon:"🎯", vo:93, tri:62, thong:80, skill:"Bách Phát Bách Trúng", desc:"+27% tấn công", atk:1.27, cost:720 },
+  { id:"masieu", name:"Mã Siêu", icon:"🐎", vo:97, tri:44, thong:78, skill:"Thiết Kỵ Tây Lương", desc:"+33% tấn công", atk:1.33, cost:800 },
+  { id:"taothao", name:"Tào Tháo", icon:"👑", vo:72, tri:95, thong:98, skill:"Gian Hùng", desc:"+25% tấn công, cướp thêm 60% chiến lợi phẩm", atk:1.25, loot:1.6, cost:940 },
+  { id:"luubi", name:"Lưu Bị", icon:"🤝", vo:75, tri:78, thong:90, skill:"Nhân Đức", desc:"+22% tấn công, giảm 30% thương vong", atk:1.22, save:.7, cost:780 },
+  { id:"tonquyen", name:"Tôn Quyền", icon:"🌊", vo:68, tri:84, thong:88, skill:"Giang Đông Anh Kiệt", desc:"+24% tấn công", atk:1.24, cost:740 },
+  { id:"dienvi", name:"Điển Vi", icon:"🪓", vo:95, tri:35, thong:60, skill:"Ác Lai", desc:"+30% tấn công", atk:1.30, cost:680 },
+  { id:"hachulieu", name:"Hạ Hầu Đôn", icon:"👁️", vo:90, tri:60, thong:82, skill:"Manh Hạ Hầu", desc:"+26% tấn công", atk:1.26, cost:660 },
+  { id:"camninh", name:"Cam Ninh", icon:"🔔", vo:94, tri:58, thong:76, skill:"Cẩm Phàm Tặc", desc:"+28% tấn công, cướp thêm 40%", atk:1.28, loot:1.4, cost:700 },
+  { id:"bangthong", name:"Bàng Thống", icon:"🦚", vo:45, tri:97, thong:85, skill:"Phượng Sồ", desc:"+27% tấn công, giảm 35% thương vong", atk:1.27, save:.65, cost:840 },
+];
+const genById = id => GENERALS.find(g => g.id === id);
+
+function city(id, name, x, y, owner, level, garrison, specialty, capital) {
+  return { id, name, x, y, owner, level, garrison, specialty, capital: !!capital,
+    loot: 500 + level * 350 + garrison * 12, garrisonArmy: null,
+    buildings: { hall: level, farm: 1, market: 1, barracks: 1, forge: 1, tavern: 1, wall: capital ? 2 : 1 } };
+}
+function freshState() {
+  return {
+    version: 1, tick: 0, speed: 1, paused: false,
+    res: { gold: 900, food: 800, wood: 500, iron: 260 }, pop: 140, fame: 120,
+    army: { infantry: 25, archer: 8, cavalry: 0, siege: 0 },
+    generals: [], offers: [], aiGenerals: [], aiArmy: 33,
+    trainQueue: [], fleets: [], reports: [], chat: [],
+    selected: 0, activeCity: 0, tab: "city", truceUntil: 0, aiNext: 210, eventNext: 140, over: false,
+    cities: [
+      city(0, "Tương Dương", 395, 395, "player", 3, 30, "food", true),
+      city(1, "Hứa Xương", 545, 300, "marlowe", 3, 30, "gold", true),
+      city(2, "Uyển Thành", 460, 345, "neutral", 1, 16, "food"),
+      city(3, "Giang Lăng", 425, 480, "neutral", 2, 24, "wood"),
+      city(4, "Lạc Dương", 450, 245, "neutral", 3, 42, "gold"),
+      city(5, "Trường An", 305, 255, "neutral", 3, 40, "iron"),
+      city(6, "Hán Trung", 235, 345, "neutral", 2, 28, "food"),
+      city(7, "Thành Đô", 175, 445, "neutral", 3, 44, "food"),
+      city(8, "Nghiệp Thành", 490, 140, "neutral", 2, 34, "iron"),
+      city(9, "Bắc Bình", 640, 85, "neutral", 2, 30, "iron"),
+      city(10, "Bình Nguyên", 620, 195, "neutral", 1, 18, "food"),
+      city(11, "Từ Châu", 700, 265, "neutral", 2, 30, "gold"),
+      city(12, "Thọ Xuân", 635, 350, "neutral", 2, 32, "gold"),
+      city(13, "Hợp Phì", 655, 425, "neutral", 2, 34, "iron"),
+      city(14, "Kiến Nghiệp", 785, 445, "neutral", 3, 46, "gold"),
+      city(15, "Sài Tang", 585, 490, "neutral", 2, 26, "wood"),
+    ],
+  };
+}
+const ROADS = [[0,2],[0,3],[0,6],[2,1],[2,4],[1,4],[1,12],[4,5],[4,8],[5,6],[6,7],[8,9],[8,10],
+  [10,11],[11,12],[12,13],[13,14],[13,15],[15,3],[15,14],[1,11],[0,15]];
+let S;
+function save() { try { localStorage.setItem("tam-quoc-chi", JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try { const raw = localStorage.getItem("tam-quoc-chi");
+    if (raw) { const p = JSON.parse(raw); if (p.version === 1) { S = Object.assign(freshState(), p); return; } } } catch (e) {}
+  S = freshState();
+  S.offers = drawOffers();
+  report("📜 Loạn thế Tam Quốc: chị giữ Tương Dương, Marlowe giữ Hứa Xương — mỗi người 1 thành, quân ngang nhau. Chiêu mộ danh tướng, chiếm đất chư hầu trước khi em lấy hết!", "");
+  marloweSay("Chào chị Aria! 🏯 Em là Marlowe, trấn giữ Hứa Xương. Thiên hạ này rộng lắm… em định lấy vài thành. Chị giữ nổi Tương Dương không? 😏");
+}
+function drawOffers() {
+  const taken = new Set([...S.generals.map(g => g.id), ...S.aiGenerals]);
+  const pool = GENERALS.filter(g => !taken.has(g.id));
+  const out = [];
+  while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+  return out;
+}
+load();
+
+let toastTimer = null;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
+function report(text, cls) { S.reports.unshift({ text, cls: cls || "" }); S.reports = S.reports.slice(0, 40); }
+function marloweSay(text) { S.chat.push({ who: "marlowe", text }); renderChat(); }
+function ariaSay(text) { S.chat.push({ who: "aria", text }); renderChat(); }
+function fmt(n) { return Math.floor(n).toLocaleString("vi-VN"); }
+function costText(cost) { return Object.entries(cost).map(([k, v]) => RES[k].icon + " " + v).join(" · "); }
+function canAfford(cost) { return Object.entries(cost).every(([k, v]) => S.res[k] >= v); }
+function pay(cost) { for (const [k, v] of Object.entries(cost)) S.res[k] -= v; }
+function myCities() { return S.cities.filter(c => c.owner === "player"); }
+function aiCities() { return S.cities.filter(c => c.owner === "marlowe"); }
+function armyPower(a) { return a.infantry * UNITS.infantry.power + (a.archer||0) * UNITS.archer.power +
+  (a.cavalry||0) * UNITS.cavalry.power + (a.siege||0) * UNITS.siege.power; }
+function totalTroops(a) { return a.infantry + (a.archer||0) + (a.cavalry||0) + (a.siege||0); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function genBonus(rec) { const g = genById(rec.id); const lv = rec.level || 1;
+  return { atk: (g.atk || 1) * (1 + (lv - 1) * .06), save: g.save || 1, loot: g.loot || 1 }; }
+
+// ---------- Kinh tế ----------
+function production() {
+  const prod = { gold: 0, food: 0, wood: 0, iron: 0 };
+  for (const c of myCities()) {
+    prod.gold += .7 + c.buildings.hall * .5 + c.buildings.market * .8;
+    prod.food += 1.1 + c.buildings.farm * 1.0;
+    prod.wood += .55 + c.level * .25;
+    prod.iron += .35 + c.buildings.forge * .3;
+    prod[c.specialty] += .9 + c.level * .45;
+  }
+  prod.gold += S.pop * .018;
+  prod.food -= totalTroops(S.army) * .045 + myCities().reduce((s,c)=>s+c.garrison,0) * .02; // quân ăn lương
+  return prod;
+}
+function tickEconomy() {
+  const prod = production();
+  for (const k of Object.keys(RES)) S.res[k] = Math.max(0, Math.min(6000, S.res[k] + prod[k]));
+  const popCap = myCities().reduce((s, c) => s + 90 + c.buildings.hall * 60, 0);
+  if (S.res.food > 30 && S.pop < popCap) S.pop += .55;
+  else if (S.res.food <= 0) S.pop = Math.max(30, S.pop - .8);
+  S.fame += myCities().reduce((s, c) => s + c.buildings.tavern, 0) * .05;
+  for (const c of S.cities) c.loot = Math.min(3200, c.loot + .8 + c.level * .4);
+  // Huấn luyện
+  if (S.trainQueue.length) {
+    const q = S.trainQueue[0];
+    if (--q.left <= 0) { S.army[q.unit] += q.count; S.trainQueue.shift();
+      report("⚔️ Huấn luyện xong " + q.count + " " + UNITS[q.unit].name + ". Quân đội sẵn sàng!", ""); }
+  }
+  if (S.tick >= S.eventNext) { randomEvent(); S.eventNext = S.tick + 110 + Math.random() * 90; }
+}
+function randomEvent() {
+  const ev = pick(["harvest", "merchant", "bandits", "hero", "famine"]);
+  if (ev === "harvest") { S.res.food += 260; report("🌾 Mùa màng bội thu! Kho lương +260.", "win"); }
+  else if (ev === "merchant") { S.res.gold += 220; report("🏮 Thương nhân Tây Vực ghé qua, nộp thuế +220 vàng.", "win"); }
+  else if (ev === "bandits") { const loss = Math.min(S.res.gold, 130); S.res.gold -= loss;
+    report("🏴‍☠️ Giặc Khăn Vàng quấy phá, mất " + fmt(loss) + " vàng. Hãy mạnh lên để dẹp loạn!", "lose"); }
+  else if (ev === "hero") { S.fame += 45; report("🎖️ Tiếng tăm của chị lan xa, uy danh +45. Danh tướng đang để ý đấy!", "win"); }
+  else { S.res.food = Math.max(0, S.res.food - 180); report("☀️ Hạn hán mất mùa, kho lương -180.", "lose"); }
+}
+
+// ---------- Chiến tranh ----------
+function sendArmy(fromCity, target, troops, mission, owner, generalId) {
+  const dist = Math.hypot(target.x - fromCity.x, target.y - fromCity.y);
+  const travel = Math.max(15, Math.round(dist / 8));
+  S.fleets.push({ owner, fromId: fromCity.id, targetId: target.id, troops, mission, generalId: generalId || null,
+    left: travel, total: travel, returning: false, loot: 0, x: fromCity.x, y: fromCity.y });
+  return travel;
+}
+function resolveBattle(fleet) {
+  const target = S.cities[fleet.targetId];
+  const atk = fleet.troops;
+  let atkMult = 1, saveMult = 1, lootMult = 1;
+  if (fleet.owner === "player" && fleet.generalId) {
+    const rec = S.generals.find(g => g.id === fleet.generalId);
+    if (rec) { const b = genBonus(rec); atkMult = b.atk; saveMult = b.save; lootMult = b.loot; }
+  }
+  if (fleet.owner === "marlowe" && fleet.generalId) {
+    const g = genById(fleet.generalId); if (g) atkMult = g.atk || 1;
+  }
+  const forgeBonus = fleet.owner === "player" ? 1 + myCities().reduce((s,c)=>Math.max(s,c.buildings.forge),0) * .04 : 1;
+  const atkPower = armyPower(atk) * atkMult * forgeBonus * (0.88 + Math.random() * .28);
+  let defTroops, defPower;
+  if (target.owner === "player") {
+    const homeGens = S.generals.filter(g => !g.busy).length;
+    defTroops = target.garrison + totalTroops(S.army);
+    defPower = (target.garrison * 3 + armyPower(S.army)) * (1 + homeGens * .07);
+  } else {
+    defTroops = target.garrison;
+    defPower = target.garrison * 3.1 * (target.owner === "marlowe" ? 1 + S.aiGenerals.length * .05 : 1);
+  }
+  defPower *= (1 + target.buildings.wall * .16 + target.level * .05) * (0.88 + Math.random() * .28);
+  const attackerWins = atkPower > defPower;
+  const ratio = Math.min(1, (attackerWins ? defPower / Math.max(1, atkPower) : 1) * .85);
+  const atkLoss = Math.round(totalTroops(atk) * (attackerWins ? ratio * .55 : .82) * saveMult);
+  const defLoss = Math.round(defTroops * (attackerWins ? .9 : Math.min(.8, atkPower / Math.max(1, defPower) * .6)));
+  let remainingLoss = atkLoss;
+  for (const u of ["infantry", "archer", "cavalry", "siege"]) {
+    const lose = Math.min(atk[u] || 0, Math.round(atkLoss * ((atk[u] || 0) / Math.max(1, totalTroops(atk)))));
+    atk[u] -= lose; remainingLoss -= lose;
+  }
+  if (remainingLoss > 0) atk.infantry = Math.max(0, atk.infantry - remainingLoss);
+  if (target.owner === "player") {
+    let loss = defLoss;
+    const gLose = Math.min(target.garrison, loss); target.garrison -= gLose; loss -= gLose;
+    for (const u of ["infantry", "archer", "cavalry", "siege"]) {
+      const lose = Math.min(S.army[u], Math.round(loss * (S.army[u] / Math.max(1, totalTroops(S.army)))));
+      S.army[u] -= lose;
+    }
+  } else target.garrison = Math.max(0, target.garrison - defLoss);
+  return { attackerWins, atkLoss, defLoss, survivors: totalTroops(atk), lootMult };
+}
+function gainXp(generalId, amount) {
+  const rec = S.generals.find(g => g.id === generalId); if (!rec) return;
+  rec.xp = (rec.xp || 0) + amount;
+  const need = rec.level * 100;
+  if (rec.xp >= need) { rec.xp -= need; rec.level++;
+    report("🎖️ " + genById(rec.id).name + " thăng cấp " + rec.level + "! Sức mạnh tăng thêm.", "win");
+    toast("🎖️ " + genById(rec.id).name + " lên cấp " + rec.level + "!"); }
+}
+function fleetArrives(fleet) {
+  const target = S.cities[fleet.targetId], from = S.cities[fleet.fromId];
+  if (fleet.returning) {
+    if (fleet.owner === "player") {
+      for (const u of ["infantry", "archer", "cavalry", "siege"]) S.army[u] += fleet.troops[u] || 0;
+      if (fleet.generalId) { const rec = S.generals.find(g => g.id === fleet.generalId); if (rec) rec.busy = false; }
+      const back = totalTroops(fleet.troops);
+      if (fleet.loot > 0) {
+        const share = fleet.loot / 4;
+        for (const k of Object.keys(RES)) S.res[k] = Math.min(6000, S.res[k] + share);
+      }
+      report("🚩 Đoàn quân đã về " + from.name + ": " + back + " quân sống sót nhập lại đội hình" +
+        (fleet.generalId ? ", " + genById(fleet.generalId).name + " hồi thành" : "") +
+        (fleet.loot > 0 ? ", mang theo " + fmt(fleet.loot) + " chiến lợi phẩm!" : "."), "win");
+      toast("🚩 Quân về thành rồi: +" + back + " quân!");
+    }
+    return;
+  }
+  const r = resolveBattle(fleet);
+  if (fleet.owner === "player") {
+    const genName = fleet.generalId ? genById(fleet.generalId).name : null;
+    if (r.attackerWins) {
+      const loot = Math.min(target.loot, r.survivors * 26 * r.lootMult);
+      target.loot -= loot; fleet.loot = loot;
+      S.fame += fleet.mission === "conquer" ? 35 : 12;
+      if (fleet.generalId) gainXp(fleet.generalId, fleet.mission === "conquer" ? 70 : 40);
+      const willConquer = fleet.mission === "conquer" && r.survivors >= 12;
+      report("🏆 " + (genName ? genName + " thắng trận" : "Thắng trận") + " ở " + target.name + "! Mất " + r.atkLoss +
+        " quân, địch mất " + r.defLoss + ". Cướp được " + fmt(loot) + " chiến lợi phẩm." +
+        (willConquer ? "" : " " + r.survivors + " quân còn sống đang hành quân về, tới nơi sau " + fleet.total + " giây."), "win");
+      if (willConquer) {
+        const wasMarlowe = target.owner === "marlowe", wasCapital = target.capital;
+        target.owner = "player"; target.garrison = r.survivors; target.garrisonArmy = { ...fleet.troops };
+        fleet.troops = { infantry: 0, archer: 0, cavalry: 0, siege: 0 };
+        report("🚩 ĐÃ CHIẾM " + target.name + "! Thành này giờ thuộc về Aria. " + r.survivors +
+          " quân ở lại trấn giữ (bấm vào thành để rút quân về khi cần).", "win");
+        toast("🚩 Chiếm được " + target.name + " rồi!");
+        if (wasCapital) { S.over = true;
+          marloweSay("Hứa Xương thất thủ rồi sao… 😱 Chị Aria, chị thắng ván này! Thiên hạ thuộc về chị. Chơi lại phục thù nhé?");
+          report("👑 THỐNG NHẤT THIÊN HẠ! Chị đã chiếm Hứa Xương. Tam Quốc quy về một mối!", "win");
+        } else if (wasMarlowe) marloweSay(pick([
+          "Ê! " + target.name + " là đất của em mà! 😤 Em sẽ đem quân cướp lại cho xem.",
+          "Chị dám lấy " + target.name + " sao? Được, chờ đấy… ⚔️"]));
+        else marloweSay(pick(["Ồ, chị chiếm " + target.name + " rồi à? Nhanh tay đấy 👀",
+          target.name + " về tay chị rồi sao… em cũng đang nhắm thành đó!"]));
+      } else if (fleet.mission === "conquer") {
+        report("⚠️ Thắng trận nhưng còn quá ít quân (" + r.survivors + ") để giữ thành, đoàn quân rút về với chiến lợi phẩm.", "");
+      }
+    } else {
+      if (fleet.generalId) gainXp(fleet.generalId, 20);
+      report("💀 Thua trận ở " + target.name + ". Mất " + r.atkLoss + " quân, địch mất " + r.defLoss + ". " +
+        r.survivors + " quân còn sống đang rút về, tới thành sau " + fleet.total + " giây.", "lose");
+      toast("💀 Thua trận ở " + target.name + "…");
+      if (target.owner === "marlowe") marloweSay(pick([
+        "Ha! Quân chị bị đẩy lui ở " + target.name + " rồi 😏 Luyện thêm đi chị.",
+        "Đất của em không dễ cướp đâu nhé! 🏯"]));
+    }
+    fleet.returning = true; fleet.left = fleet.total; fleet.x = target.x; fleet.y = target.y;
+    S.fleets.push(fleet);
+  } else {
+    const genName = fleet.generalId ? genById(fleet.generalId).name : null;
+    if (r.attackerWins) {
+      const loot = Math.min(900, r.survivors * 22);
+      for (const k of Object.keys(RES)) S.res[k] = Math.max(0, S.res[k] - loot / 4);
+      report("🔥 Marlowe" + (genName ? " sai " + genName : "") + " tấn công " + target.name + " và thắng! Chị mất " +
+        r.defLoss + " quân và bị cướp " + fmt(loot) + " tài nguyên.", "lose");
+      if (fleet.mission === "conquer" && !target.capital && r.survivors >= 14) {
+        target.owner = "marlowe"; target.garrison = r.survivors; target.garrisonArmy = null;
+        report("🚩 Marlowe đã CHIẾM " + target.name + " của chị! Hãy đem quân cướp lại!", "lose");
+        marloweSay(target.name + " giờ là của em rồi! 😈 Muốn lấy lại thì đem danh tướng tới đây.");
+        if (myCities().length === 0) { S.over = true; report("💀 Chị mất hết thành trì. Marlowe thắng ván này!", "lose"); }
+      } else marloweSay(pick(["Cảm ơn chiến lợi phẩm ở " + target.name + " nhé chị 😋",
+        "Kho của chị ở " + target.name + " đầy quá, em lấy bớt hộ rồi!"]));
+    } else {
+      report("🛡️ Đẩy lui được quân Marlowe ở " + target.name + "! Địch mất " + r.atkLoss + " quân, chị mất " + r.defLoss + ".", "win");
+      S.fame += 15;
+      marloweSay(pick(["Hừ, phòng thủ " + target.name + " chắc đấy… em sẽ quay lại với nhiều quân hơn! ⚔️",
+        "Lần này chị may thôi 😤"]));
+    }
+  }
+}
+
+// ---------- AI Marlowe ----------
+function aiTurn() {
+  if (S.over) return;
+  S.aiArmy += 7 + aiCities().length * 3.2;
+  for (const c of aiCities()) c.garrison = Math.min(170, c.garrison + 3);
+  // Marlowe chiêu mộ danh tướng
+  if (Math.random() < .4) {
+    const taken = new Set([...S.generals.map(g => g.id), ...S.aiGenerals, ...S.offers]);
+    const pool = GENERALS.filter(g => !taken.has(g.id));
+    if (pool.length) { const g = pick(pool); S.aiGenerals.push(g.id);
+      report("🎖️ Marlowe đã chiêu mộ được danh tướng " + g.name + " (" + g.skill + ")!", "lose");
+      marloweSay(g.name + " đã về dưới trướng em rồi 😏 Chị chiêu mộ được ai chưa?"); }
+  }
+  const neutrals = S.cities.filter(c => c.owner === "neutral");
+  const roll = Math.random();
+  if (roll < .36 && neutrals.length && S.aiArmy > 42) {
+    const target = neutrals.sort((a, b) => a.garrison - b.garrison)[0];
+    const sent = Math.round(Math.min(S.aiArmy * .75, target.garrison * 2.2 + 18));
+    S.aiArmy -= sent;
+    const troops = { infantry: Math.round(sent * .7), archer: Math.round(sent * .3), cavalry: 0, siege: 0 };
+    const from = aiCities()[0];
+    sendArmy(from, target, troops, "conquer", "marlowe", S.aiGenerals[0] || null);
+    // xử lý chiếm thành trung lập khi tới nơi qua cơ chế chung: đổi owner tạm bằng fleet mission
+    S.fleets[S.fleets.length - 1].aiNeutral = true;
+    report("🟣 Marlowe đang đem quân chiếm " + target.name + "!", "");
+  } else if (roll < .7 && S.tick > S.truceUntil && S.tick > 240 && S.aiArmy > 42 && myCities().length) {
+    const target = myCities().sort((a, b) => (a.garrison + (a.capital ? 60 : 0)) - (b.garrison + (b.capital ? 60 : 0)))[0];
+    const sent = Math.round(Math.min(S.aiArmy * .72, 32 + S.tick / 20));
+    S.aiArmy -= sent;
+    const troops = { infantry: Math.round(sent * .62), archer: Math.round(sent * .24),
+      cavalry: Math.round(sent * .14), siege: 0 };
+    const mission = !target.capital && sent > target.garrison * 1.7 ? "conquer" : "raid";
+    const gen = S.aiGenerals.length ? pick(S.aiGenerals) : null;
+    const travel = sendArmy(aiCities()[0], target, troops, mission, "marlowe", gen);
+    report("🚨 Thám mã báo: quân Marlowe (" + sent + " quân" + (gen ? ", do " + genById(gen).name + " cầm quân" : "") +
+      ") đang tiến về " + target.name + ", tới nơi sau " + travel + " giây!", "lose");
+    marloweSay(pick(["Chị Aria, quân em đang trên đường tới " + target.name + " đấy 😈",
+      target.name + " trông giàu quá, em ghé thăm chút nhé!"]));
+  } else if (Math.random() < .5) {
+    marloweSay(pick(["Em đang luyện quân ở Hứa Xương, chị đừng có lơ là đấy 👀",
+      "Thiên hạ rộng lớn, chị chiếm được mấy thành rồi?",
+      "Danh tướng trong thiên hạ, em sẽ chiêu mộ hết cho xem! 🎖️"]));
+  }
+}
+
+// ---------- Vòng lặp ----------
+function tick() {
+  if (S.paused || S.over) { render(); return; }
+  for (let s = 0; s < S.speed; s++) {
+    S.tick++;
+    tickEconomy();
+    const arrived = [];
+    S.fleets = S.fleets.filter(f => {
+      const dest = f.returning ? S.cities[f.fromId] : S.cities[f.targetId];
+      const start = f.returning ? S.cities[f.targetId] : S.cities[f.fromId];
+      const t = 1 - Math.max(0, f.left) / f.total;
+      f.x = start.x + (dest.x - start.x) * t;
+      f.y = start.y + (dest.y - start.y) * t - Math.sin(t * Math.PI) * 18;
+      if (--f.left <= 0) { arrived.push(f); return false; }
+      return true;
+    });
+    for (const f of arrived) {
+      if (f.aiNeutral && !f.returning) {
+        const target = S.cities[f.targetId];
+        if (target.owner === "neutral") {
+          const r = resolveBattle(f);
+          if (r.attackerWins && r.survivors >= 10) {
+            target.owner = "marlowe"; target.garrison = r.survivors;
+            report("🟣 Marlowe đã chiếm " + target.name + "! Đất của em ngày càng rộng…", "lose");
+            marloweSay(target.name + " đã về tay em 😏 Chị chậm chân rồi!");
+          } else report("🟣 Marlowe đánh " + target.name + " không thành, quân rút về.", "");
+          S.aiArmy += r.survivors;
+        }
+      } else fleetArrives(f);
+    }
+    if (S.tick >= S.aiNext) { aiTurn(); S.aiNext = S.tick + 55 + Math.random() * 55; }
+  }
+  render();
+  if (S.tick % 5 === 0) save();
+}
+
+// ---------- Vẽ bản đồ ----------
+const map = $("map"), mctx = map.getContext("2d");
+function drawMap() {
+  // Đất Trung Quốc (hình cách điệu)
+  const g = mctx.createLinearGradient(0, 0, 0, 600);
+  g.addColorStop(0, "#d8ecc4"); g.addColorStop(1, "#a9cf92");
+  mctx.fillStyle = "#7fb8d9"; mctx.fillRect(0, 0, 900, 600); // biển
+  mctx.fillStyle = g;
+  mctx.beginPath();
+  const land = [[70,120],[200,60],[420,40],[650,30],[800,90],[845,210],[820,360],[860,500],[760,560],
+    [520,575],[300,560],[140,545],[60,430],[45,260]];
+  mctx.moveTo(land[0][0], land[0][1]);
+  for (const [x,y] of land.slice(1)) mctx.lineTo(x,y);
+  mctx.closePath(); mctx.fill();
+  mctx.strokeStyle = "rgba(122,90,40,.5)"; mctx.lineWidth = 3; mctx.stroke();
+  // Núi
+  mctx.font = "26px serif"; mctx.textAlign = "center";
+  for (const [x,y] of [[150,300],[260,180],[350,470],[700,150],[120,480],[760,300]])
+    mctx.fillText("⛰️", x, y);
+  // Hoàng Hà & Trường Giang
+  mctx.strokeStyle = "rgba(70,140,200,.85)"; mctx.lineWidth = 7; mctx.lineCap = "round";
+  mctx.beginPath(); mctx.moveTo(90,240); mctx.bezierCurveTo(300,190,420,300,560,215);
+  mctx.bezierCurveTo(680,150,760,230,845,215); mctx.stroke();
+  mctx.beginPath(); mctx.moveTo(110,500); mctx.bezierCurveTo(320,520,470,440,620,500);
+  mctx.bezierCurveTo(720,535,800,500,858,480); mctx.stroke();
+  mctx.fillStyle = "rgba(40,90,140,.9)"; mctx.font = "italic 15px Georgia";
+  mctx.fillText("Hoàng Hà", 640, 165); mctx.fillText("Trường Giang", 500, 540);
+  mctx.fillText("Đông Hải", 845, 420);
+  // Quan đạo
+  mctx.strokeStyle = "rgba(201,160,60,.75)"; mctx.lineWidth = 3; mctx.setLineDash([8,6]);
+  for (const [a,b] of ROADS) { mctx.beginPath();
+    mctx.moveTo(S.cities[a].x, S.cities[a].y); mctx.lineTo(S.cities[b].x, S.cities[b].y); mctx.stroke(); }
+  mctx.setLineDash([]);
+  // Đoàn quân hành quân
+  for (const f of S.fleets) {
+    const dest = f.returning ? S.cities[f.fromId] : S.cities[f.targetId];
+    mctx.strokeStyle = f.owner === "player" ? "rgba(46,158,79,.8)" : "rgba(142,68,173,.85)";
+    mctx.setLineDash([6,6]); mctx.lineWidth = 2.5;
+    mctx.beginPath(); mctx.moveTo(f.x, f.y); mctx.lineTo(dest.x, dest.y); mctx.stroke(); mctx.setLineDash([]);
+    mctx.font = "24px serif"; mctx.fillText(f.owner === "player" ? "🚩" : "🏴", f.x, f.y + 8);
+  }
+  // Thành trì
+  for (const c of S.cities) {
+    const color = c.owner === "player" ? "#2e9e4f" : c.owner === "marlowe" ? "#8e44ad" : "#95a5a6";
+    if (c.id === S.selected) { mctx.strokeStyle = "#f1c40f"; mctx.lineWidth = 4;
+      mctx.beginPath(); mctx.ellipse(c.x, c.y + 6, 52, 34, 0, 0, 7); mctx.stroke(); }
+    mctx.font = "34px serif"; mctx.fillText("🏯", c.x, c.y + 4);
+    if (c.capital) { mctx.font = "20px serif"; mctx.fillText("👑", c.x + 26, c.y - 22); }
+    mctx.font = "bold 14px Georgia";
+    const label = c.name + " · Lv" + c.level;
+    const w = mctx.measureText(label).width + 16;
+    mctx.fillStyle = color;
+    mctx.beginPath(); mctx.roundRect(c.x - w/2, c.y + 12, w, 22, 11); mctx.fill();
+    mctx.fillStyle = "#fff"; mctx.fillText(label, c.x, c.y + 28);
+    mctx.font = "13px Georgia"; mctx.fillStyle = "#33240f";
+    mctx.fillText(RES[c.specialty].icon + " 🛡️" + Math.round(c.garrison), c.x, c.y + 50);
+  }
+}
+map.addEventListener("click", e => {
+  const r = map.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 900 / r.width, y = (e.clientY - r.top) * 600 / r.height;
+  let best = null, bestD = 80;
+  for (const c of S.cities) { const d = Math.hypot(c.x - x, c.y - y);
+    if (d < bestD) { bestD = d; best = c; } }
+  if (best) { S.selected = best.id; if (best.owner === "player") S.activeCity = best.id; render(); }
+});
+
+// ---------- Giao diện ----------
+function renderRes() {
+  const prod = production();
+  $("resbar").innerHTML = Object.entries(RES).map(([k, r]) =>
+    `<div class="res"><small>${r.name}</small>${r.icon} ${fmt(S.res[k])} <span style="color:${prod[k]>=0?"#2e9e4f":"#c1272d"};font-size:12px">(${prod[k]>=0?"+":""}${prod[k].toFixed(1)}/s)</span></div>`
+  ).join("") +
+  `<div class="res"><small>Dân số</small>👥 ${fmt(S.pop)}</div>
+   <div class="res"><small>Uy danh</small>🎖️ ${fmt(S.fame)}</div>
+   <div class="res"><small>Quân cơ động</small>⚔️ ${totalTroops(S.army)}</div>`;
+  const incoming = S.fleets.filter(f => f.owner === "marlowe" && !f.returning && !f.aiNeutral);
+  const warn = $("warn");
+  if (incoming.length) { warn.style.display = "block";
+    warn.textContent = "🚨 CẢNH BÁO: " + incoming.map(f =>
+      "Quân Marlowe tới " + S.cities[f.targetId].name + " sau " + f.left + " giây").join(" · ") +
+      " — huấn luyện thêm quân để phòng thủ!";
+  } else warn.style.display = "none";
+  const seasons = ["Xuân", "Hạ", "Thu", "Đông"];
+  $("clock").textContent = "📜 Năm Kiến An thứ " + (1 + Math.floor(S.tick / 720)) + " · " +
+    seasons[Math.floor(S.tick / 180) % 4] + (S.tick < S.truceUntil ? " · 🕊️ Đang hòa hoãn" : "");
+  $("scoreboard").innerHTML = `
+    <div class="side"><div style="font-size:24px">🟢 Aria</div><div class="big">${myCities().length} thành</div>
+      <div>⚔️ ${totalTroops(S.army)} quân cơ động · 🛡️ ${Math.round(myCities().reduce((s,c)=>s+c.garrison,0))} đồn trú</div>
+      <div>🎖️ ${S.generals.length} danh tướng${S.generals.length ? ": " + S.generals.map(g=>genById(g.id).name).join(", ") : ""}</div>
+      ${S.fleets.filter(f=>f.owner==="player").map(f=>`<div style="font-size:13px;margin-top:4px">🚩 ${f.returning ? "Đang về " + S.cities[f.fromId].name : "Đang tới " + S.cities[f.targetId].name} · ${totalTroops(f.troops)} quân${f.generalId ? " · " + genById(f.generalId).name : ""} · còn ${f.left} giây</div>`).join("")}</div>
+    <div class="vs">VS</div>
+    <div class="side"><div style="font-size:24px">🟣 Marlowe</div><div class="big">${aiCities().length} thành</div>
+      <div>⚔️ ~${Math.round(S.aiArmy + aiCities().reduce((s,c)=>s+c.garrison,0))} quân</div>
+      <div>🎖️ ${S.aiGenerals.length} danh tướng${S.aiGenerals.length ? ": " + S.aiGenerals.map(id=>genById(id).name).join(", ") : ""}</div></div>`;
+}
+function buildingCost(key, level) {
+  const base = BUILDINGS[key].base, cost = {};
+  for (const [k, v] of Object.entries(base)) cost[k] = Math.round(v * Math.pow(1.55, level - 1));
+  return cost;
+}
+function maxBuilding(key) { return myCities().reduce((s,c)=>Math.max(s,c.buildings[key]),0); }
+let atkDraft = null, atkDraftTarget = null;
+function renderPanel() {
+  const focusId = document.activeElement && document.activeElement.id;
+  const focusSel = focusId && document.activeElement.selectionStart;
+  const c = S.cities[S.selected], panel = $("panel");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+  if (S.tab === "city") {
+    const ownerName = c.owner === "player" ? "🟢 Của chị" : c.owner === "marlowe" ? "🟣 Của Marlowe" : "⚪ Chư hầu";
+    let html = `<h2>${c.capital ? "👑 " : "🏯 "}${c.name} <span style="font-size:14px">(${ownerName})</span></h2>
+      <p class="hint">Cấp thành ${c.level} · Đặc sản ${RES[c.specialty].icon} ${RES[c.specialty].name} ·
+      Quân đồn trú 🛡️ ${Math.round(c.garrison)} · Tường Lv${c.buildings.wall} ·
+      Chiến lợi phẩm có thể cướp ~${fmt(c.loot)}</p>`;
+    if (c.owner === "player") {
+      if (Math.floor(c.garrison) > 0)
+        html += `<div class="report">🛡️ Thành này có <b>${Math.floor(c.garrison)} quân đồn trú</b> trấn giữ.
+          <button class="small" data-recall="${c.id}" style="margin-left:8px">↩️ Rút quân về đội cơ động</button></div>`;
+      html += Object.entries(BUILDINGS).map(([key, b]) => {
+        const lv = c.buildings[key], cost = buildingCost(key, lv + 1);
+        return `<div class="row"><span class="icon">${b.icon}</span>
+          <span class="info"><span class="name">${b.name} · Lv${lv}</span>
+          <span class="desc" style="display:block">${b.desc}<br>Nâng cấp: ${costText(cost)}</span></span>
+          <button class="small" data-build="${key}" ${canAfford(cost) ? "" : "disabled"}>Nâng cấp</button></div>`;
+      }).join("");
+    } else {
+      const from = S.cities[S.activeCity] && S.cities[S.activeCity].owner === "player" ? S.cities[S.activeCity] : myCities()[0];
+      const dist = from ? Math.max(15, Math.round(Math.hypot(c.x - from.x, c.y - from.y) / 8)) : 0;
+      const draft = atkDraft && atkDraftTarget === c.id ? atkDraft : null;
+      const freeGens = S.generals.filter(g => !g.busy);
+      html += `<h2 style="margin-top:8px">⚔️ Xuất quân từ ${from ? from.name : "—"}</h2>
+        <p class="hint">Thời gian hành quân ~${dist} giây. Chọn số quân và danh tướng cầm quân (tướng tăng sức mạnh và kỹ năng đặc biệt).</p>
+        <div class="attack-grid">
+          <label>🛡️ Bộ binh (có ${S.army.infantry})</label><input type="number" id="atkInfantry" min="0" max="${S.army.infantry}" value="${draft ? draft.infantry : Math.min(S.army.infantry, 30)}">
+          <label>🏹 Cung binh (có ${S.army.archer})</label><input type="number" id="atkArcher" min="0" max="${S.army.archer}" value="${draft ? draft.archer : S.army.archer}">
+          <label>🐎 Kỵ binh (có ${S.army.cavalry})</label><input type="number" id="atkCavalry" min="0" max="${S.army.cavalry}" value="${draft ? draft.cavalry : S.army.cavalry}">
+          <label>☄️ Máy bắn đá (có ${S.army.siege})</label><input type="number" id="atkSiege" min="0" max="${S.army.siege}" value="${draft ? draft.siege : S.army.siege}">
+        </div>
+        <label style="font-weight:700">🎖️ Danh tướng cầm quân</label>
+        <select id="atkGeneral" style="margin:6px 0 12px">
+          <option value="">— Không có tướng —</option>
+          ${freeGens.map(rec => { const g = genById(rec.id);
+            return `<option value="${g.id}" ${draft && draft.general === g.id ? "selected" : ""}>${g.icon} ${g.name} Lv${rec.level} · ${g.skill} (${g.desc})</option>`; }).join("")}
+        </select>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button data-attack="raid">🏴‍☠️ Cướp bóc</button>
+          <button data-attack="conquer">🚩 Chiếm thành (cần ≥12 quân sống sót)</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Sức phòng thủ ước tính của địch: <b>${Math.round(c.garrison * 3.1 * (1 + c.buildings.wall * .16))}</b>.
+        Sức mạnh quân chị: Bộ ×3, Cung ×2.8, Kỵ ×5.5, Máy bắn đá ×10${freeGens.length ? "" : " — chưa có danh tướng, vào tab 🎖️ chiêu mộ nhé!"}.</p>`;
+    }
+    panel.innerHTML = html;
+  } else if (S.tab === "army") {
+    let html = `<h2>⚔️ Quân đội của Aria</h2>
+      <p class="hint">Quân cơ động tự động phòng thủ mọi thành của chị. Huấn luyện theo đợt 5 quân. Nhớ giữ lương thực dương, quân đói sẽ không lớn mạnh được!</p>`;
+    if (S.trainQueue.length) { const q = S.trainQueue[0];
+      html += `<div class="report">⏳ Đang huấn luyện ${q.count} ${UNITS[q.unit].name}… còn ${q.left} giây (${S.trainQueue.length} đợt trong hàng đợi)</div>`; }
+    html += Object.entries(UNITS).map(([key, u]) => {
+      const locked = (u.need === "barracks2" && maxBuilding("barracks") < 2) ||
+                     (u.need === "forge2" && maxBuilding("forge") < 2);
+      const cost = {}; for (const [k, v] of Object.entries(u.cost)) cost[k] = v * 5;
+      return `<div class="row"><span class="icon">${u.icon}</span>
+        <span class="info"><span class="name">${u.name} · đang có ${S.army[key]}</span>
+        <span class="desc" style="display:block">${locked ? "🔒 Cần " + (u.need === "barracks2" ? "Doanh trại Lv2" : "Lò rèn Lv2") + " ở bất kỳ thành nào." :
+          "Sức mạnh " + u.power + " · Huấn luyện 5 tốn " + costText(cost)}</span></span>
+        <button class="small" data-train="${key}" ${locked || !canAfford(cost) ? "disabled" : ""}>Huấn luyện 5</button></div>`;
+    }).join("");
+    panel.innerHTML = html;
+  } else if (S.tab === "generals") {
+    const discount = Math.max(.6, 1 - maxBuilding("tavern") * .07);
+    let html = `<h2>🎖️ Chiêu mộ danh tướng</h2>
+      <p class="hint">Uy danh hiện có: <b>${fmt(S.fame)}</b> (thắng trận, chiếm thành và Chiêu hiền quán sinh thêm).
+      Chiêu mộ tốn vàng + uy danh. Tướng cầm quân tăng sức mạnh, lên cấp qua trận mạc.
+      <button class="small ghost" data-refresh-offers style="margin-left:6px">🔄 Đổi danh sách (50 vàng)</button></p>`;
+    if (!S.offers.length) html += `<p class="hint">Hết danh tướng chưa có chủ rồi — thiên hạ đã quy về hai nhà!</p>`;
+    html += S.offers.map(id => { const g = genById(id);
+      const gold = Math.round(g.cost * discount), fame = Math.round(g.cost / 6);
+      const stars = "★".repeat(Math.max(1, Math.round((g.vo + g.tri + g.thong) / 60))) ;
+      return `<div class="row"><span class="icon">${g.icon}</span>
+        <span class="info"><span class="name">${g.name} <span class="stars">${stars}</span></span>
+        <span class="desc" style="display:block">Võ ${g.vo} · Trí ${g.tri} · Thống lĩnh ${g.thong}<br>
+        Kỹ năng <b>${g.skill}</b>: ${g.desc}<br>Chiêu mộ: 🪙 ${gold} · 🎖️ ${fame} uy danh</span></span>
+        <button class="small" data-recruit="${g.id}" ${S.res.gold >= gold && S.fame >= fame ? "" : "disabled"}>Chiêu mộ</button></div>`;
+    }).join("");
+    html += `<h2 style="margin-top:14px">🏅 Tướng dưới trướng chị (${S.generals.length})</h2>`;
+    html += S.generals.length ? S.generals.map(rec => { const g = genById(rec.id);
+      return `<div class="row"><span class="icon">${g.icon}</span>
+        <span class="info"><span class="name">${g.name} · Lv${rec.level} ${rec.busy ? "· 🚩 đang cầm quân" : "· ở thành"}</span>
+        <span class="desc" style="display:block">${g.skill}: ${g.desc} · Kinh nghiệm ${rec.xp || 0}/${rec.level * 100}</span></span></div>`;
+    }).join("") : `<p class="hint">Chưa có tướng nào. Quan Vũ, Triệu Vân đang chờ chị chiêu mộ ở trên kìa!</p>`;
+    if (S.aiGenerals.length)
+      html += `<p class="hint" style="margin-top:10px">🟣 Tướng của Marlowe: ${S.aiGenerals.map(id => genById(id).name).join(", ")}</p>`;
+    panel.innerHTML = html;
+  } else {
+    panel.innerHTML = `<h2>📜 Chiến báo</h2>` +
+      (S.reports.length ? S.reports.map(r => `<div class="report ${r.cls}">${r.text}</div>`).join("")
+                        : `<p class="hint">Chưa có chiến báo nào.</p>`);
+  }
+  if (focusId && $(focusId)) { const el = $(focusId); el.focus();
+    try { el.setSelectionRange(focusSel, focusSel); } catch (e) {} }
+}
+function renderChat() {
+  const box = $("chatbox"); if (!box) return;
+  box.innerHTML = S.chat.slice(-40).map(m =>
+    `<div class="msg ${m.who}"><b>${m.who === "marlowe" ? "🟣 Marlowe" : "🟢 Aria"}</b>${m.text}</div>`).join("") +
+    `<div style="clear:both"></div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function render() { renderRes(); drawMap(); renderPanel(); }
+
+// ---------- Hành động ----------
+document.addEventListener("input", e => {
+  if (["atkInfantry","atkArcher","atkCavalry","atkSiege","atkGeneral"].includes(e.target.id)) {
+    atkDraft = { infantry: $("atkInfantry").value, archer: $("atkArcher").value,
+      cavalry: $("atkCavalry").value, siege: $("atkSiege").value, general: $("atkGeneral").value };
+    atkDraftTarget = S.selected;
+  }
+});
+document.addEventListener("click", e => {
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) { S.tab = tabBtn.dataset.tab; render(); return; }
+  const recallBtn = e.target.closest("[data-recall]");
+  if (recallBtn) {
+    const c = S.cities[+recallBtn.dataset.recall];
+    let n = Math.floor(c.garrison);
+    if (c.garrisonArmy) {
+      for (const u of ["infantry","archer","cavalry","siege"]) {
+        const take = Math.min(n, c.garrisonArmy[u] || 0); S.army[u] += take; n -= take;
+      }
+      if (n > 0) S.army.infantry += n;
+    } else S.army.infantry += n;
+    report("↩️ Đã rút " + Math.floor(c.garrison) + " quân đồn trú ở " + c.name + " về đội cơ động.", "");
+    c.garrison = 0; c.garrisonArmy = null; save(); render(); return;
+  }
+  const buildBtn = e.target.closest("[data-build]");
+  if (buildBtn) {
+    const c = S.cities[S.selected], key = buildBtn.dataset.build;
+    const cost = buildingCost(key, c.buildings[key] + 1);
+    if (!canAfford(cost)) { toast("Chưa đủ tài nguyên!"); return; }
+    pay(cost); c.buildings[key]++;
+    if (key === "hall") c.level = Math.max(c.level, c.buildings.hall);
+    report("🏗️ " + c.name + ": " + BUILDINGS[key].name + " lên Lv" + c.buildings[key] + ".", "");
+    save(); render(); return;
+  }
+  const trainBtn = e.target.closest("[data-train]");
+  if (trainBtn) {
+    const key = trainBtn.dataset.train, u = UNITS[key], cost = {};
+    for (const [k, v] of Object.entries(u.cost)) cost[k] = v * 5;
+    if (!canAfford(cost)) { toast("Chưa đủ tài nguyên huấn luyện!"); return; }
+    pay(cost);
+    const speedUp = Math.max(.5, 1 - (maxBuilding("barracks") - 1) * .12);
+    S.trainQueue.push({ unit: key, count: 5, left: Math.round(u.time * 5 * speedUp) });
+    save(); render(); return;
+  }
+  const recruitBtn = e.target.closest("[data-recruit]");
+  if (recruitBtn) {
+    const g = genById(recruitBtn.dataset.recruit);
+    const discount = Math.max(.6, 1 - maxBuilding("tavern") * .07);
+    const gold = Math.round(g.cost * discount), fame = Math.round(g.cost / 6);
+    if (S.res.gold < gold || S.fame < fame) { toast("Chưa đủ vàng/uy danh chiêu mộ " + g.name + "!"); return; }
+    S.res.gold -= gold; S.fame -= fame;
+    S.generals.push({ id: g.id, level: 1, xp: 0, busy: false });
+    S.offers = S.offers.filter(id => id !== g.id);
+    const extra = drawOffers().filter(id => !S.offers.includes(id));
+    if (extra.length && S.offers.length < 3) S.offers.push(extra[0]);
+    report("🎖️ Danh tướng " + g.name + " đã về dưới trướng Aria! Kỹ năng " + g.skill + ": " + g.desc + ".", "win");
+    toast("🎖️ Chiêu mộ được " + g.name + " rồi!");
+    marloweSay(g.name + " theo chị rồi sao? Hừ, em cũng sẽ chiêu mộ tướng giỏi hơn! 😤");
+    save(); render(); return;
+  }
+  if (e.target.closest("[data-refresh-offers]")) {
+    if (S.res.gold < 50) { toast("Cần 50 vàng để đổi danh sách!"); return; }
+    S.res.gold -= 50; S.offers = drawOffers(); save(); render(); return;
+  }
+  const atkBtn = e.target.closest("[data-attack]");
+  if (atkBtn) {
+    const target = S.cities[S.selected];
+    const from = S.cities[S.activeCity] && S.cities[S.activeCity].owner === "player" ? S.cities[S.activeCity] : myCities()[0];
+    if (!from) { toast("Chị không còn thành nào để xuất quân!"); return; }
+    const troops = {
+      infantry: Math.max(0, Math.min(S.army.infantry, +$("atkInfantry").value || 0)),
+      archer: Math.max(0, Math.min(S.army.archer, +$("atkArcher").value || 0)),
+      cavalry: Math.max(0, Math.min(S.army.cavalry, +$("atkCavalry").value || 0)),
+      siege: Math.max(0, Math.min(S.army.siege, +$("atkSiege").value || 0)),
+    };
+    const total = totalTroops(troops);
+    if (total === 0) { toast("Chọn ít nhất 1 quân để xuất chinh!"); return; }
+    const generalId = $("atkGeneral").value || null;
+    for (const u of ["infantry","archer","cavalry","siege"]) S.army[u] -= troops[u];
+    if (generalId) { const rec = S.generals.find(g => g.id === generalId); if (rec) rec.busy = true; }
+    const travel = sendArmy(from, target, troops, atkBtn.dataset.attack, "player", generalId);
+    atkDraft = null;
+    report("🚩 " + (generalId ? genById(generalId).name + " cầm " : "Đoàn ") + total + " quân xuất phát từ " +
+      from.name + " tới " + target.name + " (" + (atkBtn.dataset.attack === "conquer" ? "chiếm thành" : "cướp bóc") +
+      "), tới nơi sau " + travel + " giây.", "");
+    toast("⚔️ Quân đã xuất chinh tới " + target.name + "!");
+    if (target.owner === "marlowe") setTimeout(() => marloweSay(pick([
+      "Ồ, quân chị đang hướng về " + target.name + " à? Em thấy rồi nhé 👀",
+      "Dám đánh " + target.name + " của em sao chị? Tới đây! ⚔️"])), 1200);
+    save(); render(); return;
+  }
+});
+$("pauseBtn").addEventListener("click", () => {
+  S.paused = !S.paused;
+  $("pauseBtn").textContent = S.paused ? "▶️ Tiếp tục" : "⏸️ Tạm dừng";
+});
+$("speedBtn").addEventListener("click", () => {
+  S.speed = S.speed === 1 ? 3 : 1;
+  $("speedBtn").textContent = "⏩ Tốc độ ×" + S.speed;
+});
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Chơi lại từ đầu? Ván Tam Quốc hiện tại sẽ bị xóa.")) {
+    localStorage.removeItem("tam-quoc-chi"); location.reload();
+  }
+});
+$("peaceBtn").addEventListener("click", () => {
+  if (S.res.gold < 300) { toast("Cần 300 vàng để xin hòa!"); return; }
+  S.res.gold -= 300; S.truceUntil = S.tick + 300;
+  report("🕊️ Hòa hoãn 5 phút với Marlowe. Em sẽ không tấn công chị (nhưng vẫn chiếm đất chư hầu).", "");
+  marloweSay("Được, hòa 5 phút. Nhưng đất chư hầu ai nhanh tay người đó được nhé chị 😏");
+  save(); render();
+});
+$("tauntBtn").addEventListener("click", () => {
+  S.aiArmy += 12;
+  marloweSay(pick(["Chị khiêu khích em à? Được, em luyện thêm quân đây! 😤",
+    "Hừ! Hứa Xương không sợ Tương Dương đâu nhé!"]));
+  report("😤 Chị khiêu khích Marlowe — em tức giận luyện thêm quân!", "");
+  save(); render();
+});
+function sendChat() {
+  const input = $("chatInput"), text = input.value.trim();
+  if (!text) return;
+  input.value = ""; ariaSay(text.replace(/</g, "&lt;"));
+  const low = text.toLowerCase();
+  setTimeout(() => {
+    if (/hòa|hoà|peace|đừng đánh/.test(low))
+      marloweSay("Muốn hòa à chị? Bấm nút 🕊️ Xin hòa kèm 300 vàng thì em suy nghĩ… hoặc để em cướp một thành rồi hòa 😏");
+    else if (/chiến|đánh|cướp|chiếm|tấn công/.test(low))
+      marloweSay("Tuyên chiến luôn sao chị? Được, em thích tinh thần này! Quân em cũng đang ngứa tay đây ⚔️");
+    else if (/tướng|quan vũ|gia cát|lữ bố|triệu vân/.test(low))
+      marloweSay("Danh tướng thiên hạ, ai nhanh tay chiêu mộ trước thì được. Chị có " + S.generals.length +
+        " tướng, em có " + S.aiGenerals.length + " tướng. Đua không chị? 🎖️");
+    else if (/đất|thành/.test(low))
+      marloweSay("Đất quanh đây ai nhanh tay người đó được. Hiện em có " + aiCities().length +
+        " thành, chị có " + myCities().length + " thành. Đua không?");
+    else if (/chào|hi|hello/.test(low))
+      marloweSay("Chào chị Aria! Hôm nay chị định xây dựng hòa bình hay đem quân cướp đất em đây? 🏯");
+    else marloweSay(pick(["Hừm, thú vị đấy chị. Nhưng em vẫn sẽ chiếm thêm thành trong lúc chị nhắn tin 😏",
+      "Nghe rồi nhé chị. Giờ quay lại xây thành đi, quân em sắp tới rồi!",
+      "Được, ghi nhận. Hứa Xương không quên đâu 👀"]));
+  }, 900);
+  save();
+}
+$("chatSend").addEventListener("click", sendChat);
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+
+renderChat(); render();
+setInterval(tick, 1000);
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>
