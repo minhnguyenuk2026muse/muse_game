@@ -18,9 +18,11 @@
   .big{background:#b45309;color:#fff;border:2px solid #f59e0b;border-radius:12px;padding:14px 34px;font-size:19px;font-weight:800;cursor:pointer}
   .big:hover{background:#d97706}
   .hidden{display:none!important}
-  #touch{position:absolute;left:0;right:0;bottom:8px;display:none;justify-content:space-between;padding:0 10px;z-index:4;pointer-events:none}
+  #touch{position:absolute;left:0;right:0;bottom:8px;display:none;justify-content:space-between;align-items:flex-end;padding:0 10px;z-index:4;pointer-events:none}
   #touch .grp{display:flex;gap:8px}
+  #touch .actions{flex-wrap:wrap;justify-content:flex-end;width:184px}
   #touch button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:800}
+  @media(max-width:560px){#touch button{width:50px;height:50px;font-size:18px}#touch .actions{width:166px}}
   @media(pointer:coarse){#touch{display:flex}}
 </style>
 </head>
@@ -31,7 +33,7 @@
   <canvas id="game" width="960" height="600"></canvas>
   <div id="touch">
     <div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">⬆</button></div>
-    <div class="grp"><button data-k="gourd">🍶</button><button data-k="freeze">❄</button><button data-k="dodge">💨</button><button data-k="heavy">💥</button><button data-k="light">🌀</button></div>
+    <div class="grp actions"><button data-k="gourd">🍶</button><button data-k="clone">👥</button><button data-k="freeze">❄</button><button data-k="dodge">💨</button><button data-k="heavy">💥</button><button data-k="light">🌀</button></div>
   </div>
   <div class="overlay" id="menu">
     <h2>🐒 Thiên Mệnh Nhân</h2>
@@ -109,7 +111,8 @@ document.querySelectorAll('#touch button').forEach(b=>{
   const off=e=>{e.preventDefault();touchState[k]=false;};
   b.addEventListener('touchstart',on,{passive:false});
   b.addEventListener('touchend',off,{passive:false});
-  b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);
+  b.addEventListener('touchcancel',off,{passive:false});
+  b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);
 });
 function input(name){
   const map={left:['a','arrowleft'],right:['d','arrowright'],jump:['w',' ','arrowup'],
@@ -150,9 +153,9 @@ function damageBoss(dmg,heavy=false){
     addText(boss.x,boss.y-190*boss.scale,'💫 CHOÁNG! Đánh mạnh vào anh!','#facc15',19);
   }
   if(boss.hp<=0){
-    boss.hp=0;boss.dead=true;boss.state='dying';boss.timer=2.2;
+    boss.hp=0;boss.dead=true;boss.state='dying';boss.timer=2.2;shots=[];waves=[];
     burst(boss.x,boss.y-90,'#facc15',70,460);shake=16;slowmo=0.5;
-    banner={title:'HẠ '+boss.name.toUpperCase()+'!',sub:bossIdx<4?'Đã hồi đầy máu và hồ lô — đại yêu tiếp theo đang chờ…':'',t:2.2};
+    banner={title:'HẠ '+boss.name.toUpperCase()+'!',sub:bossIdx<4?'Đã hồi đầy máu, hồ lô và phép — đại yêu tiếp theo đang chờ…':'',t:2.2};
     tone(523,0.25,'square',0.09);setTimeout(()=>tone(784,0.35,'square',0.09),160);
   }
 }
@@ -249,6 +252,8 @@ function updateBoss(dt){
       bossIdx++;
       if(bossIdx>=BOSSES.length)endGame(true);
       else{player.hp=player.maxHp;player.stam=100;player.gourd=3;player.x=180;player.y=GROUND;player.vx=0;player.vy=0;
+        player.face=1;player.state='idle';player.timer=0;player.combo=0;player.iframe=0;player.hurtCd=0;
+        player.freezeCd=0;player.cloneCd=0;clone=null;
         spawnBoss(bossIdx);}
     }return;}
   if(b.frozen>0){b.frozen-=dt;return;}
