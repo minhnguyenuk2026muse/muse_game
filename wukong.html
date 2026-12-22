@@ -152,7 +152,7 @@ function damageBoss(dmg,heavy=false){
   if(boss.hp<=0){
     boss.hp=0;boss.dead=true;boss.state='dying';boss.timer=2.2;
     burst(boss.x,boss.y-90,'#facc15',70,460);shake=16;slowmo=0.5;
-    banner={title:'HẠ '+boss.name.toUpperCase()+'!',sub:bossIdx<4?'Đại yêu tiếp theo đang chờ…':'',t:2.2};
+    banner={title:'HẠ '+boss.name.toUpperCase()+'!',sub:bossIdx<4?'Đã hồi đầy máu và hồ lô — đại yêu tiếp theo đang chờ…':'',t:2.2};
     tone(523,0.25,'square',0.09);setTimeout(()=>tone(784,0.35,'square',0.09),160);
   }
 }
@@ -248,7 +248,7 @@ function updateBoss(dt){
     if(b.timer<=0){
       bossIdx++;
       if(bossIdx>=BOSSES.length)endGame(true);
-      else{player.hp=clamp(player.hp+90,0,player.maxHp);player.gourd=3;player.x=180;player.y=GROUND;
+      else{player.hp=player.maxHp;player.stam=100;player.gourd=3;player.x=180;player.y=GROUND;player.vx=0;player.vy=0;
         spawnBoss(bossIdx);}
     }return;}
   if(b.frozen>0){b.frozen-=dt;return;}
