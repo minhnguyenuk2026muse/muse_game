@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Đêm Săn Quái — Aria Survivor</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:#0b0618;color:#f5f3ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 28px}
+  h1{font-size:clamp(24px,4.5vw,38px);text-align:center}
+  h1 .red{color:#f87171}
+  .sub{color:#c4b5fd;text-align:center;margin:6px 0 12px;max-width:820px;line-height:1.5;font-size:15px}
+  #wrap{position:relative;width:min(960px,100%)}
+  canvas{width:100%;height:auto;display:block;background:#17102e;border:3px solid #7c3aed;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);touch-action:none}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,4,24,.78);border-radius:14px;text-align:center;padding:20px;z-index:5}
+  .overlay h2{font-size:clamp(26px,5vw,44px);margin-bottom:10px}
+  .overlay p{color:#ddd6fe;line-height:1.6;max-width:620px;margin-bottom:16px}
+  .big{background:#dc2626;color:#fff;border:0;border-radius:12px;padding:14px 34px;font-size:19px;font-weight:800;cursor:pointer}
+  .big:hover{background:#ef4444}
+  .cards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .card{width:210px;background:linear-gradient(165deg,#2e1065,#1e1b4b);border:2px solid #8b5cf6;border-radius:14px;padding:18px 14px;cursor:pointer;color:#f5f3ff;text-align:center}
+  .card:hover{border-color:#facc15;transform:translateY(-4px)}
+  .card .icon{font-size:44px}
+  .card h3{margin:8px 0 6px;font-size:18px}
+  .card p{font-size:14px;margin:0}
+  .card .key{margin-top:10px;color:#facc15;font-weight:700;font-size:13px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<h1>🌙 Đêm Săn Quái — <span class="red">Aria Survivor</span></h1>
+<p class="sub">Kiểu <b>Vampire Survivors</b>: anh chỉ cần di chuyển, vũ khí tự đánh. Nhặt ngọc kinh nghiệm, lên cấp chọn nâng cấp, sống sót <b>5 phút</b> và hạ Boss Ma Vương cuối đêm!</p>
+<div id="wrap">
+  <canvas id="game" width="960" height="600"></canvas>
+  <div class="overlay" id="startScreen">
+    <h2>🧛 Đêm Săn Quái</h2>
+    <p>Di chuyển bằng <b>WASD / phím mũi tên</b>, điện thoại thì <b>kéo màn hình</b> để chạy. Vũ khí tự tấn công — việc của anh là luồn lách giữa bầy quái, nhặt ngọc 💎 và chọn nâng cấp thật khôn khi lên cấp.<br>Sống sót 5:00 và giết Boss xuất hiện ở phút 4:00 để thắng!</p>
+    <button class="big" id="startBtn">▶ Vào đêm săn quái</button>
+  </div>
+  <div class="overlay hidden" id="levelScreen">
+    <h2>⭐ Lên cấp! Chọn 1 nâng cấp</h2>
+    <div class="cards" id="cards"></div>
+  </div>
+  <div class="overlay hidden" id="endScreen">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="big" id="againBtn">🔄 Chơi lại</button>
+  </div>
+</div>
+<script>
+"use strict";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=960,H=600;
+let keys={},touch=null,state='menu',lastTs=0,shake=0;
+let player,enemies,shots,gems,parts,texts,time,kills,spawnAcc,eliteAcc,bossSpawned,pendingLevels;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function reset(){
+  player={x:0,y:0,r:18,hp:100,maxHp:100,speed:215,level:1,xp:0,xpNext:6,magnet:85,dmgMul:1,regen:0,face:1,hurtCd:0,
+    weapons:{bolt:{lvl:1,cd:0},orbit:{lvl:0,cd:0,ang:0},zap:{lvl:0,cd:0},aura:{lvl:0,cd:0}}};
+  enemies=[];shots=[];gems=[];parts=[];texts=[];time=0;kills=0;spawnAcc=0;eliteAcc=45;bossSpawned=false;pendingLevels=0;shake=0;
+}
+reset();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+  if(state==='level'&&['1','2','3'].includes(e.key)){const c=document.querySelectorAll('.card')[+e.key-1];if(c)c.click();}
+  if(e.key.toLowerCase()==='p'&&(state==='play'||state==='pause'))state=state==='play'?'pause':'play';
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function canvasPos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+  return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height};}
+cv.addEventListener('touchstart',e=>{touch=canvasPos(e);e.preventDefault();},{passive:false});
+cv.addEventListener('touchmove',e=>{touch=canvasPos(e);e.preventDefault();},{passive:false});
+cv.addEventListener('touchend',()=>touch=null);
+cv.addEventListener('mousedown',e=>touch=canvasPos(e));
+cv.addEventListener('mousemove',e=>{if(touch)touch=canvasPos(e);});
+addEventListener('mouseup',()=>touch=null);
+
+document.getElementById('startBtn').onclick=startGame;
+document.getElementById('againBtn').onclick=startGame;
+function startGame(){reset();state='play';
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');}
+function endGame(won){
+  state='end';
+  document.getElementById('endTitle').textContent=won?'🏆 SỐNG SÓT QUA ĐÊM!':'💀 Anh đã gục ngã…';
+  const m=Math.floor(time/60),s=Math.floor(time%60);
+  document.getElementById('endText').innerHTML=(won?'Boss Ma Vương đã bị hạ, bình minh lên rồi anh ơi!':'Bầy quái quá đông ở phút '+m+':'+String(s).padStart(2,'0')+'.')
+    +'<br>⏱️ Thời gian: <b>'+m+':'+String(s).padStart(2,'0')+'</b> · ☠️ Quái đã hạ: <b>'+kills+'</b> · ⭐ Cấp: <b>'+player.level+'</b>';
+  document.getElementById('endScreen').classList.remove('hidden');
+}
+const ETYPES=[
+ {icon:'🦇',hp:16,speed:118,r:14,dmg:7,xp:1,from:0},
+ {icon:'🧟',hp:42,speed:66,r:18,dmg:11,xp:1,from:25},
+ {icon:'💀',hp:30,speed:92,r:16,dmg:13,xp:2,from:70},
+ {icon:'👹',hp:150,speed:56,r:24,dmg:18,xp:4,from:130},
+ {icon:'🕷️',hp:24,speed:150,r:14,dmg:10,xp:2,from:170},
+];
+function spawnEnemy(elite=false,boss=false){
+  const ang=rand(0,Math.PI*2),dist=560;
+  let base;
+  if(boss)base={icon:'😈',hp:5200,speed:62,r:44,dmg:30,xp:60};
+  else{const pool=ETYPES.filter(t=>time>=t.from);base=pool[Math.floor(Math.random()*pool.length)];}
+  const scale=1+time/90;
+  const hp=base.hp*(boss?1:scale)*(elite?9:1);
+  enemies.push({x:player.x+Math.cos(ang)*dist,y:player.y+Math.sin(ang)*dist,icon:base.icon,
+    hp,maxHp:hp,speed:base.speed*rand(0.88,1.12)*(elite?0.82:1),r:base.r*(elite?1.55:1),
+    dmg:base.dmg*(elite?1.6:1),xp:base.xp*(elite?12:1),elite,boss,hitCd:0,flash:0,kx:0,ky:0});
+  if(elite)addText(player.x,player.y-70,'⚠️ QUÁI TINH XUẤT HIỆN!','#facc15',22);
+  if(boss)addText(player.x,player.y-80,'😈 BOSS MA VƯƠNG ĐÃ TỚI!','#f87171',26);
+}
+function addText(x,y,str,color='#fff',size=15){texts.push({x,y,str,color,size,t:1});}
+function burst(x,y,color,n=8){for(let i=0;i<n;i++){const a=rand(0,6.28),sp=rand(40,190);
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:rand(.25,.6),color,r:rand(2,5)});}}
+function damageEnemy(en,dmg,kx=0,ky=0){
+  if(en.dead)return;
+  en.hp-=dmg;en.flash=0.09;en.kx+=kx;en.ky+=ky;
+  if(Math.random()<0.35)addText(en.x+rand(-8,8),en.y-en.r-4,Math.round(dmg),'#fef08a',14);
+  if(en.hp<=0){en.dead=true;kills++;burst(en.x,en.y,en.boss?'#f87171':'#a78bfa',en.boss?60:en.elite?26:9);
+    gems.push({x:en.x,y:en.y,val:en.xp,big:en.xp>=10});
+    if(en.elite||en.boss){player.hp=Math.min(player.maxHp,player.hp+(en.boss?60:25));
+      addText(player.x,player.y-46,'+'+(en.boss?60:25)+' ❤️','#4ade80',18);}
+    if(en.boss)shake=14;
+  }
+}
+function gainXp(v){
+  player.xp+=v;
+  while(player.xp>=player.xpNext){player.xp-=player.xpNext;player.level++;
+    player.xpNext=Math.round(6+player.level*3.5);pendingLevels++;}
+  if(pendingLevels>0&&state==='play')showLevelUp();
+}
+const UPGRADES=[
+ {id:'bolt',icon:'🔮',name:'Cầu Ma Thuật',desc:()=>'Bắn thêm đạn vào quái gần nhất. Cấp '+(player.weapons.bolt.lvl+1),ok:()=>player.weapons.bolt.lvl<6,apply:()=>player.weapons.bolt.lvl++},
+ {id:'orbit',icon:'🗡️',name:'Kiếm Xoay',desc:()=>player.weapons.orbit.lvl===0?'Mở khóa: kiếm bay vòng quanh người chém quái.':'Thêm 1 kiếm xoay, sát thương tăng. Cấp '+(player.weapons.orbit.lvl+1),ok:()=>player.weapons.orbit.lvl<6,apply:()=>player.weapons.orbit.lvl++},
+ {id:'zap',icon:'⚡',name:'Sét Trời',desc:()=>player.weapons.zap.lvl===0?'Mở khóa: sét đánh ngẫu nhiên xuống bầy quái.':'Sét đánh thêm mục tiêu, mạnh hơn. Cấp '+(player.weapons.zap.lvl+1),ok:()=>player.weapons.zap.lvl<6,apply:()=>player.weapons.zap.lvl++},
+ {id:'aura',icon:'🧄',name:'Vòng Tỏi Thánh',desc:()=>player.weapons.aura.lvl===0?'Mở khóa: vòng sáng thiêu đốt quái xung quanh.':'Vòng rộng và nóng hơn. Cấp '+(player.weapons.aura.lvl+1),ok:()=>player.weapons.aura.lvl<6,apply:()=>player.weapons.aura.lvl++},
+ {id:'dmg',icon:'💪',name:'Sức Mạnh',desc:()=>'Mọi vũ khí +18% sát thương.',ok:()=>true,apply:()=>player.dmgMul*=1.18},
+ {id:'speed',icon:'👟',name:'Giày Gió',desc:()=>'Chạy nhanh hơn 12%.',ok:()=>true,apply:()=>player.speed*=1.12},
+ {id:'hp',icon:'❤️',name:'Tim Khỏe',desc:()=>'Máu tối đa +25 và hồi 40 máu.',ok:()=>true,apply:()=>{player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+40);}},
+ {id:'magnet',icon:'🧲',name:'Nam Châm Ngọc',desc:()=>'Hút ngọc kinh nghiệm từ xa hơn 45%.',ok:()=>true,apply:()=>player.magnet*=1.45},
+ {id:'regen',icon:'🌿',name:'Hồi Phục',desc:()=>'Hồi thêm 0.7 máu/giây.',ok:()=>true,apply:()=>player.regen+=0.7},
+];
+function showLevelUp(){
+  state='level';
+  const pool=UPGRADES.filter(u=>u.ok()).sort(()=>Math.random()-0.5).slice(0,3);
+  const box=document.getElementById('cards');box.innerHTML='';
+  pool.forEach((u,i)=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML='<div class="icon">'+u.icon+'</div><h3>'+u.name+'</h3><p>'+u.desc()+'</p><div class="key">Phím '+(i+1)+'</div>';
+    d.onclick=()=>{u.apply();pendingLevels--;
+      burst(player.x,player.y,'#facc15',22);
+      if(pendingLevels>0)showLevelUp();
+      else{document.getElementById('levelScreen').classList.add('hidden');state='play';}};
+    box.appendChild(d);
+  });
+  document.getElementById('levelScreen').classList.remove('hidden');
+}
+function update(dt){
+  time+=dt;
+  // Di chuyển
+  let dx=0,dy=0;
+  if(keys['a']||keys['arrowleft'])dx-=1;
+  if(keys['d']||keys['arrowright'])dx+=1;
+  if(keys['w']||keys['arrowup'])dy-=1;
+  if(keys['s']||keys['arrowdown'])dy+=1;
+  if(touch){const tx=touch.x-W/2,ty=touch.y-H/2,d=Math.hypot(tx,ty);
+    if(d>18){dx=tx/d;dy=ty/d;}}
+  const dl=Math.hypot(dx,dy);
+  if(dl>0){player.x+=dx/dl*player.speed*dt;player.y+=dy/dl*player.speed*dt;if(dx)player.face=Math.sign(dx);}
+  player.hp=Math.min(player.maxHp,player.hp+player.regen*dt);
+  player.hurtCd-=dt;
+  // Sinh quái: càng lâu càng đông
+  const interval=Math.max(0.18,1.3-time*0.0035);
+  spawnAcc+=dt;
+  while(spawnAcc>interval){spawnAcc-=interval;spawnEnemy();
+    if(time>150&&Math.random()<0.45)spawnEnemy();
+    if(time>230&&Math.random()<0.5)spawnEnemy();}
+  eliteAcc-=dt;
+  if(eliteAcc<=0){spawnEnemy(true);eliteAcc=rand(38,52);}
+  if(time>=240&&!bossSpawned){bossSpawned=true;spawnEnemy(false,true);shake=10;}
+  // Vũ khí
+  const w=player.weapons;
+  w.bolt.cd-=dt;
+  if(w.bolt.cd<=0){
+    const targets=enemies.filter(e=>!e.dead).sort((a,b)=>
+      Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,1+w.bolt.lvl);
+    if(targets.length&&Math.hypot(targets[0].x-player.x,targets[0].y-player.y)<520){
+      w.bolt.cd=Math.max(0.32,0.78-w.bolt.lvl*0.07);
+      for(const t of targets){const a=Math.atan2(t.y-player.y,t.x-player.x);
+        shots.push({x:player.x,y:player.y,vx:Math.cos(a)*560,vy:Math.sin(a)*560,
+          dmg:(20+w.bolt.lvl*10)*player.dmgMul,t:1.1,pierce:Math.floor(w.bolt.lvl/3),hit:new Set()});}
+    }else w.bolt.cd=0.12;
+  }
+  if(w.orbit.lvl>0){
+    w.orbit.ang+=dt*3.4;
+    const n=1+w.orbit.lvl,radius=78+w.orbit.lvl*7;
+    for(let i=0;i<n;i++){const a=w.orbit.ang+i*6.283/n;
+      const bx=player.x+Math.cos(a)*radius,by=player.y+Math.sin(a)*radius;
+      for(const en of enemies){if(en.dead||en.hitCd>0)continue;
+        if(Math.hypot(en.x-bx,en.y-by)<en.r+17){
+          damageEnemy(en,(13+w.orbit.lvl*9)*player.dmgMul,Math.cos(a)*130,Math.sin(a)*130);en.hitCd=0.38;}}}
+  }
+  w.zap.cd-=dt;
+  if(w.zap.lvl>0&&w.zap.cd<=0){
+    const pool=enemies.filter(e=>!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<470);
+    if(pool.length){w.zap.cd=Math.max(0.9,2.4-w.zap.lvl*0.24);
+      for(let i=0;i<1+w.zap.lvl&&pool.length;i++){
+        const t=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+        parts.push({bolt:true,x:t.x,y:t.y,t:0.18});
+        burst(t.x,t.y,'#fde047',7);
+        damageEnemy(t,(30+w.zap.lvl*22)*player.dmgMul);}
+    }else w.zap.cd=0.3;
+  }
+  if(w.aura.lvl>0){
+    const radius=82+w.aura.lvl*16;
+    for(const en of enemies){if(en.dead)continue;
+      if(Math.hypot(en.x-player.x,en.y-player.y)<radius+en.r)
+        damageEnemy(en,(9+w.aura.lvl*8)*player.dmgMul*dt);}
+  }
+  // Đạn
+  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;
+    for(const en of enemies){if(en.dead||s.hit.has(en))continue;
+      if(Math.hypot(en.x-s.x,en.y-s.y)<en.r+8){s.hit.add(en);
+        damageEnemy(en,s.dmg,s.vx*0.16,s.vy*0.16);
+        if(s.hit.size>s.pierce){s.t=0;break;}}}}
+  shots=shots.filter(s=>s.t>0);
+  // Quái đuổi người chơi
+  for(const en of enemies){
+    en.flash-=dt;en.hitCd-=dt;
+    const dxp=player.x-en.x,dyp=player.y-en.y,d=Math.hypot(dxp,dyp)||1;
+    en.x+=(dxp/d*en.speed+en.kx)*dt;en.y+=(dyp/d*en.speed+en.ky)*dt;
+    en.kx*=Math.pow(0.001,dt);en.ky*=Math.pow(0.001,dt);
+    if(d<en.r+player.r-4&&player.hurtCd<=0){
+      player.hp-=en.dmg;player.hurtCd=0.55;shake=Math.max(shake,5);
+      burst(player.x,player.y,'#f87171',10);
+      addText(player.x,player.y-34,'-'+en.dmg+' ❤️','#f87171',16);
+      if(player.hp<=0){player.hp=0;endGame(false);return;}
+    }
+  }
+  enemies=enemies.filter(e=>!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<1500);
+  // Ngọc kinh nghiệm
+  for(const g of gems){const dxp=player.x-g.x,dyp=player.y-g.y,d=Math.hypot(dxp,dyp);
+    if(d<player.magnet){const sp=520*(1-d/(player.magnet+60))+160;g.x+=dxp/d*sp*dt;g.y+=dyp/d*sp*dt;}
+    if(d<26){g.got=true;gainXp(g.val);}}
+  gems=gems.filter(g=>!g.got);
+  for(const p of parts){p.t-=dt;if(!p.bolt){p.x+=p.vx*dt;p.y+=p.vy*dt;}}
+  parts=parts.filter(p=>p.t>0);
+  for(const t of texts){t.t-=dt;t.y-=34*dt;}
+  texts=texts.filter(t=>t.t>0);
+  shake=Math.max(0,shake-40*dt);
+  if(time>=300&&bossSpawned&&!enemies.some(e=>e.boss))endGame(true);
+}
+function draw(){
+  ctx.save();
+  if(shake)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  const camX=player.x-W/2,camY=player.y-H/2;
+  ctx.fillStyle='#17102e';ctx.fillRect(-20,-20,W+40,H+40);
+  // Nền rừng đêm cuộn theo người chơi
+  const tile=90;
+  for(let gy=Math.floor(camY/tile);gy<Math.floor((camY+H)/tile)+1;gy++)
+    for(let gx=Math.floor(camX/tile);gx<Math.floor((camX+W)/tile)+1;gx++){
+      const sx=gx*tile-camX,sy=gy*tile-camY;
+      ctx.fillStyle=(gx+gy)%2?'#1c1338':'#190f31';ctx.fillRect(sx,sy,tile,tile);
+      const h=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5)%1;
+      ctx.font='26px serif';ctx.textAlign='center';
+      if(h<0.16)ctx.fillText('🌲',sx+45,sy+52);
+      else if(h<0.22)ctx.fillText('🪦',sx+45,sy+52);
+      else if(h<0.27)ctx.fillText('🍄',sx+45,sy+52);
+    }
+  const S=(x,y)=>[x-camX,y-camY];
+  // Vòng tỏi
+  if(player.weapons.aura.lvl>0){const r=82+player.weapons.aura.lvl*16;
+    ctx.fillStyle='rgba(250,204,21,.10)';ctx.beginPath();ctx.arc(W/2,H/2,r,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(250,204,21,.4)';ctx.lineWidth=2;ctx.stroke();}
+  // Ngọc
+  for(const g of gems){const[x,y]=S(g.x,g.y);ctx.font=(g.big?24:16)+'px serif';ctx.fillText('💎',x,y+6);}
+  // Quái
+  for(const en of enemies){const[x,y]=S(en.x,en.y);
+    if(x<-70||x>W+70||y<-70||y>H+70)continue;
+    if(en.elite||en.boss){ctx.strokeStyle=en.boss?'#ef4444':'#facc15';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,en.r+7,0,7);ctx.stroke();}
+    ctx.font=(en.r*1.75)+'px serif';
+    if(en.flash>0){ctx.globalAlpha=0.55;}
+    ctx.fillText(en.icon,x,y+en.r*0.62);ctx.globalAlpha=1;
+    if(en.elite||en.boss){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-34,y-en.r-18,68,8);
+      ctx.fillStyle='#ef4444';ctx.fillRect(x-34,y-en.r-18,68*Math.max(0,en.hp/en.maxHp),8);}
+  }
+  // Kiếm xoay
+  if(player.weapons.orbit.lvl>0){const n=1+player.weapons.orbit.lvl,radius=78+player.weapons.orbit.lvl*7;
+    ctx.font='30px serif';
+    for(let i=0;i<n;i++){const a=player.weapons.orbit.ang+i*6.283/n;
+      ctx.fillText('🗡️',W/2+Math.cos(a)*radius,H/2+Math.sin(a)*radius+10);}}
+  // Người chơi
+  ctx.font='42px serif';
+  if(player.hurtCd>0.35)ctx.globalAlpha=0.5;
+  ctx.fillText('🧙',W/2,H/2+15);ctx.globalAlpha=1;
+  // Đạn + hiệu ứng
+  for(const s of shots){const[x,y]=S(s.x,s.y);ctx.fillStyle='#c084fc';
+    ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();
+    ctx.fillStyle='#f5d0fe';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}
+  for(const p of parts){const[x,y]=S(p.x,p.y);
+    if(p.bolt){ctx.strokeStyle='#fde047';ctx.lineWidth=4;ctx.beginPath();
+      ctx.moveTo(x+rand(-8,8),y-190);ctx.lineTo(x+rand(-16,16),y-90);ctx.lineTo(x,y);ctx.stroke();}
+    else{ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(1,p.t*2.4);
+      ctx.beginPath();ctx.arc(x,y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;}}
+  ctx.textAlign='center';
+  for(const t of texts){const[x,y]=S(t.x,t.y);ctx.font='bold '+t.size+'px sans-serif';
+    ctx.globalAlpha=Math.min(1,t.t*1.8);ctx.fillStyle=t.color;ctx.fillText(t.str,x,y);ctx.globalAlpha=1;}
+  ctx.restore();
+  // HUD
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,54);
+  ctx.fillStyle='#312e81';ctx.fillRect(14,12,300,16);
+  ctx.fillStyle='#38bdf8';ctx.fillRect(14,12,300*Math.min(1,player.xp/player.xpNext),16);
+  ctx.fillStyle='#450a0a';ctx.fillRect(14,32,300,14);
+  ctx.fillStyle='#ef4444';ctx.fillRect(14,32,300*Math.max(0,player.hp/player.maxHp),14);
+  ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='left';
+  ctx.fillText('⭐ Cấp '+player.level,20,25);
+  ctx.fillText('❤️ '+Math.ceil(player.hp)+'/'+player.maxHp,20,44);
+  const m=Math.floor(time/60),s=Math.floor(time%60);
+  ctx.textAlign='center';ctx.font='bold 26px sans-serif';
+  ctx.fillStyle=time>=240?'#f87171':'#fff';
+  ctx.fillText(m+':'+String(s).padStart(2,'0')+' / 5:00',W/2,36);
+  ctx.textAlign='right';ctx.font='bold 17px sans-serif';ctx.fillStyle='#fff';
+  ctx.fillText('☠️ '+kills+' quái',W-16,34);
+  const w=player.weapons;
+  ctx.font='15px sans-serif';ctx.fillStyle='#ddd6fe';
+  ctx.fillText('🔮'+w.bolt.lvl+(w.orbit.lvl?' 🗡️'+w.orbit.lvl:'')+(w.zap.lvl?' ⚡'+w.zap.lvl:'')+(w.aura.lvl?' 🧄'+w.aura.lvl:''),W-16,52);
+  if(state==='pause'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='bold 40px sans-serif';ctx.textAlign='center';
+    ctx.fillText('⏸️ Tạm dừng — bấm P để tiếp tục',W/2,H/2);}
+}
+function loop(ts){
+  const dt=Math.min(0.04,(ts-lastTs)/1000||0);lastTs=ts;
+  if(state==='play')update(dt);
+  draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
