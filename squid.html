@@ -136,10 +136,10 @@ function drawPlayer(x,y,s,num,run,dead){
 // ============================================================
 const R1={};
 function startR1(){
-  G.round=1;G.screen='play';G.timeLeft=45;G.elimThisRound=0;G.holding=false;
-  R1.px=0;R1.green=true;R1.phaseT=rand(1.6,2.6);R1.redGrace=0;R1.done=false;
+  G.round=1;G.screen='play';G.timeLeft=60;G.elimThisRound=0;G.holding=false;
+  R1.px=0;R1.green=true;R1.phaseT=rand(2.2,3.2);R1.redGrace=0;R1.done=false;
   R1.ai=[];
-  for(let i=0;i<23;i++)R1.ai.push({x:rand(0,.03),lane:i,speed:rand(.020,.034),alive:true,finished:false,react:rand(.15,.8),num:irand(2,455)});
+  for(let i=0;i<23;i++)R1.ai.push({x:rand(0,.03),lane:i,speed:rand(.024,.038),alive:true,finished:false,react:rand(.15,.8),num:irand(2,455)});
   hideOverlay();updateHUD();
   setControls('<button class="cbtn big" id="btnRun">🏃 GIỮ ĐỂ CHẠY</button>');
   bindHold($('btnRun'),()=>G.holding=true,()=>G.holding=false);
@@ -152,17 +152,17 @@ function updateR1(dt){
   R1.phaseT-=dt;
   if(R1.phaseT<=0){
     R1.green=!R1.green;
-    R1.phaseT=R1.green?rand(1.5,2.8):rand(1.1,2.0);
+    R1.phaseT=R1.green?rand(2.2,3.6):rand(1.0,1.7);
     if(R1.green){say('🟢 ĐÈN XANH — CHẠY!',1.4);sfx.green();}
     else{say('🔴 ĐÈN ĐỎ — ĐỨNG YÊN!',1.4);sfx.red();R1.redGrace=0;
       R1.ai.forEach(a=>{if(a.alive&&!a.finished)a.react=rand(.05,.9);});}
   }
   const running=G.holding||G.keys[' '];
   if(running&&R1.px<1){
-    R1.px=clamp(R1.px+dt*.045,0,1);
+    R1.px=clamp(R1.px+dt*.062,0,1);
     if(!R1.green){
       R1.redGrace+=dt;
-      if(R1.redGrace>.22)return playerOut('Bạn chạy khi đèn đỏ và bị búp bê phát hiện!');
+      if(R1.redGrace>.32)return playerOut('Bạn chạy khi đèn đỏ và bị búp bê phát hiện!');
     }
   }else if(!R1.green)R1.redGrace=0;
   // AI chạy / bị loại khi đèn đỏ
@@ -606,7 +606,7 @@ function drawR4(){
 // ============================================================
 const ROUND_INFO=[
   null,
-  {name:'VÒNG 1 — ĐÈN ĐỎ ĐÈN XANH',desc:'Búp bê khổng lồ hát và quay lưng: đó là ĐÈN XANH, hãy chạy. Khi nó quay mặt lại là ĐÈN ĐỎ — đứng yên tuyệt đối. Qua vạch đích trong 45 giây.<br><br>🎮 Giữ <b>SPACE</b> hoặc giữ nút <b>CHẠY</b> để chạy, thả ra để đứng yên.',start:startR1},
+  {name:'VÒNG 1 — ĐÈN ĐỎ ĐÈN XANH',desc:'Búp bê khổng lồ hát và quay lưng: đó là ĐÈN XANH, hãy chạy. Khi nó quay mặt lại là ĐÈN ĐỎ — đứng yên tuyệt đối. Qua vạch đích trong 60 giây.<br><br>🎮 Giữ <b>SPACE</b> hoặc giữ nút <b>CHẠY</b> để chạy, thả ra để đứng yên.',start:startR1},
   {name:'VÒNG 2 — TÁCH KẸO DALGONA',desc:'Bạn bốc ngẫu nhiên một hình: tròn, tam giác, ngôi sao hoặc cây dù. Dùng kim tách đúng đường viền mà không làm nứt kẹo, trong 75 giây.<br><br>🎮 Kéo chuột / vuốt ngón tay dọc đường viền. Đi lệch là kẹo nứt dần!',start:startR2},
   {name:'VÒNG 3 — BI VE',desc:'Bắt cặp với một người chơi khác, mỗi người 10 viên bi. Đoán chẵn/lẻ số bi đối thủ giấu, rồi tới lượt bạn giấu. Lấy hết bi của đối thủ — hoặc nhiều bi hơn sau 8 lượt đoán.<br><br>🎮 Chọn mức cược 1–3 viên rồi bấm CHẴN / LẺ.',start:startR3},
   {name:'VÒNG 4 — CẦU KÍNH',desc:'Vòng cuối! 8 cặp tấm kính: một tấm cường lực đứng được, một tấm thường sẽ vỡ. Bạn có 3 viên bi để ném thử kính. Người đi trước đôi khi nhảy hộ và lộ đáp án. Qua cầu trong 100 giây là thắng toàn bộ trò chơi!<br><br>🎮 Bấm tấm TRÁI / PHẢI hoặc phím ← →.',start:startR4}
