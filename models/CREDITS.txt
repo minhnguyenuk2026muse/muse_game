@@ -1,0 +1,6 @@
+Animated Human by Quaternius
+Source: https://poly.pizza/m/c3Ibh9I3udk (creator: https://quaternius.com/)
+License: Public Domain (CC0 1.0 Universal) — free to use, modify and redistribute, including commercially, no attribution required.
+Verified on the Poly Pizza model page on 2026-12-28: "Nov 2, 2017 • FBX/GLTF format • Public Domain (CC0)".
+Animations included: Idle, Walk, Run, Jump, Punch, Death, Working.
+In-game changes: vertex-color tinting (green tracksuit / skin / hair / shoes), number panels added, scaled to scene.
