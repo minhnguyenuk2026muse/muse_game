@@ -90,7 +90,7 @@ canvas{display:block}
   <div class="vs"><span class="b">🔵 Đội Aria (anh + 4 bot)</span><span>VS</span><span class="r">🔴 Đội Marlowe (em + 4 bot)</span></div>
   <div id="heroes"></div>
   <button id="startBtn" disabled>CHỌN TƯỚNG ĐỂ BẮT ĐẦU</button>
-  <div class="hint">Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Đánh thường: J hoặc click &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (hoặc Q • E • R)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
+  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Đánh thường: J hoặc click &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (hoặc Q • E • R)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
 </div>
 
 <div id="hud">
@@ -127,9 +127,10 @@ canvas{display:block}
 
 <script type="module">
 /* ================================================================
-   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_VFX_V2
-   Original heroes, no copyrighted assets. Character model:
-   Quaternius "Animated Human" CC0 (models/CREDITS.txt).
+   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_HERO_MODELS_V3
+   Original heroes, no copyrighted assets. Character models:
+   Quaternius "RPG Characters" pack (Warrior/Wizard/Cleric/Monk/
+   Ranger/Rogue), CC0, weapons bone-attached (models/CREDITS.txt).
    FAIRNESS: both teams share identical stats/growth/gold/XP/minion/
    tower parameters and identical bot AI code + parameters.
    ================================================================ */
@@ -144,49 +145,49 @@ let seed=1234567; const srand=()=>{seed=(seed*1103515245+12345)%2147483648;retur
    skill types: proj (skillshot), aoe (area at aim), selfaoe, dash,
    heal (self+ally), shield, multi (fan of projectiles)          */
 const HEROES=[
- {id:'kiem', name:'Kiếm Sĩ Lửa', role:'ĐẤU SĨ', icon:'🔥', color:0xe2483d, css:'#e2483d', weapon:'sword',
+ {id:'kiem', name:'Kiếm Sĩ Lửa', role:'ĐẤU SĨ', icon:'🔥', color:0xe2483d, css:'#e2483d', weapon:'sword', model:'warrior', tint:.10,
   hp:720, dmg:68, spd:7.4, range:2.6, atkRate:1.05, mana:320,
   skills:[
    {name:'Chém Lửa', cd:5, mana:40, type:'selfaoe', dmg:130, radius:4.2, desc:'Chém vòng quanh gây sát thương'},
    {name:'Lao Tới', cd:9, mana:50, type:'dash', dmg:90, dashDist:9, desc:'Lướt tới chém kẻ địch'},
    {name:'Bão Kiếm', cd:38, mana:110, type:'selfaoe', dmg:380, radius:6.5, slow:0.5, slowDur:2, desc:'Bão kiếm quanh người, làm chậm địch'}]},
- {id:'bang', name:'Pháp Sư Băng', role:'PHÁP SƯ', icon:'❄️', color:0x4db8ff, css:'#4db8ff', weapon:'staff',
+ {id:'bang', name:'Pháp Sư Băng', role:'PHÁP SƯ', icon:'❄️', color:0x4db8ff, css:'#4db8ff', weapon:'staff', model:'wizard', tint:.10,
   hp:540, dmg:54, spd:7.0, range:9.5, atkRate:0.85, mana:520,
   skills:[
    {name:'Cầu Băng', cd:4.5, mana:45, type:'proj', dmg:150, range:15, speed:26, slow:0.45, slowDur:1.6, desc:'Ném cầu băng làm chậm'},
    {name:'Vùng Băng Giá', cd:11, mana:80, type:'aoe', dmg:170, radius:5, range:14, slow:0.6, slowDur:2.2, desc:'Đóng băng một vùng, làm chậm mạnh'},
    {name:'Mưa Băng', cd:42, mana:140, type:'aoe', dmg:460, radius:7.5, range:16, slow:0.5, slowDur:2.5, desc:'Mưa băng hủy diệt một vùng'}]},
- {id:'gio', name:'Xạ Thủ Gió', role:'XẠ THỦ', icon:'🏹', color:0x37d67a, css:'#37d67a', weapon:'bow',
+ {id:'gio', name:'Xạ Thủ Gió', role:'XẠ THỦ', icon:'🏹', color:0x37d67a, css:'#37d67a', weapon:'bow', model:'ranger', tint:.08,
   hp:560, dmg:74, spd:7.6, range:10.5, atkRate:1.25, mana:340,
   skills:[
    {name:'Mũi Tên Xuyên', cd:5, mana:40, type:'proj', dmg:160, range:17, speed:34, pierce:true, desc:'Tên xuyên qua mọi kẻ địch'},
    {name:'Tốc Hành', cd:12, mana:50, type:'buff', spdMul:1.45, dur:3, desc:'Tăng tốc chạy 3 giây'},
    {name:'Mưa Tên', cd:40, mana:120, type:'multi', dmg:120, count:7, range:16, speed:30, desc:'Bắn 7 mũi tên hình quạt'}]},
- {id:'bong', name:'Sát Thủ Bóng Đêm', role:'SÁT THỦ', icon:'🌑', color:0x8b5cf6, css:'#8b5cf6', weapon:'dagger',
+ {id:'bong', name:'Sát Thủ Bóng Đêm', role:'SÁT THỦ', icon:'🌑', color:0x8b5cf6, css:'#8b5cf6', weapon:'dagger', model:'rogue', tint:.22,
   hp:600, dmg:82, spd:8.0, range:2.6, atkRate:1.15, mana:360,
   skills:[
    {name:'Phi Dao', cd:4, mana:35, type:'proj', dmg:150, range:13, speed:32, desc:'Phi dao cực nhanh'},
    {name:'Ảnh Bộ', cd:10, mana:55, type:'dash', dmg:140, dashDist:11, desc:'Lướt xuyên bóng tối chém địch'},
    {name:'Đoạt Mạng', cd:40, mana:120, type:'dash', dmg:480, dashDist:13, desc:'Lao tới đoạt mạng mục tiêu'}]},
- {id:'khien', name:'Khiên Thần', role:'ĐỠ ĐÒN', icon:'🛡️', color:0xf5a623, css:'#f5a623', weapon:'shield',
+ {id:'khien', name:'Khiên Thần', role:'ĐỠ ĐÒN', icon:'🛡️', color:0xf5a623, css:'#f5a623', weapon:'shield', model:'warrior', tint:.42, shieldAcc:true,
   hp:980, dmg:52, spd:6.8, range:2.8, atkRate:0.9, mana:380,
   skills:[
    {name:'Đập Khiên', cd:6, mana:45, type:'selfaoe', dmg:110, radius:4.5, stun:1.0, desc:'Đập khiên choáng địch quanh người'},
    {name:'Khiên Vàng', cd:13, mana:70, type:'shield', shield:320, dur:5, desc:'Tạo khiên hấp thụ sát thương'},
    {name:'Địa Chấn', cd:44, mana:130, type:'selfaoe', dmg:340, radius:7, stun:1.6, desc:'Dậm đất choáng diện rộng'}]},
- {id:'sang', name:'Hỗ Trợ Ánh Sáng', role:'HỖ TRỢ', icon:'✨', color:0xffd76e, css:'#ffd76e', weapon:'staff',
+ {id:'sang', name:'Hỗ Trợ Ánh Sáng', role:'HỖ TRỢ', icon:'✨', color:0xffd76e, css:'#ffd76e', weapon:'staff', model:'cleric', tint:.10,
   hp:580, dmg:50, spd:7.2, range:9, atkRate:0.9, mana:560,
   skills:[
    {name:'Tia Sáng', cd:4.5, mana:40, type:'proj', dmg:130, range:15, speed:28, desc:'Bắn tia sáng gây sát thương'},
    {name:'Hồi Máu', cd:10, mana:80, type:'heal', heal:260, radius:9, desc:'Hồi máu cho bản thân + đồng đội gần'},
    {name:'Phép Màu', cd:45, mana:150, type:'heal', heal:620, radius:12, desc:'Hồi máu lớn cho cả đội gần đó'}]},
- {id:'sam', name:'Võ Sĩ Sấm', role:'ĐẤU SĨ', icon:'⚡', color:0x38e1c6, css:'#38e1c6', weapon:'fist',
+ {id:'sam', name:'Võ Sĩ Sấm', role:'ĐẤU SĨ', icon:'⚡', color:0x38e1c6, css:'#38e1c6', weapon:'fist', model:'monk', tint:.18,
   hp:760, dmg:72, spd:7.8, range:2.6, atkRate:1.2, mana:330,
   skills:[
    {name:'Quyền Sấm', cd:5, mana:40, type:'proj', dmg:140, range:12, speed:30, stun:0.7, desc:'Đấm ra sóng sấm gây choáng'},
    {name:'Chớp Giật', cd:9, mana:50, type:'dash', dmg:110, dashDist:9, desc:'Lướt như tia chớp'},
    {name:'Thiên Lôi', cd:40, mana:120, type:'aoe', dmg:430, radius:6.5, range:15, stun:1.2, desc:'Sét đánh xuống một vùng'}]},
- {id:'san', name:'Thợ Săn Rừng', role:'XẠ THỦ', icon:'🦌', color:0x9acd32, css:'#9acd32', weapon:'bow',
+ {id:'san', name:'Thợ Săn Rừng', role:'XẠ THỦ', icon:'🦌', color:0x9acd32, css:'#9acd32', weapon:'bow', model:'ranger', tint:.45,
   hp:590, dmg:70, spd:7.5, range:10, atkRate:1.1, mana:350,
   skills:[
    {name:'Bẫy Gai', cd:8, mana:50, type:'aoe', dmg:150, radius:4, range:13, slow:0.65, slowDur:2.4, desc:'Đặt bẫy gai làm chậm địch'},
@@ -214,7 +215,7 @@ function lanePoint(lane,frac){ // point along polyline by fraction of length
 }
 
 /* ---------------- Three.js boot ---------------- */
-let THREE=null,GLTFLoader=null,SkeletonUtils=null,glbModel=null,glbClips={};
+let THREE=null,GLTFLoader=null,SkeletonUtils=null,heroModels={};
 async function loadThree(){
   THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')
     .catch(()=>import('three'))
@@ -224,17 +225,23 @@ async function loadThree(){
       .catch(()=>import('three/addons/loaders/GLTFLoader.js')));
     SkeletonUtils=await import('https://unpkg.com/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
       .catch(()=>import('three/addons/utils/SkeletonUtils.js'));
-    let gltf=null;
-    try{
-      const b64=await (await fetch('models/animated-human.glb.b64')).text();
-      const bin=atob(b64.replace(/\s/g,''));
-      const buf=new ArrayBuffer(bin.length),view=new Uint8Array(buf);
-      for(let i=0;i<bin.length;i++)view[i]=bin.charCodeAt(i);
-      gltf=await new GLTFLoader().parseAsync(buf,'');
-    }catch(e1){ gltf=await new GLTFLoader().loadAsync('models/animated-human.glb'); }
-    glbModel=gltf.scene;
-    gltf.animations.forEach(c=>glbClips[c.name]=c);
-  }catch(e){ glbModel=null; }
+    const loadModel=async name=>{
+      try{
+        const b64=await (await fetch('models/'+name+'.glb.b64')).text();
+        const bin=atob(b64.replace(/\s/g,''));
+        const buf=new ArrayBuffer(bin.length),view=new Uint8Array(buf);
+        for(let i=0;i<bin.length;i++)view[i]=bin.charCodeAt(i);
+        return await new GLTFLoader().parseAsync(buf,'');
+      }catch(e1){ return await new GLTFLoader().loadAsync('models/'+name+'.glb'); }
+    };
+    await Promise.all(['warrior','wizard','cleric','monk','ranger','rogue'].map(async name=>{
+      try{
+        const gltf=await loadModel(name),clips={};
+        gltf.animations.forEach(c=>{clips[c.name.split('|').pop()]=c;});
+        heroModels[name]={scene:gltf.scene,clips};
+      }catch(e2){ /* model missing: fallback handled in makeHeroVisual */ }
+    }));
+  }catch(e){ heroModels={}; }
 }
 
 let renderer,scene,camera,sunLight;
@@ -495,22 +502,44 @@ function buildDecor(){
 }
 
 /* ---------------- Character visuals ---------------- */
-const glbGeoCache={};
-function glbTintedGeo(geo,suit,skinTone,hair){
-  const key=suit+'_'+skinTone+'_'+hair;
-  if(glbGeoCache[key])return glbGeoCache[key];
-  const g=geo.clone(),pos=g.attributes.position,cols=[];
-  const cSuit=new THREE.Color(suit),cSkin=new THREE.Color(skinTone),
-        cHair=new THREE.Color(hair),cShoe=new THREE.Color(0x333a45);
-  for(let i=0;i<pos.count;i++){
-    const y=pos.getY(i);let c=cSuit;
-    if(y>0.0742)c=cHair;else if(y>0.0672)c=cSkin;else if(y<0.0048)c=cShoe;
-    cols.push(c.r,c.g,c.b);
-  }
-  g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
-  glbGeoCache[key]=g;return g;
+/* Quaternius RPG models: distinct mesh per role, weapon mesh is
+   parented to the Weapon.R hand bone in the source file, so it
+   follows every animation and never floats detached. */
+const MODEL_ANIMS={
+ warrior:{Idle:'Idle_Weapon',Run:'Run_Weapon',Punch:'Sword_Attack',Cast:'Sword_AttackFast',Jump:'Roll',Death:'Death'},
+ wizard:{Idle:'Idle_Weapon',Run:'Run_Weapon',Punch:'Staff_Attack',Cast:'Spell1',Jump:'Roll',Death:'Death'},
+ cleric:{Idle:'Idle_Weapon',Run:'Run_Weapon',Punch:'Staff_Attack',Cast:'Spell1',Jump:'Roll',Death:'Death'},
+ monk:{Idle:'Idle_Attacking',Run:'Run',Punch:'Attack',Cast:'Attack2',Jump:'Roll',Death:'Death'},
+ ranger:{Idle:'Idle_Weapon',Run:'Run_Holding',Punch:'Bow_Attack_Shoot',Cast:'Bow_Attack_Draw',Jump:'Roll',Death:'Death'},
+ rogue:{Idle:'Attacking_Idle',Run:'Run',Punch:'Dagger_Attack',Cast:'Dagger_Attack2',Jump:'Roll',Death:'Death'},
+};
+const ANIM_FALLBACK={Idle:['Idle_Weapon','Idle','Idle_Attacking','Attacking_Idle'],
+ Run:['Run_Weapon','Run_Holding','Run','Walk'],Punch:['Punch','Attack'],
+ Cast:['Spell1','Attack2','Punch'],Jump:['Roll','Jump'],Death:['Death']};
+function attachShield(model,root,color){
+  let bone=null;
+  model.traverse(o=>{if(o.isBone&&/^LowerArm\.?L$/.test(o.name))bone=o;});
+  if(!bone)return;
+  const grp=new THREE.Group();
+  const metal=new THREE.MeshStandardMaterial({color:0xc9a24d,roughness:.35,metalness:.75});
+  const face=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.3,
+    emissive:color,emissiveIntensity:.35});
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.78,.62,.14,8),metal);
+  disc.rotation.x=Math.PI/2;grp.add(disc);
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(.58,.46,.1,8),face);
+  plate.rotation.x=Math.PI/2;plate.position.z=.1;grp.add(plate);
+  const boss=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),metal);
+  boss.position.z=.22;grp.add(boss);
+  grp.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  bone.add(grp);
+  root.updateMatrixWorld(true);
+  const ws=new THREE.Vector3();bone.getWorldScale(ws);
+  const inv=1/Math.max(ws.x,1e-6);
+  grp.scale.setScalar(inv);
+  grp.position.set(0,.0035,0);
+  grp.rotation.set(0,-Math.PI/2,0);
+  grp.userData.shieldBone=bone;
 }
-const glbMat=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7});
 function weaponMesh(kind,color){
   const grp=new THREE.Group();
   const metal=new THREE.MeshStandardMaterial({color:0xd7dee8,roughness:.3,metalness:.8});
@@ -555,24 +584,47 @@ function nameSprite(text,color){
 function makeHeroVisual(hero,team,displayName){
   const root=new THREE.Group();
   let mixer=null,actions={};
-  if(glbModel&&SkeletonUtils){
+  const hm=heroModels[hero.model]||heroModels.warrior||
+    heroModels[Object.keys(heroModels)[0]];
+  if(hm&&SkeletonUtils){
     const inner=new THREE.Group();
-    inner.rotation.y=Math.PI;inner.scale.setScalar(.52);
-    const model=SkeletonUtils.clone(glbModel);
-    const mat=glbMat();
+    const model=SkeletonUtils.clone(hm.scene);
+    const tintC=new THREE.Color(0xffffff).lerp(new THREE.Color(hero.color),hero.tint||.1);
     model.traverse(o=>{
       if(o.isMesh){
-        o.geometry=glbTintedGeo(o.geometry,hero.color,team?0xe8b48c:0xf2c49b,team?0x2a1414:0x1c2438);
-        o.material=mat;o.castShadow=true;o.frustumCulled=false;
+        o.material=o.material.clone();
+        o.material.color.copy(tintC);
+        o.material.roughness=.82;o.material.metalness=0;
+        if(/Sword|Staff|Bow|Dagger/.test(o.name)){
+          o.material.emissive=new THREE.Color(hero.color);
+          o.material.color.set(0xffffff);o.material.emissiveIntensity=.14;
+        }
+        o.castShadow=true;o.frustumCulled=false;
       }
     });
     inner.add(model);root.add(inner);
+    // normalize: every model stands 2.95 units tall (root local), feet on ground
+    root.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(model);
+    const hgt=Math.max(bb.max.y-bb.min.y,.001),sc=2.95/hgt;
+    inner.scale.setScalar(sc);
+    inner.position.y=-bb.min.y*sc;
+    inner.rotation.y=Math.PI;
+    if(hero.shieldAcc)attachShield(model,root,hero.color);
     mixer=new THREE.AnimationMixer(model);
-    for(const n of['Idle','Run','Walk','Death','Punch','Jump']){
-      if(!glbClips[n])continue;
-      const a=mixer.clipAction(glbClips[n]);
-      if(n==='Death'||n==='Jump'){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;}
-      actions[n]=a;
+    const want=MODEL_ANIMS[hero.model]||MODEL_ANIMS.warrior;
+    for(const state of['Idle','Run','Punch','Cast','Jump','Death']){
+      let clip=hm.clips[want[state]];
+      if(!clip)for(const fb of ANIM_FALLBACK[state])if(hm.clips[fb]){clip=hm.clips[fb];break;}
+      if(!clip)continue;
+      const a=mixer.clipAction(clip);
+      if(state==='Punch'||state==='Cast'||state==='Jump'||state==='Death'){
+        a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;
+        if(state==='Punch')a.timeScale=clip.duration/.55;
+        if(state==='Cast')a.timeScale=clip.duration/.8;
+        if(state==='Jump')a.timeScale=clip.duration/.34;
+      }
+      actions[state]=a;
     }
     if(actions.Idle)actions.Idle.play();
   }else{
@@ -584,9 +636,7 @@ function makeHeroVisual(hero,team,displayName){
       new THREE.MeshStandardMaterial({color:0xf2c49b,roughness:.7}));
     head.position.y=2.35;head.castShadow=true;root.add(head);
   }
-  const wpn=weaponMesh(hero.weapon,hero.color);
-  wpn.scale.setScalar(1.25);
-  wpn.position.set(.95,0.6,-.3);wpn.rotation.z=-.35;root.add(wpn);
+  const wpn=null; // weapon is part of the GLB, bone-attached in the source
   root.scale.setScalar(1.32);
   // shield bubble (visible while shielded)
   const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.75,20,14),
@@ -596,7 +646,7 @@ function makeHeroVisual(hero,team,displayName){
   // soft hero-colored glow so casters read at a glance
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({
     map:glowTexture('rgba(255,255,255,1)'),color:hero.color,transparent:true,
-    opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}));
+    opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}));
   glow.scale.set(4.6,4.6,1);glow.position.y=1.8;root.add(glow);
   // team ring
   const ring=new THREE.Mesh(new THREE.RingGeometry(.95,1.2,28),
@@ -656,10 +706,10 @@ function makeMinionVisual(team,siege,ranged){
   hat.position.y=(siege?2.0:1.62)+.42;root.add(hat);
   if(ranged){
     const wpn=weaponMesh('bow',col);wpn.scale.setScalar(.62);
-    wpn.position.set(.55,.35,-.15);root.add(wpn);
+    wpn.position.set(.48,.55,-.1);wpn.rotation.z=-.25;root.add(wpn);
   }else{
     const sw=weaponMesh('sword',col);sw.scale.setScalar(.7);
-    sw.position.set(.6,.45,-.15);sw.rotation.z=-.4;root.add(sw);
+    sw.position.set(.5,.6,-.1);sw.rotation.z=-.3;root.add(sw);
   }
   const hpC=document.createElement('canvas');hpC.width=64;hpC.height=10;
   const hpTex=new THREE.CanvasTexture(hpC);hpTex.colorSpace=THREE.SRGBColorSpace;
@@ -1321,7 +1371,7 @@ function castFx(h,sk,idx){
   spawnParticles(h.x,.5,h.z,col,idx===2?30:14,{speed:4.5,up:7.5,life:.65});
   if(h.visual&&h.visual.userData.glow)h.visual.userData.glow.material.opacity=.95;
   h.swingT=.38;h.castPopT=.3;
-  if(h.visual)setAnim(h.visual,'Punch');
+  if(h.visual&&sk.type!=='dash')setAnim(h.visual,'Cast');
   sfx(idx===2?'ult':sk.type);
   if(idx===2){
     const near=h.isPlayer||h===G.marlowe||dist(h,G.player)<30;
@@ -2126,7 +2176,7 @@ function syncVisuals(dt){
     else if(u.anim==='Death'||u.anim==='Jump'){
       if(u.actions[u.anim]&&!u.actions[u.anim].isRunning())setAnim(h.visual,moving?'Run':'Idle');
     }
-    else if(u.anim!=='Punch'||(u.actions.Punch&&!u.actions.Punch.isRunning()))
+    else if((u.anim!=='Punch'&&u.anim!=='Cast')||(u.actions[u.anim]&&!u.actions[u.anim].isRunning()))
       setAnim(h.visual,moving?'Run':'Idle');
     const frac=h.hp/heroStats(h).maxHp;
     if(u.dispFrac===undefined)u.dispFrac=frac;
@@ -2144,7 +2194,7 @@ function syncVisuals(dt){
       u.bubble.visible=on;
       if(on)u.bubble.material.opacity=.17+Math.sin(G.time*7)*.07;
     }
-    if(u.glow)u.glow.material.opacity+= (.34-u.glow.material.opacity)*Math.min(1,dt*5);
+    if(u.glow)u.glow.material.opacity+= (.16-u.glow.material.opacity)*Math.min(1,dt*5);
     if(h.swingT>0){
       h.swingT-=dt;
       const pr=1-Math.max(0,h.swingT)/.38;

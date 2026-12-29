@@ -4,3 +4,16 @@ License: Public Domain (CC0 1.0 Universal) — free to use, modify and redistrib
 Verified on the Poly Pizza model page on 2026-12-28: "Nov 2, 2017 • FBX/GLTF format • Public Domain (CC0)".
 Animations included: Idle, Walk, Run, Jump, Punch, Death, Working.
 In-game changes: vertex-color tinting (green tracksuit / skin / hair / shoes for contestants; pink jumpsuit / black mask-gloves-boots / dark-pink hood for guards), number panels, mask/hood/belt/rifle accessories, scaled to scene.
+
+RPG Characters pack by Quaternius (Warrior, Wizard, Cleric, Monk, Ranger, Rogue)
+Source: https://quaternius.com/packs/rpgcharacters.html (pack page declares CC0; verified 2026-12-29)
+Download: https://opengameart.org/sites/default/files/rpg_characters_-_nov_2020.zip
+License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication — https://creativecommons.org/publicdomain/zero/1.0/
+License.txt inside the pack zip states the same. Free to use, modify and redistribute, including commercially, no attribution required.
+Files used in Đấu Trường Aria (moba.html): warrior.glb, wizard.glb, cleric.glb, monk.glb, ranger.glb, rogue.glb
+  (published as models/*.glb.b64 base64 text copies; game decodes at load).
+In-game changes: FBX converted to GLB (fbx2gltf), pack textures resized to 512px JPEG and embedded,
+  slight per-hero color tint, normalized height. Weapons are part of each model, parented to the
+  Weapon.R hand bone by the author. Khiên Thần adds a procedural shield on the left forearm.
+Animations used: Idle_Weapon/Idle_Attacking, Run_Weapon/Run_Holding/Run, Sword_Attack, Staff_Attack,
+  Bow_Attack_Shoot/Draw, Dagger_Attack, Attack/Attack2, Spell1, Roll, Death.
