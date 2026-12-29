@@ -55,6 +55,32 @@ canvas{display:block}
 #mpBar{height:9px}#mpBar>i{background:linear-gradient(90deg,#3a8dff,#6ee7ff)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:10px;font-weight:800;line-height:13px;text-shadow:0 1px 2px #000}
 #playerPanel .gold{color:#ffd76e;font-weight:800;font-size:13px;margin-top:6px}
+#itemSlots{display:flex;gap:4px;margin-top:6px}
+#itemSlots .slot{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:17px}
+#itemSlots .slot.empty{opacity:.35;font-size:12px}
+#utilBtns{z-index:6;position:absolute;right:14px;bottom:112px;display:flex;gap:10px;pointer-events:auto}
+.ubtn{width:58px;height:58px;border-radius:50%;border:2px solid #6ee7ff;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(14,40,60,.88) 70%);color:#fff;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px #000;font-size:19px;line-height:1.05}
+.ubtn small{font-size:8.5px;font-weight:800;color:#cfefff}
+#btnShop{border-color:#ffd76e}
+.ubtn:active{transform:scale(.94)}
+#recallBar{z-index:6;position:absolute;left:50%;bottom:176px;transform:translateX(-50%);width:min(340px,80vw);background:rgba(10,20,40,.88);border:2px solid #6ee7ff;border-radius:999px;padding:7px 14px 10px;text-align:center;display:none;box-shadow:0 0 22px rgba(110,231,255,.45)}
+#recallBar .rtxt{font-weight:900;font-size:14px;color:#bdf1ff}
+#recallTrack{height:11px;border-radius:6px;background:rgba(255,255,255,.16);margin-top:5px;overflow:hidden}
+#recallFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3a8dff,#6ee7ff,#bdf1ff);border-radius:6px}
+#shopOverlay{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.62);backdrop-filter:blur(3px);padding:12px}
+#shopPanel{width:min(620px,96vw);max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#1b2547,#101830);border:2px solid #ffd76e;border-radius:18px;padding:16px;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+#shopPanel h2{text-align:center;font-size:22px;color:#ffd76e;letter-spacing:1px}
+#shopGold{text-align:center;font-weight:900;font-size:17px;margin:6px 0 2px;color:#ffe29a}
+#shopNote{text-align:center;font-size:12.5px;color:#aebadd;margin-bottom:12px;line-height:1.5}
+#shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+.shop-item{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:11px;text-align:center}
+.shop-item .ic{font-size:34px;line-height:1.15}
+.shop-item .nm{font-weight:900;font-size:14.5px}
+.shop-item .ds{font-size:12px;color:#c6d0ee;line-height:1.5;min-height:36px;margin:3px 0}
+.shop-item .own{font-size:11.5px;color:#8dff6e;font-weight:800;min-height:15px}
+.shop-item button{margin-top:6px;padding:9px 18px;border:none;border-radius:999px;font-weight:900;font-size:14px;color:#20160a;background:linear-gradient(180deg,#ffe29a,#ffb52e);cursor:pointer}
+.shop-item button:disabled{opacity:.38;cursor:default}
+#shopClose{display:block;margin:14px auto 2px;padding:11px 40px;border:none;border-radius:999px;font-weight:900;font-size:15px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.35)}
 #skills{position:absolute;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
 .sbtn{position:relative;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(20,28,55,.85) 70%);color:#fff;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px #000;overflow:hidden}
 .sbtn small{font-size:9.5px;font-weight:700;color:#cfe0ff}
@@ -81,13 +107,17 @@ canvas{display:block}
 @media (max-width:640px){
   #minimap{width:88px;height:88px}
   #topbar{left:auto;right:8px;transform:none;font-size:13px;padding:5px 12px;gap:8px}
-  #playerPanel{min-width:138px;padding:7px 9px;bottom:240px;transform:scale(.9);transform-origin:bottom left}
+  #playerPanel{min-width:138px;padding:7px 9px;bottom:262px;transform:scale(.9);transform-origin:bottom left}
   #feed{font-size:10.5px;top:48px}
   #targetFrame{top:50px;min-width:190px;padding:5px 10px 7px}
   #targetFrame .tname{font-size:14px}
   #targetHint{top:150px;bottom:auto;white-space:normal;border-radius:18px;line-height:1.45;width:92vw}
   #btnAtk{width:76px;height:76px}.sbtn.skill{width:56px;height:56px}#btnUlt{width:68px;height:68px}
   #joy{display:block}
+  #utilBtns{right:10px;bottom:104px;gap:8px}
+  .ubtn{width:54px;height:54px;font-size:18px}
+  #recallBar{bottom:262px}
+  #itemSlots .slot{width:25px;height:25px;font-size:14px}
 }
 </style>
 <script type="importmap">
@@ -103,7 +133,7 @@ canvas{display:block}
   <div class="vs"><span class="b">🔵 Đội Aria (anh + 4 bot)</span><span>VS</span><span class="r">🔴 Đội Marlowe (em + 4 bot)</span></div>
   <div id="heroes"></div>
   <button id="startBtn" disabled>CHỌN TƯỚNG ĐỂ BẮT ĐẦU</button>
-  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
+  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R) &nbsp;•&nbsp; <b>B</b> biến về nhà &nbsp;•&nbsp; <b>P</b> mở shop mua đồ (mua ở nhà chính / khi hồi sinh)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
 </div>
 
 <div id="hud">
@@ -121,6 +151,12 @@ canvas{display:block}
     <div class="bar" id="hpBar"><i style="width:100%"></i><span></span></div>
     <div class="bar" id="mpBar"><i style="width:100%"></i></div>
     <div class="gold" id="pGold">🪙 300</div>
+    <div id="itemSlots"></div>
+  </div>
+  <div id="recallBar"><div class="rtxt">🏠 Đang biến về…</div><div id="recallTrack"><i id="recallFill"></i></div></div>
+  <div id="utilBtns">
+    <button class="ubtn" id="btnRecall">🏠<small>BIẾN VỀ · B</small></button>
+    <button class="ubtn" id="btnShop">🛒<small>SHOP · P</small></button>
   </div>
   <div id="joy"><div id="joyKnob"></div></div>
   <div id="skills">
@@ -132,6 +168,13 @@ canvas{display:block}
   <div id="deathOverlay"><div>💀 ANH ĐÃ BỊ HẠ!</div><div style="font-size:20px;margin-top:10px" id="respawnTxt"></div></div>
 </div>
 
+<div id="shopOverlay"><div id="shopPanel">
+  <h2>🛒 SHOP MUA ĐỒ</h2>
+  <div id="shopGold">🪙 0 vàng</div>
+  <div id="shopNote"></div>
+  <div id="shopGrid"></div>
+  <button id="shopClose">ĐÓNG SHOP (P / Esc)</button>
+</div></div>
 <div id="endOverlay">
   <h1 id="endTitle">🏆 CHIẾN THẮNG!</h1>
   <div class="score" id="endScore"></div>
@@ -142,12 +185,17 @@ canvas{display:block}
 
 <script type="module">
 /* ================================================================
-   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4
+   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4 + MOBA_SHOP_RECALL_V5 (prepared, not uploaded)
    Original heroes, no copyrighted assets. Character models:
    Quaternius "RPG Characters" pack (Warrior/Wizard/Cleric/Monk/
    Ranger/Rogue), CC0, weapons bone-attached (models/CREDITS.txt).
    FAIRNESS: both teams share identical stats/growth/gold/XP/minion/
    tower parameters and identical bot AI code + parameters.
+   V5: recall (B, 6s channel, interrupted by damage/move/attack/cast)
+   + item shop (6 items, 6 slots, max 3 stacks each, buy at fountain
+   or while dead). Bots on BOTH teams recall + auto-buy with the exact
+   same catalog/prices/thresholds/build order. Old passive unspent-gold
+   damage scaling REMOVED so gold is not double-counted.
    ================================================================ */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -844,19 +892,107 @@ const G={
   lockTarget:null,softTarget:null,hoverTarget:null,lockEver:false,hintT:60,moveDest:null,
 };
 const XP_NEED=lvl=>180+lvl*120;
+/* ---------------- Shop items (V5) ----------------
+   One catalog for everyone: Aria, Marlowe and all 8 bots share the
+   same prices, slot cap (6) and stack cap (3 per item).            */
+const ITEMS=[
+ {id:'kiem',icon:'⚔️',name:'Kiếm Rực Lửa',price:1100,desc:'+18 sát thương (đánh thường + chiêu)'},
+ {id:'giap',icon:'🛡️',name:'Giáp Đồng',price:1000,desc:'+220 máu tối đa, giảm 8% sát thương nhận'},
+ {id:'giay',icon:'👟',name:'Giày Tốc Phong',price:900,desc:'+8% tốc chạy, +12% tốc đánh'},
+ {id:'ngoc',icon:'🔮',name:'Ngọc Mana',price:900,desc:'+140 mana tối đa, chiêu hồi nhanh hơn 10%'},
+ {id:'hut',icon:'🩸',name:'Huyết Kiếm',price:1300,desc:'+10 sát thương, hút 10% máu từ sát thương gây ra'},
+ {id:'hoi',icon:'💚',name:'Bùa Hồi Phục',price:800,desc:'+6 máu/giây, +4 mana/giây'},
+];
+const ITEM_BY_ID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const MAX_SLOTS=6,MAX_STACK=3,RECALL_DUR=6;
+const itemCount=(h,id)=>(h.items||[]).filter(x=>x===id).length;
 function heroStats(h){
   const d=h.def,l=h.level-1;
+  const n=id=>itemCount(h,id);
+  const itemDmg=n('kiem')*18+n('hut')*10;
   return{
-    maxHp:d.hp+l*110, dmg:(d.dmg+l*7)*(1+Math.min(h.gold,6000)*0.000045),
-    spd:d.spd, range:d.range, atkRate:d.atkRate, maxMana:d.mana+l*32,
+    maxHp:d.hp+l*110+n('giap')*220,
+    dmg:d.dmg+l*7+itemDmg, itemDmg,
+    spd:d.spd*(1+n('giay')*0.08), range:d.range,
+    atkRate:d.atkRate*(1+n('giay')*0.12),
+    maxMana:d.mana+l*32+n('ngoc')*140,
+    armor:Math.min(0.24,n('giap')*0.08),
+    cdr:Math.min(0.30,n('ngoc')*0.10),
+    lifesteal:n('hut')*0.10,
+    hpRegen:n('hoi')*6, mpRegen:n('hoi')*4,
   };
+}
+const atFountain=h=>dist(h,BASE[h.team])<15; // covers spawn formation
+const canShopAt=h=>!h.alive||atFountain(h);
+function buyItem(h,id){
+  const it=ITEM_BY_ID[id];
+  if(!it)return{ok:false,reason:'no-item'};
+  if(!canShopAt(h))return{ok:false,reason:'not-at-fountain'};
+  if(h.items.length>=MAX_SLOTS)return{ok:false,reason:'full-slots'};
+  if(itemCount(h,id)>=MAX_STACK)return{ok:false,reason:'max-stack'};
+  if(h.gold<it.price)return{ok:false,reason:'not-enough-gold'};
+  const before=heroStats(h);
+  h.gold-=it.price;h.items.push(id);
+  const after=heroStats(h);
+  if(h.alive){ // buying HP/mana items tops up by the gained amount
+    h.hp=Math.min(after.maxHp,h.hp+(after.maxHp-before.maxHp));
+    h.mana=Math.min(after.maxMana,h.mana+(after.maxMana-before.maxMana));
+  }
+  if(h.isPlayer&&!G.fastForward){
+    banner(it.icon+' ĐÃ MUA '+it.name.toUpperCase()+'!','#ffd76e',1400);sfx('level');
+    spawnFloater(h.x,4.8,h.z,it.icon+' '+it.name,'#ffd76e',1.0);
+  }
+  return{ok:true};
+}
+/* Bot auto-buy: IDENTICAL build order/prices/thresholds for every bot
+   on both teams (incl. Marlowe). Buys only at fountain or while dead,
+   through the same buyItem() rules as the player. */
+const BOT_BUILD=['kiem','giap','giay','ngoc','hut','hoi'];
+function botAutoBuy(h){
+  if(!canShopAt(h))return;
+  let guard=0;
+  while(h.items.length<MAX_SLOTS&&guard++<8){
+    const next=BOT_BUILD.find(id=>itemCount(h,id)<=Math.min(...BOT_BUILD.map(b=>itemCount(h,b)))&&itemCount(h,id)<MAX_STACK);
+    if(!next||h.gold<ITEM_BY_ID[next].price)break;
+    if(!buyItem(h,next).ok)break;
+  }
+}
+/* ---------------- Recall / Biến về (V5) ----------------
+   6s channel, same rules for player + every bot: interrupted by
+   taking damage, moving, attacking or casting.                    */
+function startRecall(h){
+  if(!h.alive||G.over||h.recall||h.dash||h.stunT>0)return false;
+  if(atFountain(h)){if(h.isPlayer)banner('🏠 Anh đang ở nhà chính rồi!','#6ee7ff',1200);return false;}
+  h.recall={t:0,dur:RECALL_DUR,fxT:0};
+  h.moveX=0;h.moveZ=0;
+  if(h.isPlayer){G.moveDest=null;banner('🏠 ĐANG BIẾN VỀ… đừng di chuyển / đánh!','#6ee7ff',1600);}
+  if(vfxOn()){spawnPillar(h.x,h.z,0x6ee7ff,1.7,9,.8,.4);
+    spawnShock(h.x,h.z,0x6ee7ff,3.2,.7);
+    spawnParticles(h.x,.3,h.z,0x6ee7ff,22,{speed:2.2,up:7,life:.9,grav:-1});}
+  return true;
+}
+function cancelRecall(h,reason){
+  if(!h.recall)return false;
+  h.recall=null;h.recallCd=4; // bots don't instantly re-channel under fire
+  if(h.isPlayer)banner('❌ BIẾN VỀ BỊ NGẮT'+(reason?' — '+reason:''),'#ff8f8f',1500);
+  if(vfxOn())spawnFloater(h.x,4.6,h.z,'❌ BỊ NGẮT','#ff8f8f',.95);
+  return true;
+}
+function finishRecall(h){
+  h.recall=null;
+  h.x=BASE[h.team].x+(h.team?-6.5:6.5);h.z=BASE[h.team].z+(h.team?6.5:-6.5); // land inside fountain regen
+  h.moveX=0;h.moveZ=0;
+  if(h.isPlayer){G.moveDest=null;banner('🏠 ĐÃ VỀ NHÀ — hồi máu + mua đồ đi anh!','#8dff6e',1600);}
+  if(vfxOn()){spawnPillar(h.x,h.z,TEAM_COLOR[h.team],2.0,11,.9,.45);
+    spawnShock(h.x,h.z,TEAM_COLOR[h.team],3.6,.7);
+    spawnParticles(h.x,.4,h.z,0x6ee7ff,30,{speed:3.5,up:10,life:.95,grav:-1});}
 }
 function makeHero(defIdx,team,name,isPlayer,lane){
   const def=HEROES[defIdx];
   const h={
     kind:'hero',def,defIdx,team,name,isPlayer:!!isPlayer,lane,
     x:BASE[team].x+(team?-9.5:9.5)+rand(-2.2,2.2),z:BASE[team].z+(team?9.5:-9.5)+rand(-2.2,2.2),
-    hp:def.hp,mana:def.mana,level:1,xp:0,gold:300,
+    hp:def.hp,mana:def.mana,level:1,xp:0,gold:300,items:[],recall:null,recallCd:0,shopT:0,
     alive:true,respawnT:0,atkCd:0,cds:[0,0,0],facing:team?Math.PI*0.75:-Math.PI*0.25,
     moveX:0,moveZ:0,target:null,slowT:0,slowMul:1,stunT:0,shield:0,shieldT:0,
     buffSpdT:0,buffSpdMul:1,kills:0,deaths:0,assists:0,lastHitBy:null,recentDamagers:{},
@@ -950,6 +1086,7 @@ function setupMatch(playerHeroIdx,opts={}){
     scene.add(n.visual);G.neutrals.push(n);
   }
   G.cameraTarget={x:G.player.x,z:G.player.z};
+  $('shopOverlay').style.display='none';$('recallBar').style.display='none';
   updateHUDStatic();
   banner('⚔️ TRẬN ĐẤU BẮT ĐẦU! ⚔️','#ffd76e');
   feed(`<span class="b">Aria</span> cầm <b>${HEROES[playerHeroIdx].name}</b> — <span class="r">Marlowe</span> cầm <b>${HEROES[marloweIdx].name}</b>`);
@@ -1160,6 +1297,8 @@ function dealDamage(src,target,amt){
   // towers take reduced hero damage while their lane outer tower stands? keep simple:
   let dmg=amt;
   if(src&&src.kind==='hero'&&(target.kind==='tower'||target.kind==='core'))dmg*=1.55;
+  if(target.kind==='hero')dmg*=1-heroStats(target).armor; // Giáp Đồng
+  if(target.kind==='hero'&&target.recall&&dmg>0)cancelRecall(target,'bị đánh trúng');
   if(target.kind==='hero'&&target.shield>0){
     const absorbed=Math.min(target.shield,dmg);
     target.shield-=absorbed;dmg-=absorbed;
@@ -1182,6 +1321,10 @@ function dealDamage(src,target,amt){
     target.lastHitBy=src;
     target.recentDamagers[src.name]=G.time;
   }
+  if(src&&src.kind==='hero'&&src.alive&&target.kind!=='tower'&&target.kind!=='core'&&dmg>0){
+    const ls=heroStats(src).lifesteal; // Huyết Kiếm
+    if(ls>0)src.hp=Math.min(heroStats(src).maxHp,src.hp+dmg*ls);
+  }
   if(target.hp<=0)killEntity(src,target);
 }
 function killEntity(src,target){
@@ -1195,6 +1338,7 @@ function killEntity(src,target){
     updateTargetFrame();
   }
   if(target.isPlayer){G.lockTarget=null;G.softTarget=null;G.moveDest=null;updateTargetFrame();}
+  if(target.kind==='hero')target.recall=null;
   if(target.kind==='hero'){
     target.deaths++;
     target.respawnT=6+target.level*1.6;
@@ -1277,12 +1421,13 @@ function fmtTime(t){const m=Math.floor(t/60),s=Math.floor(t%60);
   return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
 
 /* ---------------- Skills ---------------- */
-function skillDamage(h,sk){return sk.dmg*(1+(h.level-1)*0.09);}
+function skillDamage(h,sk){return sk.dmg*(1+(h.level-1)*0.09)+heroStats(h).itemDmg;}
 function castSkill(h,idx,aim){
   if(!h.alive||G.over)return false;
   const sk=h.def.skills[idx];
   if(h.cds[idx]>0||h.mana<sk.mana||h.stunT>0)return false;
-  h.mana-=sk.mana;h.cds[idx]=sk.cd;
+  cancelRecall(h,'dùng chiêu');
+  h.mana-=sk.mana;h.cds[idx]=sk.cd*(1-heroStats(h).cdr);
   castFx(h,sk,idx);
   const dmg=skillDamage(h,sk);
   const dirTo=aim?Math.atan2(aim.x-h.x,aim.z-h.z):h.facing;
@@ -1363,7 +1508,7 @@ function castSkill(h,idx,aim){
 function applyCC(e,sk){
   if(e.kind!=='hero')return;
   if(sk.slow){e.slowMul=Math.min(e.slowMul,1-sk.slow);e.slowT=Math.max(e.slowT,sk.slowDur||1.5);}
-  if(sk.stun)e.stunT=Math.max(e.stunT,sk.stun);
+  if(sk.stun){e.stunT=Math.max(e.stunT,sk.stun);cancelRecall(e,'bị choáng');}
 }
 /* ---------------- VFX system (MOBA_VFX_V2) ----------------
    Particles, glow flashes, shock rings, pillars, slashes, aim lines,
@@ -1748,11 +1893,21 @@ function laneFront(team,lane){
 function botThink(h){
   const st=heroStats(h);
   const hpFrac=h.hp/st.maxHp;
+  const manaFrac=h.mana/st.maxMana;
   const b=h.bot;
-  // retreat / heal
-  if(hpFrac<0.30)b.retreat=true;
-  if(b.retreat&&hpFrac>0.92)b.retreat=false;
-  if(b.retreat){b.dest={...BASE[h.team]};b.attackTarget=null;return;}
+  // retreat / heal — low HP or low mana (same thresholds both teams)
+  if(hpFrac<0.30||manaFrac<0.15)b.retreat=true;
+  if(b.retreat&&hpFrac>0.92&&manaFrac>0.70)b.retreat=false;
+  if(b.retreat){
+    b.attackTarget=null;
+    // Biến về like the player: far from base, nobody close enough to
+    // interrupt, recall not on interrupt-cooldown. Same 6s channel.
+    const enemyNear=nearestEnemyHero(h,12);
+    if(!atFountain(h)&&dist(h,BASE[h.team])>18&&!enemyNear&&h.recallCd<=0&&hpFrac<0.5){
+      if(startRecall(h)){b.dest=null;return;}
+    }
+    b.dest={...BASE[h.team]};return;
+  }
   const enemyHero=nearestEnemyHero(h,16);
   const tower=enemyTowerNear(h,13.5);
   const minionsWithMe=alliedMinionsNear(h,11);
@@ -1866,6 +2021,7 @@ function moveToward(e,tx,tz,spd,dt){
 function basicAttack(h,target){
   const st=heroStats(h);
   if(h.atkCd>0)return;
+  cancelRecall(h,'đánh thường');
   h.atkCd=1/st.atkRate;
   h.facing=Math.atan2(target.x-h.x,target.z-h.z);
   h.swingT=.32;
@@ -1883,6 +2039,7 @@ function basicAttack(h,target){
 function updateHero(h,dt){
   const st=heroStats(h);
   if(!h.alive){
+    if(!h.isPlayer||G.allBots)botAutoBuy(h);
     h.respawnT-=dt;h.deadT+=dt;
     if(h.visual&&h.deadT>1.4)h.visual.visible=false;
     if(h.respawnT<=0){
@@ -1897,10 +2054,13 @@ function updateHero(h,dt){
     }
     return;
   }
-  // regen + fountain
-  const atFountain=dist(h,BASE[h.team])<10;
-  h.hp=Math.min(st.maxHp,h.hp+(atFountain?st.maxHp*0.09:2.2+h.level*0.35)*dt);
-  h.mana=Math.min(st.maxMana,h.mana+(atFountain?st.maxMana*0.14:5.5)*dt);
+  // regen + fountain (+ Bùa Hồi Phục item regen)
+  const fountain=dist(h,BASE[h.team])<10;
+  h.hp=Math.min(st.maxHp,h.hp+((fountain?st.maxHp*0.09:2.2+h.level*0.35)+st.hpRegen)*dt);
+  h.mana=Math.min(st.maxMana,h.mana+((fountain?st.maxMana*0.14:5.5)+st.mpRegen)*dt);
+  if(h.recallCd>0)h.recallCd-=dt;
+  // bots auto-buy at fountain / while dead — identical rules both teams
+  if(!h.isPlayer||G.allBots){h.shopT-=dt;if(h.shopT<=0){h.shopT=0.5;botAutoBuy(h);}}
   h.gold+=2.6*dt;                       // passive gold — identical both teams
   gainXp(h,dt*5.0);                     // passive xp — identical both teams
   h.atkCd=Math.max(0,h.atkCd-dt);
@@ -1911,6 +2071,23 @@ function updateHero(h,dt){
   if(h.buffSpdT>0){h.buffSpdT-=dt;if(h.buffSpdT<=0)h.buffSpdMul=1;}
   const spd=st.spd*h.slowMul*h.buffSpdMul;
   h.moveX=0;h.moveZ=0;
+  if(h.recall){
+    // player input interrupts: moving or attacking cancels the channel
+    if(h.isPlayer&&!G.allBots&&!G.playerIdle){
+      const mv=playerMoveVector();
+      if(mv.x||mv.z||input.attackHeld||input.attackQueued||G.moveDest)
+        cancelRecall(h,'anh di chuyển / đánh');
+    }
+    if(h.recall){
+      const r=h.recall;r.t+=dt;r.fxT-=dt;
+      if(r.fxT<=0){r.fxT=.45;
+        if(vfxOn()){spawnPillar(h.x,h.z,0x6ee7ff,1.5,8.5,.5,.30);
+          spawnShock(h.x,h.z,0x6ee7ff,2.6,.5);
+          spawnParticles(h.x,.3,h.z,0x6ee7ff,10,{speed:1.6,up:6,life:.8,grav:-1});}}
+      if(r.t>=r.dur)finishRecall(h);
+      return; // channeling: no move / attack / bot think
+    }
+  }
   if(h.dash){
     const d=h.dash;d.t+=dt;
     const f=clamp(d.t/d.dur,0,1),ease=1-Math.pow(1-f,2.2);
@@ -2166,6 +2343,7 @@ function update(dt){
       const dx=b.x-a.x,dz=b.z-a.z;
       const rr=a.radius+b.radius;
       const d2=dx*dx+dz*dz;
+      if(a.recall||b.recall)continue;
       if(d2>0.0001&&d2<rr*rr){
         const d=Math.sqrt(d2),push=(rr-d)/2;
         a.x-=dx/d*push;a.z-=dz/d*push;
@@ -2211,7 +2389,11 @@ function bindInput(){
     const k=e.key.toLowerCase();
     input.keys[k]=true;
     if(k==='tab'){e.preventDefault();cycleTarget();return;}
-    if(k==='escape'){clearLock();G.moveDest=null;return;}
+    if(k==='escape'){
+      if($('shopOverlay').style.display==='flex'){$('shopOverlay').style.display='none';return;}
+      clearLock();G.moveDest=null;return;}
+    if(k==='b'&&!e.repeat){if(G.running&&G.player.alive)startRecall(G.player);return;}
+    if(k==='p'&&!e.repeat){toggleShop();return;}
     if((k==='j'||k===' ')&&!e.repeat)pressAttack();
     else if(k==='j'||k===' ')input.attackHeld=true;
     if(k==='1'||k==='q')playerCast(0);
@@ -2277,6 +2459,9 @@ function bindInput(){
   bindBtn('btnS1',d=>{if(d)playerCast(0);});
   bindBtn('btnS2',d=>{if(d)playerCast(1);});
   bindBtn('btnUlt',d=>{if(d)playerCast(2);});
+  bindBtn('btnRecall',d=>{if(d&&G.running&&G.player.alive)startRecall(G.player);});
+  bindBtn('btnShop',d=>{if(d)toggleShop();});
+  $('shopClose').addEventListener('click',()=>{$('shopOverlay').style.display='none';});
   // joystick
   const joy=$('joy'),knob=$('joyKnob');
   let joyId=null;
@@ -2327,7 +2512,52 @@ function updateHUDStatic(){
     b.querySelector('.ic').textContent=i===2?p.def.icon:(SKILL_ICON[p.def.skills[i].type]||'✨');
     b.style.borderColor=p.def.css;
   });
-  p._prevCds=[0,0,0];
+  p._prevCds=[0,0,0];itemSig='';renderItemSlots(p);
+}
+let shopSig='';
+function toggleShop(){
+  if(!G.running)return;
+  const el=$('shopOverlay');
+  const open=el.style.display!=='flex';
+  el.style.display=open?'flex':'none';
+  if(open){shopSig='';renderShop();}
+}
+function renderShop(){
+  const p=G.player;if(!p)return;
+  $('shopGold').textContent=`🪙 ${Math.floor(p.gold)} vàng • Ô đồ ${p.items.length}/${MAX_SLOTS}`;
+  $('shopNote').innerHTML=canShopAt(p)
+    ?(p.alive?'✅ Anh đang ở nhà chính — mua thoải mái!':'✅ Anh đang hồi sinh — mua sẵn đồ đi!')
+    :'⚠️ Chỉ mua được ở <b>nhà chính</b> hoặc khi <b>đang hồi sinh</b>. Bấm <b>B</b> biến về rồi mua nhé! (mỗi món tối đa '+MAX_STACK+' lần)';
+  const sig=[p.items.join(','),canShopAt(p),...ITEMS.map(i=>p.gold>=i.price?1:0)].join('|');
+  if(sig===shopSig)return;shopSig=sig;
+  const grid=$('shopGrid');grid.innerHTML='';
+  for(const it of ITEMS){
+    const own=itemCount(p,it.id);
+    const can=canShopAt(p)&&p.gold>=it.price&&own<MAX_STACK&&p.items.length<MAX_SLOTS;
+    const div=document.createElement('div');div.className='shop-item';
+    div.innerHTML=`<div class="ic">${it.icon}</div><div class="nm">${it.name}</div>`+
+      `<div class="ds">${it.desc}</div><div class="own">${own?'Đã có ×'+own+(own>=MAX_STACK?' (tối đa)':''):''}</div>`;
+    const btn=document.createElement('button');
+    btn.textContent='MUA 🪙 '+it.price;btn.disabled=!can;
+    btn.onclick=()=>{const r=buyItem(p,it.id);
+      if(!r.ok)banner('⚠️ Chưa mua được: '+(r.reason==='not-enough-gold'?'thiếu vàng':r.reason==='not-at-fountain'?'phải ở nhà chính':r.reason==='full-slots'?'hết ô đồ':'đã tối đa'),'#ffd76e',1400);
+      shopSig='';renderShop();updateHUD();};
+    div.appendChild(btn);grid.appendChild(div);
+  }
+}
+let itemSig='';
+function renderItemSlots(p){
+  const sig='['+p.items.join(',')+']';
+  if(sig===itemSig)return;itemSig=sig;
+  const wrap=$('itemSlots');wrap.innerHTML='';
+  for(let i=0;i<MAX_SLOTS;i++){
+    const d=document.createElement('div');
+    const id=p.items[i];
+    d.className='slot'+(id?'':' empty');
+    d.textContent=id?ITEM_BY_ID[id].icon:'·';
+    d.title=id?ITEM_BY_ID[id].name:'Ô trống';
+    wrap.appendChild(d);
+  }
 }
 function updateHUD(){
   const p=G.player;if(!p)return;
@@ -2341,6 +2571,14 @@ function updateHUD(){
   $('hpBar').querySelector('span').textContent=`${Math.ceil(p.hp)} / ${st.maxHp}`+(p.shield>0?` (+${Math.ceil(p.shield)} khiên)`:'');
   $('mpBar').querySelector('i').style.width=(clamp(p.mana/st.maxMana,0,1)*100)+'%';
   $('pGold').textContent=`🪙 ${Math.floor(p.gold)} vàng`;
+  renderItemSlots(p);
+  if(p.recall){
+    $('recallBar').style.display='block';
+    const left=Math.max(0,p.recall.dur-p.recall.t);
+    $('recallBar').querySelector('.rtxt').textContent=`🏠 Đang biến về… ${left.toFixed(1)}s (đừng di chuyển / đánh)`;
+    $('recallFill').style.width=(p.recall.t/p.recall.dur*100)+'%';
+  }else $('recallBar').style.display='none';
+  if($('shopOverlay').style.display==='flex')renderShop();
   const btns=[$('btnS1'),$('btnS2'),$('btnUlt')];
   for(let i=0;i<3;i++){
     const sk=p.def.skills[i];
@@ -2360,7 +2598,7 @@ function updateHUD(){
   G.hurtFlash=Math.max(0,G.hurtFlash-.14);
   $('hurtFlash').style.opacity=G.hurtFlash.toFixed(2);
   $('deathOverlay').style.display=p.alive?'none':'flex';
-  if(!p.alive)$('respawnTxt').textContent=`Hồi sinh sau ${Math.ceil(p.respawnT)} giây…`;
+  if(!p.alive)$('respawnTxt').textContent=`Hồi sinh sau ${Math.ceil(p.respawnT)} giây… (bấm 🛒 mua đồ sẵn được nhé)`;
   drawMinimap();
 }
 function drawMinimap(){
@@ -2626,6 +2864,7 @@ window.__MOBA={
       coreVuln:[coreVulnerable(0),coreVulnerable(1)],
       heroes:G.heroes.map(h=>({name:h.name,team:h.team,hero:h.def.name,level:h.level,
         kills:h.kills,deaths:h.deaths,gold:Math.floor(h.gold),alive:h.alive,
+        items:[...h.items],recalling:!!h.recall,hp:Math.round(h.hp),
         x:Math.round(h.x),z:Math.round(h.z)})),
       minions:G.minions.length,
       winner:G.over?(G.cores[0].alive?0:1):null};
@@ -2644,6 +2883,9 @@ window.__MOBA={
     frameText:$('targetFrame').querySelector('.tname').textContent,
     hintVisible:$('targetHint').style.display!=='none'}),
   castSkill:(h,idx,aim)=>castSkill(h,idx,aim),
+  recall:()=>startRecall(G.player),
+  startRecall,buy:id=>buyItem(G.player,id),buyFor:(h,id)=>buyItem(h,id),
+  toggleShop,items:ITEMS,heroStats,damage:(s,t,a)=>dealDamage(s,t,a),
   vfxCounts:()=>({effects:G.effects.length,projectiles:G.projectiles.length,
     floaters:floaterPool.filter(f=>f.sp.visible).length,
     flashes:flashPool.filter(f=>f.visible).length,
