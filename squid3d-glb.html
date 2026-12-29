@@ -43,6 +43,12 @@
   }
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 58%,rgba(4,6,14,.42) 100%)}
   #credits{position:fixed;left:10px;bottom:8px;z-index:5;font-size:11px;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000;pointer-events:none}
+  .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:5px}
+  .dpad .cbtn{padding:0;min-width:54px;font-size:20px;border-radius:14px}
+  .dpad .sp{visibility:hidden}
+  #btnShove{border-radius:50%;width:104px;height:104px;padding:0;font-size:19px}
+  @media (max-width:560px){.dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+    .dpad .cbtn{min-width:50px}#btnShove{width:92px;height:92px;font-size:17px}}
   #loadErr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:#0b0e17;text-align:center;padding:24px;font-size:17px;line-height:1.6}
 </style>
 <script type="importmap">
@@ -95,7 +101,7 @@ try{
     const buf=new ArrayBuffer(bin.length),view=new Uint8Array(buf);
     for(let i=0;i<bin.length;i++)view[i]=bin.charCodeAt(i);
     gltf=await new GLTFLoader().parseAsync(buf,'');
-  }catch(e1){ gltf=await new GLTFLoader().loadAsync('models/animated-human.glb'); }
+  }catch(e1){ try{ gltf=await new GLTFLoader().loadAsync('models/animated-human.glb'); }catch(e2){ const b64=await (await fetch('../games/models/animated-human.glb.b64')).text(); const bin=atob(b64.replace(/\s/g,'')); const buf=new ArrayBuffer(bin.length),view=new Uint8Array(buf); for(let i=0;i<bin.length;i++)view[i]=bin.charCodeAt(i); gltf=await new GLTFLoader().parseAsync(buf,''); } }
   glbModel=gltf.scene;
   gltf.animations.forEach(a=>{glbClips[a.name.split('|').pop()]=a;});
 }catch(e){console.warn('GLB model failed, procedural fallback',e);}
@@ -788,7 +794,7 @@ const G={screen:'menu',round:0,alive:456,pot:0,timeLeft:0,holding:false,keys:{},
   camLook:new THREE.Vector3(0,2,0)};
 const msgEl=$('msg'),hintEl=$('hint'),overlay=$('overlay'),controlsEl=$('controls');
 function updateHUD(){
-  $('hRound').textContent=G.round?G.round+' / 5':'—';
+  $('hRound').textContent=G.round?G.round+' / 6':'—';
   $('hAlive').textContent=G.alive;
   $('hPot').textContent=fmtPot(G.pot);
   $('hTime').textContent=G.screen==='play'?Math.max(0,Math.ceil(G.timeLeft))+'s':'—';
@@ -817,12 +823,16 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowRight')bridgeJump(1);
   }
   if(G.screen==='play'&&G.round===3&&e.code==='Space'&&!e.repeat)tugTap();
+  if(G.screen==='play'&&G.round===6){
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
+    if(e.code==='Space'&&!e.repeat)finalShove(R6.player,R6.ai);
+  }
 });
 addEventListener('keyup',e=>{
   if(e.code==='Space')G.holding=false;
   G.keys[e.key]=false;
 });
-addEventListener('blur',()=>{G.holding=false;});
+addEventListener('blur',()=>{G.holding=false;G.keys={};if(typeof R6!=='undefined')R6.touch={x:0,z:0};});
 
 /* ================= particles ================= */
 const particlePool=[];
@@ -875,9 +885,9 @@ function muzzleFlash(pos){
 }
 /* ================= round groups ================= */
 const grpR1=new THREE.Group(),grpR2=new THREE.Group(),
-      grpTug=new THREE.Group(),grpR3=new THREE.Group(),grpR4=new THREE.Group();
-scene.add(grpR1,grpR2,grpTug,grpR3,grpR4);
-function showGroup(g){[grpR1,grpR2,grpTug,grpR3,grpR4].forEach(x=>x.visible=x===g);}
+      grpTug=new THREE.Group(),grpR3=new THREE.Group(),grpR4=new THREE.Group(),grpR6=new THREE.Group();
+scene.add(grpR1,grpR2,grpTug,grpR3,grpR4,grpR6);
+function showGroup(g){[grpR1,grpR2,grpTug,grpR3,grpR4,grpR6].forEach(x=>x.visible=x===g);}
 
 /* ================= ROUND 1 arena ================= */
 const TRACK_LEN=62,START_Z=31;
@@ -2255,6 +2265,334 @@ function updateR4(dt){
   G.camLook.lerp(new THREE.Vector3(0,1.3,focus.z-4.5),Math.min(1,dt*2.4));
   updateHUD();
 }
+
+/* ================= ROUND 6: Squid Game final duel (456 vs 218) =================
+   Fair duel: identical speed / HP / stamina / shove damage / cooldown both sides.
+   Only AI handicaps (favouring the player): 0.35-0.60s reaction delay before shoving, brief retreat after shoving. */
+const COURT={cx:0,cz:-10,cr:4.6,tri:[[0,-8.2],[-4.8,1.2],[4.8,1.2]],sq:{x:6,z0:1.2,z1:11.2}};
+function inTri(x,z,m){
+  const t=COURT.tri;let sign=0;
+  for(let i=0;i<3;i++){
+    const [ax,az]=t[i],[bx,bz]=t[(i+1)%3];
+    const ex=bx-ax,ez=bz-az,len=Math.hypot(ex,ez);
+    const d=(ex*(z-az)-ez*(x-ax))/len; // signed distance to edge
+    if(sign===0)sign=Math.sign(d)||1;
+    if(sign*d<m)return false;
+  }
+  return true;
+}
+function insideCourt(x,z,m){
+  m=m||0;
+  if(Math.hypot(x-COURT.cx,z-COURT.cz)<=COURT.cr-m)return true;
+  if(inTri(x,z,m))return true;
+  const q=COURT.sq;
+  return Math.abs(x)<=q.x-m&&z>=q.z0+m&&z<=q.z1-m;
+}
+function outwardDir(x,z){ // direction of the nearest boundary (sampled)
+  let best=null,bestD=1e9;
+  for(let i=0;i<24;i++){
+    const a=i/24*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a);
+    for(let d=.4;d<=7;d+=.4){
+      if(!insideCourt(x+dx*d,z+dz*d,0)){if(d<bestD){bestD=d;best=[dx,dz];}break;}
+    }
+  }
+  return best||[0,1];
+}
+const R6={player:null,ai:null,phase:'idle',phaseT:0,touch:{x:0,z:0},aiThink:0,aiMove:[0,0],aiReact:.8,aiPause:0,endT:0,result:null,reason:''};
+const FINAL={speed:5.2,hp:120,stam:100,stamCost:32,stamRegen:22,cd:.95,dmg:10,knock:7.8,range:2.05};
+let rainPts=null,rainVel=null;
+const r6Static=[];
+{
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,110),
+    new THREE.MeshStandardMaterial({map:sandTex,color:0x66788c,roughness:.55,envMapIntensity:.7}));
+  ground.rotation.x=-Math.PI/2;ground.position.z=-1.5;ground.receiveShadow=true;
+  grpR6.add(ground);
+  // court fill (pale wet sand) + white chalk lines, matching insideCourt()
+  const fillMat=new THREE.MeshStandardMaterial({color:0xd9c69c,roughness:.8,transparent:true,opacity:.34});
+  const lineMat=new THREE.MeshBasicMaterial({color:0xf4f7ff});
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(COURT.cr,48),fillMat);
+  disc.rotation.x=-Math.PI/2;disc.position.set(COURT.cx,.02,COURT.cz);disc.receiveShadow=true;grpR6.add(disc);
+  const triShape=new THREE.Shape();
+  COURT.tri.forEach(([x,z],i)=>i?triShape.lineTo(x,-z):triShape.moveTo(x,-z));
+  const triFill=new THREE.Mesh(new THREE.ShapeGeometry(triShape),fillMat);
+  triFill.rotation.x=-Math.PI/2;triFill.position.y=.02;triFill.receiveShadow=true;grpR6.add(triFill);
+  const sqFill=new THREE.Mesh(new THREE.PlaneGeometry(COURT.sq.x*2,COURT.sq.z1-COURT.sq.z0),fillMat);
+  sqFill.rotation.x=-Math.PI/2;sqFill.position.set(0,.02,(COURT.sq.z0+COURT.sq.z1)/2);
+  sqFill.receiveShadow=true;grpR6.add(sqFill);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(COURT.cr-.24,COURT.cr,64),lineMat);
+  ring.rotation.x=-Math.PI/2;ring.position.set(COURT.cx,.045,COURT.cz);grpR6.add(ring);
+  function chalkBar(ax,az,bx,bz,w){
+    const len=Math.hypot(bx-ax,bz-az);
+    const bar=new THREE.Mesh(new THREE.PlaneGeometry(len,w||.24),lineMat);
+    bar.rotation.x=-Math.PI/2;bar.rotation.z=-Math.atan2(bz-az,bx-ax);
+    bar.position.set((ax+bx)/2,.045,(az+bz)/2);grpR6.add(bar);
+  }
+  for(let i=0;i<3;i++){const a=COURT.tri[i],b=COURT.tri[(i+1)%3];chalkBar(a[0],a[1],b[0],b[1]);}
+  const q=COURT.sq;
+  chalkBar(-q.x,q.z0,-q.x,q.z1);chalkBar(q.x,q.z0,q.x,q.z1);chalkBar(-q.x,q.z1,q.x,q.z1);
+  chalkBar(-q.x,6.2,q.x,6.2,.16); // waist line
+  [[-4.8,1.2],[4.8,1.2]].forEach(([x,z])=>{
+    const r=new THREE.Mesh(new THREE.RingGeometry(.72,.92,36),lineMat);
+    r.rotation.x=-Math.PI/2;r.position.set(x,.045,z);grpR6.add(r);
+  });
+  const spot=new THREE.Mesh(new THREE.CircleGeometry(.34,24),
+    new THREE.MeshBasicMaterial({color:0xffd166}));
+  spot.rotation.x=-Math.PI/2;spot.position.set(0,.05,6.2);grpR6.add(spot);
+  // floodlight poles + glow
+  [[-9.5,-13.5],[9.5,-13.5],[-9.5,13.5],[9.5,13.5]].forEach(([x,z])=>{
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,7.5,8),M.steel);
+    pole.position.set(x,3.75,z);pole.castShadow=true;grpR6.add(pole);
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.15,.5,.3),
+      new THREE.MeshStandardMaterial({color:0x222831,emissive:0xfff3d6,emissiveIntensity:2.4}));
+    lamp.position.set(x,7.6,z);lamp.lookAt(0,0,0);grpR6.add(lamp);
+    const glow=glowSprite('rgba(255,246,220,1)','rgba(255,190,120,.5)',7,.75);
+    glow.position.set(x,7.6,z);grpR6.add(glow);
+  });
+  const fl1=new THREE.PointLight(0xffe9c4,260,60,1.9);fl1.position.set(-9,8,-10);grpR6.add(fl1);
+  const fl2=new THREE.PointLight(0xffc4d6,200,60,1.9);fl2.position.set(9,8,10);grpR6.add(fl2);
+  // pink guards watching the final
+  [[-8.6,-7],[8.6,-7],[-8.6,5],[8.6,5],[-8.6,11.5],[8.6,11.5]].forEach(([x,z],i)=>{
+    const g=makeGuard(['circle','triangle','square'][i%3]);
+    g.position.set(x,0,z);
+    g.rotation.y=Math.atan2(-(0-x),-(2-z));
+    grpR6.add(g);
+  });
+  // rain
+  const N=1100,pos=new Float32Array(N*3);rainVel=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    pos[i*3]=rand(-20,20);pos[i*3+1]=rand(0,20);pos[i*3+2]=rand(-22,18);
+    rainVel[i]=rand(11,17);
+  }
+  const rGeo=new THREE.BufferGeometry();
+  rGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  rainPts=new THREE.Points(rGeo,new THREE.PointsMaterial({color:0xbdd8f2,size:.09,
+    transparent:true,opacity:.65,depthWrite:false}));
+  grpR6.add(rainPts);
+  r6Static.push(...grpR6.children);
+}
+function updateRain(dt){
+  if(!rainPts||!grpR6.visible)return;
+  const pos=rainPts.geometry.attributes.position;
+  for(let i=0;i<rainVel.length;i++){
+    let y=pos.getY(i)-rainVel[i]*dt;
+    if(y<0)y=20;
+    pos.setY(i,y);pos.setX(i,pos.getX(i)-dt*1.6);
+    if(pos.getX(i)<-20)pos.setX(i,20);
+  }
+  pos.needsUpdate=true;
+}
+function makeFighter(num,x,z,isPlayer){
+  const ch=makeContestant(num);
+  ch.position.set(x,0,z);grpR6.add(ch);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,32),
+    new THREE.MeshBasicMaterial({color:isPlayer?0xffd166:0xff4040,side:THREE.DoubleSide,transparent:true,opacity:.95}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(x,.06,z);grpR6.add(ring);
+  return {ch,ring,num,x,z,vx:0,vz:0,hp:FINAL.hp,stam:FINAL.stam,cd:0,stun:0,
+    face:isPlayer?-Math.PI/2:Math.PI/2,dashT:0,dashDir:[0,0],isPlayer,dead:false,moving:false};
+}
+function finalBars(){
+  $('progBar').style.width=Math.max(0,R6.player.hp/FINAL.hp*100)+'%';
+  $('progPct').textContent=Math.max(0,Math.ceil(R6.player.hp));
+  $('crackBar').style.width=Math.max(0,R6.ai.hp/FINAL.hp*100)+'%';
+  $('crackPct').textContent=Math.max(0,Math.ceil(R6.ai.hp));
+  const btn=$('btnShove');
+  if(btn)btn.style.opacity=(R6.player.cd<=0&&R6.player.stam>=FINAL.stamCost&&R6.phase==='play')?'1':'.45';
+}
+function startR6(){
+  G.round=6;G.screen='play';G.timeLeft=90;G.holding=false;G.keys={};
+  if(G.alive>2)eliminate(G.alive-2); // only 456 and 218 reach the final
+  G.elimThisRound=0;
+  showGroup(grpR6);
+  scene.background.set(0x0a1224);scene.fog.color.set(0x0a1224);
+  scene.fog.near=30;scene.fog.far=110;sun.intensity=.5;hemi.intensity=.45;
+  clearGroupActors(grpR6,r6Static);
+  R6.player=makeFighter(456,-2.7,6.2,true);
+  R6.ai=makeFighter(218,2.7,6.2,false);
+  R6.phase='ready';R6.phaseT=1.4;R6.touch={x:0,z:0};R6.aiThink=0;R6.aiMove=[0,0];R6.aiReact=.8;R6.aiPause=0;R6.result=null;
+  G.camPos.set(0,camera.aspect<0.75?27:18.5,camera.aspect<0.75?25:20.5);
+  G.camLook.set(0,0,-1.6);
+  setControls(
+    '<div class="dpad">'+
+    '<span class="sp"></span><button class="cbtn" id="dpU">▲</button><span class="sp"></span>'+
+    '<button class="cbtn" id="dpL">◀</button><span class="sp"></span><button class="cbtn" id="dpR">▶</button>'+
+    '<span class="sp"></span><button class="cbtn" id="dpD">▼</button><span class="sp"></span></div>'+
+    '<button class="cbtn big" id="btnShove">👊 ĐẨY</button>');
+  bindHold($('dpU'),()=>R6.touch.z=-1,()=>{if(R6.touch.z<0)R6.touch.z=0;});
+  bindHold($('dpD'),()=>R6.touch.z=1,()=>{if(R6.touch.z>0)R6.touch.z=0;});
+  bindHold($('dpL'),()=>R6.touch.x=-1,()=>{if(R6.touch.x<0)R6.touch.x=0;});
+  bindHold($('dpR'),()=>R6.touch.x=1,()=>{if(R6.touch.x>0)R6.touch.x=0;});
+  $('btnShove').addEventListener('pointerdown',e=>{e.preventDefault();finalShove(R6.player,R6.ai);});
+  $('progLab').textContent='❤️ 456 (anh) — máu / cân bằng';
+  $('crackLab').textContent='💀 218 — máu / cân bằng';
+  $('progBar').style.background='#37d67a';$('crackBar').style.background='#ff4040';
+  $('barWrap').style.display='block';
+  $('barWrap').style.bottom='auto';
+  $('barWrap').style.top=innerWidth<560?'168px':'124px';
+  $('barWrap').style.width='min(560px,92vw)';
+  hintEl.style.bottom=innerWidth<560?'198px':'212px';
+  hintEl.textContent='WASD / phím mũi tên / nút ▲▼◀▶ để di chuyển — SPACE hoặc nút ĐẨY để xô ngã 218. Đẩy hắn ra khỏi sân mực hoặc hạ hết máu!';
+  overlay.style.display='none';
+  say('🦑 VÒNG CHUNG KẾT — 456 đấu 218!',2.6);sfx.red();
+  finalBars();updateHUD();
+}
+function finalShove(att,def){
+  if(!att||!def||G.screen!=='play'||G.round!==6||R6.phase!=='play')return false;
+  if(att.cd>0||att.stam<FINAL.stamCost||att.stun>0||att.dead)return false;
+  att.cd=FINAL.cd;att.stam-=FINAL.stamCost;
+  if(!att.isPlayer)R6.aiPause=.4; // 218 steps back briefly after each shove: opening for the player
+  const dx=def.x-att.x,dz=def.z-att.z,dist=Math.hypot(dx,dz)||.001;
+  if(dist<=2.4)att.face=Math.atan2(-dx,-dz); // same aim assist both sides
+  const fx=-Math.sin(att.face),fz=-Math.cos(att.face);
+  att.dashT=.16;att.dashDir=[fx,fz];
+  beep(att.isPlayer?320:260,.09,'square',.05);
+  const dot=(dx/dist)*fx+(dz/dist)*fz;
+  if(dist<=FINAL.range&&(dot>.25||dist<=1.15)){
+    def.hp-=FINAL.dmg;def.stun=Math.max(def.stun,.5);
+    def.vx+=(dx/dist)*FINAL.knock;def.vz+=(dz/dist)*FINAL.knock;
+    def.face=Math.atan2(dx,dz); // knocked fighter faces attacker
+    spawnParticles(def.ch.position,[0xffd166,0xffffff,0xff8fab],16,
+      {life:.7,up:2.6,spread:2.4,grav:5,size:.15,opacity:.95});
+    beep(110,.16,'sawtooth',.09);
+    G.shake=Math.max(G.shake,.28);
+    say(att.isPlayer?'👊 ĐẨY TRÚNG 218!':'💥 218 ĐẨY ANH!',.9);
+    if(def.hp<=0)finalEnd(att.isPlayer?'win':'lose',
+      att.isPlayer?'218 gục ngã ngay trên sân mực.':'Anh gục ngã trước 218 trên sân mực.');
+  }
+  finalBars();
+  return true;
+}
+function finalEnd(result,reason){
+  if(R6.phase==='done')return;
+  R6.phase='done';R6.result=result;R6.reason=reason;R6.endT=1.5;
+  const loser=result==='win'?R6.ai:(result==='lose'?R6.player:null);
+  if(loser){loser.dead=true;loser.ch.userData.dead=true;}
+  say(result==='win'?'🏆 218 ĐÃ BỊ LOẠI!':(result==='lose'?'💀 456 BỊ LOẠI!':'🤝 HÒA!'),2.4);
+}
+function moveFighter(f,dirx,dirz,dt){
+  f.moving=false;
+  if(f.dead)return;
+  // voluntary movement (incl. shove lunge): chalk line blocks stepping out on your own
+  let mx=0,mz=0;
+  if(f.stun<=0&&(dirx||dirz)){
+    const len=Math.hypot(dirx,dirz);mx=dirx/len*FINAL.speed;mz=dirz/len*FINAL.speed;
+    f.face=Math.atan2(-dirx,-dirz);f.moving=true;
+  }
+  if(f.dashT>0){f.dashT-=dt;mx+=f.dashDir[0]*4.6;mz+=f.dashDir[1]*4.6;}
+  let nx=f.x+mx*dt,nz=f.z+mz*dt;
+  if(insideCourt(nx,nz,.45)){f.x=nx;f.z=nz;}
+  else if(insideCourt(nx,f.z,.45))f.x=nx;
+  else if(insideCourt(f.x,nz,.45))f.z=nz;
+  // knockback: this CAN carry a fighter out of the court
+  if(f.vx||f.vz){
+    f.x+=f.vx*dt;f.z+=f.vz*dt;
+    const decay=Math.max(0,1-dt*4.2);f.vx*=decay;f.vz*=decay;
+    if(Math.hypot(f.vx,f.vz)<.15){f.vx=0;f.vz=0;}
+    if(!insideCourt(f.x,f.z,0)&&R6.phase==='play')
+      finalEnd(f.isPlayer?'lose':'win',f.isPlayer?
+        'Anh bị đẩy văng ra khỏi sân mực!':'218 bị đẩy văng ra khỏi sân mực!');
+  }
+}
+function aiDecide(dt){
+  const ai=R6.ai,pl=R6.player;
+  R6.aiThink-=dt;
+  if(R6.aiThink<=0){
+    R6.aiThink=.12;
+    const dx=pl.x-ai.x,dz=pl.z-ai.z,dist=Math.hypot(dx,dz)||.001;
+    const nearEdge=!insideCourt(ai.x,ai.z,1.7);
+    if(R6.aiPause>0&&!nearEdge){R6.aiMove=[-dx/dist*.75,(3.4-ai.z)*.1];return R6.aiMove;}
+    if(nearEdge){ // recover toward court centre
+      const cx=0-ai.x,cz=3.4-ai.z,cl=Math.hypot(cx,cz)||1;
+      R6.aiMove=[cx/cl,cz/cl];
+    }else if(ai.stam<FINAL.stamCost){ // back off to recover stamina, same rules as player
+      R6.aiMove=[-dx/dist*.8,(3.4-ai.z)*.12];
+    }else{
+      // stand on the centre side of the player so shoves push him toward the chalk
+      const out=outwardDir(pl.x,pl.z);
+      const sx=pl.x-out[0]*1.35,sy=pl.z-out[1]*1.35;
+      const tx=sx-ai.x,tz=sy-ai.z,tl=Math.hypot(tx,tz);
+      R6.aiMove=dist>1.55&&tl>.25?[tx/tl,tz/tl]:(dist>1.55?[dx/dist,dz/dist]:[0,0]);
+    }
+  }
+  const dist=Math.hypot(pl.x-ai.x,pl.z-ai.z);
+  if(dist<=FINAL.range&&ai.cd<=0&&ai.stam>=FINAL.stamCost&&ai.stun<=0){
+    R6.aiReact-=dt; // human-like reaction delay: the one handicap, favouring the player
+    if(R6.aiReact<=0){finalShove(ai,pl);R6.aiReact=rand(.35,.6);}
+  }else if(R6.aiReact<=0)R6.aiReact=rand(.35,.6);
+  return R6.aiMove;
+}
+function updateR6(dt){
+  const pl=R6.player,ai=R6.ai;
+  if(!pl||!ai)return;
+  if(R6.phase==='ready'){
+    R6.phaseT-=dt;
+    animateRunner(pl.ch,dt,0,false);animateRunner(ai.ch,dt,0,false);
+    if(R6.phaseT<=0){R6.phase='play';say('⚔️ ĐẤU!',1.2);beep(880,.2,'triangle',.08);}
+    updateHUD();return;
+  }
+  if(R6.phase==='done'){
+    [pl,ai].forEach(f=>{
+      if(!f.dead&&f.vx===0&&f.vz===0){/* winner stands */}
+      f.x+=f.vx*dt;f.z+=f.vz*dt;f.vx*=.9;f.vz*=.9;
+      f.ch.position.set(f.x,0,f.z);f.ring.position.set(f.x,.06,f.z);
+      animateRunner(f.ch,dt,0,false);
+    });
+    R6.endT-=dt;
+    if(R6.endT<=0){
+      $('barWrap').style.display='none';$('barWrap').style.top='';$('barWrap').style.bottom='';$('barWrap').style.width='';hintEl.style.bottom='';
+      if(R6.result==='win')roundClear(6);
+      else if(R6.result==='draw'){
+        G.screen='clear';setControls('');hintEl.textContent='';
+        showOverlay('<h2>🤝 HÒA!</h2><p>'+R6.reason+'</p>'+
+          '<p>Chưa phân thắng bại — đấu lại trận chung kết nhé anh.</p>'+
+          '<button class="btn" id="btnFinalAgain">🦑 ĐẤU LẠI CHUNG KẾT</button>');
+        $('btnFinalAgain').onclick=()=>roundIntro(6);
+      }else playerOut(R6.reason);
+    }
+    updateHUD();return;
+  }
+  G.timeLeft-=dt;
+  [pl,ai].forEach(f=>{
+    f.cd=Math.max(0,f.cd-dt);f.stun=Math.max(0,f.stun-dt);
+    f.stam=Math.min(FINAL.stam,f.stam+FINAL.stamRegen*dt);
+  });
+  // player input: WASD / arrows / touch D-pad
+  let ix=R6.touch.x,iz=R6.touch.z;
+  if(G.keys['a']||G.keys['A']||G.keys['ArrowLeft'])ix-=1;
+  if(G.keys['d']||G.keys['D']||G.keys['ArrowRight'])ix+=1;
+  if(G.keys['w']||G.keys['W']||G.keys['ArrowUp'])iz-=1;
+  if(G.keys['s']||G.keys['S']||G.keys['ArrowDown'])iz+=1;
+  moveFighter(pl,ix,iz,dt);
+  R6.aiPause=Math.max(0,R6.aiPause-dt);
+  const am=aiDecide(dt);
+  moveFighter(ai,am[0],am[1],dt);
+  // body collision: keep fighters apart, no damage
+  let dx=ai.x-pl.x,dz=ai.z-pl.z,dist=Math.hypot(dx,dz);
+  if(dist<.95&&dist>.001){
+    const push=(.95-dist)/2,ux=dx/dist,uz=dz/dist;
+    [[pl,-1],[ai,1]].forEach(([f,sg])=>{
+      const nx=f.x+ux*push*sg,nz=f.z+uz*push*sg;
+      if(insideCourt(nx,nz,.3)){f.x=nx;f.z=nz;}
+    });
+  }
+  [pl,ai].forEach(f=>{
+    f.ch.position.set(f.x,0,f.z);
+    let d=f.face-f.ch.rotation.y;
+    while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+    f.ch.rotation.y+=d*Math.min(1,dt*14);
+    f.ring.position.set(f.x,.06,f.z);
+    animateRunner(f.ch,dt,f.moving?FINAL.speed:0,f.moving||Math.hypot(f.vx,f.vz)>2);
+  });
+  if(G.timeLeft<=0&&R6.phase==='play'){
+    if(pl.hp>ai.hp)finalEnd('win','Hết giờ! Anh còn nhiều máu hơn 218 ('+Math.ceil(pl.hp)+' vs '+Math.ceil(ai.hp)+').');
+    else if(ai.hp>pl.hp)finalEnd('lose','Hết giờ! 218 còn nhiều máu hơn anh ('+Math.ceil(ai.hp)+' vs '+Math.ceil(pl.hp)+').');
+    else finalEnd('draw','Hết giờ và máu hai bên bằng nhau ('+Math.ceil(pl.hp)+' vs '+Math.ceil(ai.hp)+').');
+  }
+  const midX=(pl.x+ai.x)/2;
+  G.camPos.lerp(new THREE.Vector3(midX*.3,camera.aspect<0.75?27:18.5,camera.aspect<0.75?25:20.5),Math.min(1,dt*2.2));
+  G.camLook.lerp(new THREE.Vector3(midX*.3,0,-1.6),Math.min(1,dt*2.2));
+  finalBars();updateHUD();
+}
+
 /* ================= flow ================= */
 const ROUNDS=[
   {name:'VÒNG 1 — ĐÈN ĐỎ ĐÈN XANH',start:startR1,
@@ -2267,6 +2605,8 @@ const ROUNDS=[
    desc:'Mỗi người 10 viên bi. Cược 1–3 viên đoán chẵn/lẻ số bi đối thủ giấu, rồi tới lượt bạn giấu. Lấy hết bi đối thủ, hoặc nhiều bi hơn sau 8 lượt, là qua vòng.'},
   {name:'VÒNG 5 — CẦU KÍNH',start:startR4,
    desc:'8 người xếp hàng nhảy lần lượt qua 8 cặp tấm kính trên vực sâu, bạn ở vị trí 5/8. Mỗi cặp 1 tấm cường lực, 1 tấm thường — người đi trước nhảy lộ đáp án, rơi thì người tiếp theo bước lên. Tới lượt bạn có 3 viên bi ném thử. Qua hết cầu trong 150 giây.<br><br>🎮 Bấm nút nhảy trái/phải, phím ← →, hoặc chạm thẳng vào tấm kính.'},
+  {name:'VÒNG 6 — TRÒ CHƠI CON MỰC (CHUNG KẾT)',start:startR6,
+   desc:'Chỉ còn 2 người: anh <b style="color:#ffd166">456</b> đấu tay đôi với <b style="color:#ff8fab">218</b> trên sân mực vẽ phấn dưới mưa đêm, lính gác hồng đứng quanh sân. Đẩy đối thủ ra khỏi sân mực hoặc hạ hết máu/cân bằng của hắn trong 90 giây; hết giờ thì ai còn nhiều máu hơn thắng. Tự bước ra ngoài bị vạch phấn chặn lại — chỉ cú đẩy mới hất được người ra ngoài.<br><br>🎮 <b>WASD / phím mũi tên / nút ▲▼◀▶</b> di chuyển, <b>SPACE</b> hoặc nút <b>👊 ĐẨY</b> để xô. Hai bên ngang nhau tuyệt đối: cùng tốc độ, máu, thể lực, lực đẩy và hồi chiêu — 218 chỉ chậm phản ứng hơn một nhịp và lùi lại sau mỗi cú đẩy.'},
 ];
 function showOverlay(html){overlay.innerHTML=html;overlay.style.display='flex';}
 function menu(){
@@ -2275,14 +2615,14 @@ function menu(){
   scene.background.set(0x87b8d9);scene.fog.color.set(0x9fc6e2);
   scene.fog.near=55;scene.fog.far=150;sun.intensity=2.4;hemi.intensity=.95;
   dollHead.rotation.y=0;
-  setControls('');hintEl.textContent='';msgEl.textContent='';
-  $('barWrap').style.display='none';
+  setControls('');hintEl.textContent='';msgEl.textContent='';hintEl.style.bottom='';
+  $('barWrap').style.display='none';$('barWrap').style.top='';$('barWrap').style.bottom='';$('barWrap').style.width='';
   showOverlay(
     '<div class="shapes">○ △ □</div>'+
     '<h1>TRÒ CHƠI CON MỰC 3D GLB</h1>'+
     '<p>Bản thử nhân vật <b style="color:#ffd166">model GLB thật</b> (Animated Human by Quaternius, CC0) cho cả người chơi lẫn lính gác hồng, thay cho nhân vật hộp khối.</p>'+
-    '<p>456 người chơi. 5 trò chơi tuổi thơ. Mỗi người bị loại, quỹ thưởng tăng thêm <b>100 triệu won</b>.</p>'+
-    '<p>Bạn là người chơi số <b style="color:#ffd166">456</b>. Sống sót qua cả 5 vòng để ôm trọn quỹ thưởng!</p>'+
+    '<p>456 người chơi. 6 trò chơi tuổi thơ, vòng cuối là sân mực chung kết. Mỗi người bị loại, quỹ thưởng tăng thêm <b>100 triệu won</b>.</p>'+
+    '<p>Bạn là người chơi số <b style="color:#ffd166">456</b>. Sống sót qua cả 6 vòng để ôm trọn quỹ thưởng!</p>'+
     '<button class="btn" id="btnStart">▶ VÀO TRÒ CHƠI</button>');
   $('btnStart').onclick=()=>roundIntro(1);
   updateHUD();
@@ -2303,13 +2643,23 @@ function roundClear(n){
     [0xff5c8f,0xffd166,0x37d67a,0x40c4ff,0xc084fc,0xffffff],130,
     {life:2.6,up:5.5,spread:5,grav:4.2,size:.17,opacity:.95});
   setControls('');hintEl.textContent='';
-  if(n>=5){
+  if(n>=6){
     eliminate(G.alive-1);
-    showOverlay('<div class="shapes">○ △ □</div><h1>🏆 CHIẾN THẮNG!</h1>'+
-      '<p>Bạn là người sống sót cuối cùng trong 456 người chơi!</p>'+
+    showOverlay('<div class="shapes">○ △ □</div><h1>🏆 NHÀ VÔ ĐỊCH!</h1>'+
+      '<p>Anh đã hạ 218 trong trận chung kết trên sân mực — người sống sót cuối cùng trong 456 người chơi!</p>'+
       '<p>Quỹ thưởng thuộc về người chơi 456:<br><b style="color:#ffd166;font-size:32px">'+fmtPot(G.pot)+'</b></p>'+
       '<button class="btn" id="btnAgain">↻ CHƠI LẠI</button>');
     $('btnAgain').onclick=menu;
+    updateHUD();return;
+  }
+  if(n===5){
+    eliminate(G.alive-2); // bridge survivors: only 456 and 218 go to the final
+    showOverlay('<h2>✅ QUA VÒNG 5 — CẦU KÍNH!</h2>'+
+      '<p>Những người còn lại đã rơi xuống vực hoặc bị loại. Chỉ còn <b style="color:#ffd166">2 người</b> sống sót: anh <b style="color:#ffd166">456</b> và <b style="color:#ff8fab">218</b>.</p>'+
+      '<p>Còn sống: <b style="color:#ffd166">'+G.alive+'</b> người<br>Quỹ thưởng: <b style="color:#ffd166">'+fmtPot(G.pot)+'</b></p>'+
+      '<p>Đêm nay, hai người đấu trận cuối trên sân mực. Thắng là ôm trọn quỹ thưởng!</p>'+
+      '<button class="btn" id="btnNext">🦑 VÒNG 6 — CHUNG KẾT ▶</button>');
+    $('btnNext').onclick=()=>roundIntro(6);
     updateHUD();return;
   }
   showOverlay('<h2>✅ QUA VÒNG '+n+'!</h2>'+
@@ -2347,6 +2697,7 @@ function loop(ts){
     else if(G.round===3)updateTug(dt);
     else if(G.round===4)updateR3(dt);
     else if(G.round===5)updateR4(dt);
+    else if(G.round===6)updateR6(dt);
   }else if(G.screen==='menu'){
     const t=ts*.00012;
     G.camPos.lerp(new THREE.Vector3(Math.sin(t)*16,7.5,26),Math.min(1,dt*2));
@@ -2354,6 +2705,7 @@ function loop(ts){
     dollHead.rotation.y=Math.sin(ts*.0004)*.7;
   }
   updateParticles(dt);
+  updateRain(dt);
   updateGuards(dt);
   if(flashLight.intensity>0)flashLight.intensity=Math.max(0,flashLight.intensity-dt*420);
   cloudGroup.children.forEach(c=>{c.position.x+=c.userData.v*dt;
@@ -2362,10 +2714,11 @@ function loop(ts){
   cloudGroup.visible=dayScene;sunSprite.visible=dayScene;
   const skyTarget=G.round===3?[0x2b3a67,0xd96c4f,0xf2c48d]:
     dayScene?[0x3f8fd2,0x9fd2f2,0xeaf6ff]:
-    (G.round===5?[0x050914,0x101c38,0x1c2c4e]:[0x141c2c,0x1e2a42,0x2a3852]);
+    (G.round===5||G.round===6?[0x050914,0x101c38,0x1c2c4e]:[0x141c2c,0x1e2a42,0x2a3852]);
   ['top','mid','bot'].forEach((k,i)=>{
     skyUni[k].value.lerp(new THREE.Color(skyTarget[i]),Math.min(1,dt*2.2));});
-  const targetFov=(G.screen==='play'&&G.round===3&&camera.aspect<0.75)?75:
+  const targetFov=(G.screen==='play'&&G.round===6&&camera.aspect<0.75)?68:
+    (G.screen==='play'&&G.round===3&&camera.aspect<0.75)?75:
     (G.screen==='play'&&G.round===1&&G.holding)?61:55;
   if(Math.abs(camera.fov-targetFov)>.05){
     camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*5));
@@ -2386,7 +2739,7 @@ function loop(ts){
 }
 menu();
 requestAnimationFrame(loop);
-window.__squid3d={G,R1,R2,R_TUG,R3,R4,startR1,startR2,startTug,startR3,startR4,menu,guardMixers,grpR1,grpR2,grpTug,grpR3,grpR4};/* TUG_OF_WAR_V1 */
+window.__squid3d={G,R1,R2,R_TUG,R3,R4,R6,FINAL,insideCourt,outwardDir,finalShove,finalEnd,updateR6,startR1,startR2,startTug,startR3,startR4,startR6,roundIntro,roundClear,menu,guardMixers,grpR1,grpR2,grpTug,grpR3,grpR4,grpR6};/* SQUID_FINAL_V1 prepared, not published */
 </script>
 </body>
 </html>
