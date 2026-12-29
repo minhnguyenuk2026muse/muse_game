@@ -35,6 +35,16 @@ canvas{display:block}
 #minimap{position:absolute;top:8px;left:8px;width:132px;height:132px;border-radius:12px;border:2px solid rgba(255,255,255,.28);background:rgba(16,26,18,.85)}
 #feed{position:absolute;top:8px;right:10px;text-align:right;font-size:12.5px;line-height:1.7;text-shadow:0 1px 3px #000}
 #feed .b{color:#7cc4ff}#feed .r{color:#ff8f8f}
+#targetFrame{position:absolute;top:52px;left:50%;transform:translateX(-50%);min-width:230px;max-width:78vw;background:rgba(30,8,10,.82);border:2px solid #ff4747;border-radius:14px;padding:7px 14px 9px;text-align:center;display:none;backdrop-filter:blur(6px);box-shadow:0 4px 22px rgba(255,60,60,.35)}
+#targetFrame.soft{border-color:#ffd76e;background:rgba(30,24,8,.82);box-shadow:0 4px 22px rgba(255,215,110,.3)}
+#targetFrame .tlabel{font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#ff8f8f}
+#targetFrame.soft .tlabel{color:#ffd76e}
+#targetFrame .tname{font-weight:900;font-size:16px;line-height:1.25;text-shadow:0 1px 3px #000}
+#targetHp{height:12px;border-radius:6px;background:rgba(255,255,255,.16);margin-top:5px;overflow:hidden;position:relative}
+#targetHp>i{display:block;height:100%;background:linear-gradient(90deg,#ff3b3b,#ff8a5c);transition:width .12s}
+#targetHp span{position:absolute;inset:0;text-align:center;font-size:10px;font-weight:800;line-height:12px;text-shadow:0 1px 2px #000}
+#targetHint{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);background:rgba(10,14,30,.85);border:2px solid #ffd76e;border-radius:999px;padding:9px 20px;font-weight:800;font-size:clamp(13px,2.4vw,17px);text-align:center;display:none;animation:hintPulse 1.2s ease-in-out infinite;white-space:nowrap;max-width:94vw}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,110,.55)}50%{box-shadow:0 0 0 12px rgba(255,215,110,0)}}
 #banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:2px;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
 #playerPanel{position:absolute;left:12px;bottom:12px;background:rgba(10,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;backdrop-filter:blur(6px)}
 #playerPanel .pname{font-weight:800;font-size:15px}
@@ -73,6 +83,9 @@ canvas{display:block}
   #topbar{left:auto;right:8px;transform:none;font-size:13px;padding:5px 12px;gap:8px}
   #playerPanel{min-width:138px;padding:7px 9px;bottom:240px;transform:scale(.9);transform-origin:bottom left}
   #feed{font-size:10.5px;top:48px}
+  #targetFrame{top:50px;min-width:190px;padding:5px 10px 7px}
+  #targetFrame .tname{font-size:14px}
+  #targetHint{top:150px;bottom:auto;white-space:normal;border-radius:18px;line-height:1.45;width:92vw}
   #btnAtk{width:76px;height:76px}.sbtn.skill{width:56px;height:56px}#btnUlt{width:68px;height:68px}
   #joy{display:block}
 }
@@ -90,13 +103,15 @@ canvas{display:block}
   <div class="vs"><span class="b">🔵 Đội Aria (anh + 4 bot)</span><span>VS</span><span class="r">🔴 Đội Marlowe (em + 4 bot)</span></div>
   <div id="heroes"></div>
   <button id="startBtn" disabled>CHỌN TƯỚNG ĐỂ BẮT ĐẦU</button>
-  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Đánh thường: J hoặc click &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (hoặc Q • E • R)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
+  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
 </div>
 
 <div id="hud">
   <canvas id="minimap" width="264" height="264"></canvas>
   <div id="topbar"><span class="b" id="scoreB">0</span><span>⚔️</span><span class="t" id="timer">00:00</span><span>⚔️</span><span class="r" id="scoreR">0</span></div>
   <div id="feed"></div>
+  <div id="targetFrame"><div class="tlabel">🎯 ĐÃ KHÓA MỤC TIÊU</div><div class="tname">—</div><div id="targetHp"><i style="width:100%"></i><span></span></div></div>
+  <div id="targetHint">🎯 Bấm vào quái / tướng địch để khóa mục tiêu, rồi bấm ĐÁNH</div>
   <div id="banner"></div>
   <div id="ultBanner"></div>
   <div id="hurtFlash"></div>
@@ -127,7 +142,7 @@ canvas{display:block}
 
 <script type="module">
 /* ================================================================
-   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_HERO_MODELS_V3
+   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4
    Original heroes, no copyrighted assets. Character models:
    Quaternius "RPG Characters" pack (Warrior/Wizard/Cleric/Monk/
    Ranger/Rogue), CC0, weapons bone-attached (models/CREDITS.txt).
@@ -826,6 +841,7 @@ const G={
   neutrals:[],projectiles:[],effects:[],player:null,marlowe:null,
   kills:[0,0],waveTimer:6,waveCount:0,allBots:false,playerIdle:false,
   fastForward:false,cameraTarget:{x:0,z:0},shake:0,camZoom:16.5,hitStop:0,hurtFlash:0,
+  lockTarget:null,softTarget:null,hoverTarget:null,lockEver:false,hintT:60,moveDest:null,
 };
 const XP_NEED=lvl=>180+lvl*120;
 function heroStats(h){
@@ -867,6 +883,7 @@ function setupMatch(playerHeroIdx,opts={}){
   initVfx();
   Object.assign(G,{running:true,over:false,time:0,heroes:[],minions:[],towers:[],
     neutrals:[],projectiles:[],effects:[],kills:[0,0],waveTimer:6,waveCount:0,
+    lockTarget:null,softTarget:null,hoverTarget:null,hintT:60,moveDest:null,
     allBots:!!opts.allBots,playerIdle:!!opts.playerIdle});
   // Draft: Aria picks; Marlowe picks a different hero; bots fill without dup in team.
   const pool=HEROES.map((_,i)=>i);
@@ -946,6 +963,178 @@ function coreVulnerable(team){
   return false;
 }
 
+
+/* ---------------- Player targeting (MOBA_TARGETING_V4) ----------------
+   Click/tap enemy hero/minion/jungle monster/tower/core to lock on.
+   Lock ring + arrow + HUD frame; attack chases into range; skills aim
+   at the lock; Tab cycles; Esc/right-click clears; death/range clears.
+   Player UI only — bots and fairness parameters are untouched. */
+function targetables(){
+  return [...G.heroes.filter(h=>h.team===1),
+          ...G.minions.filter(m=>m.team===1),
+          ...G.neutrals,
+          ...G.towers.filter(t=>t.team===1),
+          ...(G.cores[1]?[G.cores[1]]:[])].filter(e=>e&&e.alive);
+}
+function entityName(e){
+  if(!e)return '—';
+  if(e.kind==='hero')return `${e.def.icon} ${e.name.replace(/ ⭐| 👑/g,'')} • ${e.def.name}`;
+  if(e.kind==='neutral')return e.big?'🐉 Quái Khổng Lồ':'🐺 Quái Rừng';
+  if(e.kind==='minion')return e.type==='siege'?'🛡️ Lính xe pháo':e.type==='ranged'?'🏹 Lính xạ thủ':'⚔️ Lính cận chiến';
+  if(e.kind==='tower')return '🗼 Trụ địch';
+  if(e.kind==='core')return '💎 Nhà chính địch';
+  return e.kind;
+}
+function entityMaxHp(e){return e.kind==='hero'?heroStats(e).maxHp:e.maxHp;}
+function entityAimY(e){
+  return e.kind==='tower'?5.5:e.kind==='core'?4.2:e.kind==='hero'?2.3:
+         e.kind==='neutral'?(e.big?2.6:1.9):1.5;
+}
+function entityScreenPos(e){
+  if(!camera)return null;
+  const v=new THREE.Vector3(e.x,entityAimY(e),e.z).project(camera);
+  if(v.z>1||v.z<-1)return null;
+  return{x:(v.x*.5+.5)*innerWidth,y:(-v.y*.5+.5)*innerHeight,ndc:v};
+}
+function pickTarget(clientX,clientY,isTouch){
+  if(!G.running||G.over||!camera)return null;
+  let best=null,bs=1e9;
+  for(const e of targetables()){
+    const sp=entityScreenPos(e);if(!sp)continue;
+    if(sp.x<-80||sp.x>innerWidth+80||sp.y<-80||sp.y>innerHeight+80)continue;
+    const d=Math.hypot(sp.x-clientX,sp.y-clientY);
+    const threshold=(isTouch?96:66)+Math.min(46,e.radius*13);
+    if(d>threshold)continue;
+    const bonus=e.kind==='hero'?16:e.kind==='neutral'?9:e.kind==='tower'||e.kind==='core'?5:0;
+    const score=d-bonus;
+    if(score<bs){bs=score;best=e;}
+  }
+  return best;
+}
+function setLock(e){
+  if(!e||!e.alive)return;
+  const changed=G.lockTarget!==e;
+  G.lockTarget=e;G.softTarget=null;G.lockEver=true;G.hintT=0;
+  if(changed){
+    sfx('lock');
+    if(vfxOn()){
+      spawnShock(e.x,e.z,0xff4747,e.radius+1.7,.55);
+      spawnFloater(e.x,entityAimY(e)+2.2,e.z,'🎯','#ff8f8f',1.15);
+    }
+  }
+  updateTargetFrame();
+}
+function clearLock(){
+  G.lockTarget=null;G.softTarget=null;
+  updateTargetFrame();
+}
+function validLock(){
+  const t=G.lockTarget;
+  if(!t)return null;
+  if(!t.alive||!G.player||!G.player.alive||dist(G.player,t)>48){
+    G.lockTarget=null;updateTargetFrame();return null;
+  }
+  return t;
+}
+function cycleTarget(){
+  if(!G.running||G.over||!G.player||!G.player.alive)return;
+  let cands=targetables().filter(e=>{
+    const sp=entityScreenPos(e);
+    return sp&&sp.x>=-40&&sp.x<=innerWidth+40&&sp.y>=-40&&sp.y<=innerHeight+40;
+  });
+  if(!cands.length)cands=targetables().filter(e=>dist(G.player,e)<38);
+  if(!cands.length)return;
+  cands.sort((a,b)=>dist(G.player,a)-dist(G.player,b));
+  const i=cands.indexOf(G.lockTarget);
+  setLock(cands[(i+1)%cands.length]);
+}
+let targetFx=null;
+function ensureTargetFx(){
+  if(targetFx||!scene)return targetFx;
+  const group=new THREE.Group();
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1.06,44),
+    new THREE.MeshBasicMaterial({color:0xff2f2f,transparent:true,opacity:.95,
+      side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.14;group.add(ring);
+  const ring2=new THREE.Mesh(new THREE.RingGeometry(1.14,1.24,44),
+    new THREE.MeshBasicMaterial({color:0xffd76e,transparent:true,opacity:.75,
+      side:THREE.DoubleSide,depthWrite:false}));
+  ring2.rotation.x=-Math.PI/2;ring2.position.y=.13;group.add(ring2);
+  for(let i=0;i<4;i++){
+    const br=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.16),
+      new THREE.MeshBasicMaterial({color:0xff4747,depthWrite:false,transparent:true,opacity:.95}));
+    const a=i*Math.PI/2+Math.PI/4;
+    br.position.set(Math.sin(a)*1.32,.22,Math.cos(a)*1.32);
+    br.rotation.y=a;group.add(br);
+  }
+  const arrow=new THREE.Mesh(new THREE.ConeGeometry(.55,1.25,4),
+    new THREE.MeshBasicMaterial({color:0xff2f2f,depthWrite:false,transparent:true,opacity:.96}));
+  arrow.rotation.x=Math.PI;group.add(arrow);
+  const hover=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,40),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,
+      side:THREE.DoubleSide,depthWrite:false}));
+  hover.rotation.x=-Math.PI/2;hover.position.y=.15;hover.visible=false;scene.add(hover);
+  const lineGeo=new THREE.BufferGeometry();
+  lineGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({
+    color:0xff4747,transparent:true,opacity:.55,depthWrite:false}));
+  line.frustumCulled=false;line.visible=false;scene.add(line);
+  group.visible=false;scene.add(group);
+  targetFx={group,ring,ring2,arrow,hover,line};
+  return targetFx;
+}
+function updateTargetFx(){
+  if(!scene)return;
+  const fx=ensureTargetFx();if(!fx)return;
+  const lock=validLock();
+  const soft=!lock&&G.softTarget&&G.softTarget.alive?G.softTarget:null;
+  const t=lock||soft;
+  if(t&&G.running&&!G.over){
+    fx.group.visible=true;
+    fx.group.position.set(t.x,0,t.z);
+    const sc=(t.radius+0.75)*(1+Math.sin(G.time*7)*.07);
+    fx.ring.scale.set(sc,sc,1);fx.ring2.scale.set(sc,sc,1);
+    fx.ring.material.color.set(lock?0xff2f2f:0xffd76e);
+    fx.arrow.material.color.set(lock?0xff2f2f:0xffd76e);
+    fx.arrow.position.y=entityAimY(t)+2.5+Math.sin(G.time*6)*.35;
+    fx.arrow.rotation.y=G.time*3.2;
+    fx.group.children.forEach((c,i)=>{if(i>=2&&i<6)c.material.color.set(lock?0xff4747:0xffd76e);});
+    if(G.player&&G.player.alive){
+      const pos=fx.line.geometry.attributes.position;
+      pos.setXYZ(0,G.player.x,.22,G.player.z);
+      pos.setXYZ(1,t.x,.22,t.z);
+      pos.needsUpdate=true;
+      fx.line.material.color.set(lock?0xff4747:0xffd76e);
+      fx.line.material.opacity=lock?.55:.32;
+      fx.line.visible=true;
+    }else fx.line.visible=false;
+  }else{
+    fx.group.visible=false;fx.line.visible=false;
+  }
+  const hov=G.hoverTarget;
+  if(hov&&hov.alive&&hov!==t&&G.running&&!G.over){
+    fx.hover.visible=true;
+    fx.hover.position.set(hov.x,.15,hov.z);
+    const hs=hov.radius+0.8;
+    fx.hover.scale.set(hs,hs,1);
+  }else fx.hover.visible=false;
+}
+function updateTargetFrame(){
+  const frame=$('targetFrame');if(!frame)return;
+  const lock=G.lockTarget&&G.lockTarget.alive?G.lockTarget:null;
+  const soft=!lock&&G.softTarget&&G.softTarget.alive?G.softTarget:null;
+  const t=lock||soft;
+  if(!t||!G.running){frame.style.display='none';return;}
+  frame.style.display='block';
+  frame.classList.toggle('soft',!lock);
+  frame.querySelector('.tlabel').textContent=lock?'🎯 ĐÃ KHÓA MỤC TIÊU':'◎ MỤC TIÊU GẦN NHẤT';
+  const lvl=t.kind==='hero'?` • Cấp ${t.level}`:'';
+  frame.querySelector('.tname').textContent=entityName(t)+lvl;
+  const max=entityMaxHp(t),frac=clamp(t.hp/max,0,1);
+  $('targetHp').querySelector('i').style.width=(frac*100)+'%';
+  $('targetHp').querySelector('span').textContent=`${Math.max(0,Math.ceil(t.hp))} / ${Math.round(max)}`;
+}
+
 /* ---------------- Combat ---------------- */
 function gainXp(h,amt){
   if(h.level>=15)return;
@@ -997,6 +1186,15 @@ function dealDamage(src,target,amt){
 }
 function killEntity(src,target){
   target.hp=0;target.alive=false;
+  if(target===G.lockTarget||target===G.softTarget||target===G.hoverTarget){
+    if(target===G.hoverTarget)G.hoverTarget=null;
+    if(target===G.lockTarget&&src&&src.isPlayer&&vfxOn())
+      spawnFloater(target.x,entityAimY(target)+2.4,target.z,'🎯 ĐÃ HẠ MỤC TIÊU!','#8dff6e',1.05);
+    if(target===G.lockTarget)G.lockTarget=null;
+    if(target===G.softTarget)G.softTarget=null;
+    updateTargetFrame();
+  }
+  if(target.isPlayer){G.lockTarget=null;G.softTarget=null;G.moveDest=null;updateTargetFrame();}
   if(target.kind==='hero'){
     target.deaths++;
     target.respawnT=6+target.level*1.6;
@@ -1360,6 +1558,7 @@ function sfx(kind){
     else if(kind==='death')tone(500,70,.55,'triangle',.1);
     else if(kind==='level'){tone(784,784,.14,'sine',.08);tone(1047,1047,.22,'sine',.08,.12);}
     else if(kind==='tower'){tone(90,34,.8,'sawtooth',.17);}
+    else if(kind==='lock'){tone(1047,1568,.13,'square',.06);}
   }catch(e){}
 }
 function castFx(h,sk,idx){
@@ -1755,38 +1954,58 @@ function updateHero(h,dt){
       moveToward(h,h.bot.dest.x,h.bot.dest.z,spd,dt);
     }
   }else if(!G.playerIdle){
-    // player input
+    // player input: manual move > attack chase > click-to-move
     const mv=playerMoveVector();
-    if(mv.x||mv.z){
+    const manual=!!(mv.x||mv.z);
+    if(manual){
+      G.moveDest=null;
       const l=Math.hypot(mv.x,mv.z);
       h.x+=mv.x/l*spd*dt;h.z+=mv.z/l*spd*dt;
       h.facing=Math.atan2(mv.x,mv.z);
       h.moveX=mv.x/l*spd;h.moveZ=mv.z/l*spd;
     }
-    if(input.attackHeld||input.attackQueued){
+    if(input.attackIntentT>0)input.attackIntentT-=dt;
+    if(input.attackHeld||input.attackQueued||input.attackIntentT>0){
       input.attackQueued=false;
       const t=playerAttackTarget(st);
       if(t){
-        if(dist(h,t)<=st.range+t.radius)basicAttack(h,t);
-        else if(!mv.x&&!mv.z)moveToward(h,t.x,t.z,spd,dt);
+        h.facing=Math.atan2(t.x-h.x,t.z-h.z);
+        if(dist(h,t)<=st.range+t.radius){
+          const cdBefore=h.atkCd;
+          basicAttack(h,t);
+          if(h.atkCd>cdBefore&&!input.attackHeld)input.attackIntentT=0;
+        }else if(!manual){
+          moveToward(h,t.x,t.z,spd,dt);
+        }
+      }else if(!input.attackHeld){
+        input.attackIntentT=0;
       }
+    }else if(!manual&&G.moveDest){
+      const d=moveToward(h,G.moveDest.x,G.moveDest.z,spd,dt);
+      if(d<1.1)G.moveDest=null;
     }
   }
   h.x=clamp(h.x,-MAP+1.5,MAP-1.5);
   h.z=clamp(h.z,-MAP+1.5,MAP-1.5);
 }
 function playerAttackTarget(st){
-  // prefer enemy hero near aim, else nearest enemy unit in extended range
-  let best=null,bs=1e9;
-  const cands=[...G.heroes,...G.minions,...G.neutrals,...G.towers,G.cores[1]];
-  for(const e of cands){
-    if(!e.alive||e.team===0)continue;
+  // 1) locked target: chase it from any reasonable distance
+  const lock=validLock();
+  if(lock)return lock;
+  // 2) soft target: nearest enemy in/near range,
+  //    priority enemy hero > jungle monster/minion > tower/core
+  let best=null,bt=1e9,bd=1e9;
+  for(const e of targetables()){
     const d=dist(G.player,e);
-    if(d>st.range+7)continue;
-    let score=d-(e.kind==='hero'?6:0)-(e.kind==='tower'||e.kind==='core'?2:0);
-    if(input.aim){const da=Math.hypot(e.x-input.aim.x,e.z-input.aim.z);score+=da*0.7;}
-    if(score<bs){bs=score;best=e;}
+    const reach=st.range+e.radius;
+    if(d>reach+6)continue;
+    const inRange=d<=reach;
+    const tier=inRange?(e.kind==='hero'?0:e.kind==='tower'||e.kind==='core'?2:1)
+                      :(e.kind==='hero'?3:e.kind==='tower'||e.kind==='core'?5:4);
+    if(tier<bt||(tier===bt&&d<bd)){bt=tier;bd=d;best=e;}
   }
+  G.softTarget=best;
+  updateTargetFrame();
   return best;
 }
 function updateMinion(m,dt){
@@ -1930,6 +2149,7 @@ function updateProjectiles(dt){
 function update(dt){
   if(!G.running||G.over)return;
   G.time+=dt;
+  if(G.hintT>0)G.hintT-=dt;
   G.waveTimer-=dt;
   if(G.waveTimer<=0){G.waveTimer=22;spawnWave();}
   for(const h of G.heroes)updateHero(h,dt);
@@ -1956,7 +2176,7 @@ function update(dt){
 }
 
 /* ---------------- Input ---------------- */
-const input={keys:{},joyX:0,joyZ:0,aim:null,attackHeld:false,attackQueued:false,gestured:false};
+const input={keys:{},joyX:0,joyZ:0,aim:null,attackHeld:false,attackQueued:false,attackIntentT:0,gestured:false};
 function playerMoveVector(){
   let x=0,z=0;
   if(input.keys['a']||input.keys['arrowleft'])x-=1;
@@ -1967,11 +2187,18 @@ function playerMoveVector(){
   return{x,z};
 }
 function aimPoint(){
+  // locked target first: skills fire at the lock
+  const lock=validLock();
+  if(lock)return{x:lock.x,z:lock.z};
+  if(G.softTarget&&G.softTarget.alive)return{x:G.softTarget.x,z:G.softTarget.z};
   if(input.aim)return input.aim;
   // mobile/no mouse: nearest enemy hero, else facing
   const e=nearestEnemyHero(G.player,17);
   if(e)return{x:e.x,z:e.z};
   return{x:G.player.x+Math.sin(G.player.facing)*9,z:G.player.z+Math.cos(G.player.facing)*9};
+}
+function pressAttack(){
+  input.attackHeld=true;input.attackQueued=true;input.attackIntentT=5;
 }
 function playerCast(idx){
   if(!G.running||G.over||!G.player.alive)return;
@@ -1983,7 +2210,10 @@ function bindInput(){
     input.gestured=true;
     const k=e.key.toLowerCase();
     input.keys[k]=true;
-    if(k==='j'||k===' ')input.attackHeld=true;
+    if(k==='tab'){e.preventDefault();cycleTarget();return;}
+    if(k==='escape'){clearLock();G.moveDest=null;return;}
+    if((k==='j'||k===' ')&&!e.repeat)pressAttack();
+    else if(k==='j'||k===' ')input.attackHeld=true;
     if(k==='1'||k==='q')playerCast(0);
     if(k==='2'||k==='e')playerCast(1);
     if(k==='3'||k==='r')playerCast(2);
@@ -2005,10 +2235,30 @@ function bindInput(){
     const pt=new THREE.Vector3();
     if(ray.ray.intersectPlane(groundPlane,pt))input.aim={x:pt.x,z:pt.z};
   };
-  renderer.domElement.addEventListener('pointermove',updateAim);
+  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+  renderer.domElement.addEventListener('pointermove',e=>{
+    updateAim(e);
+    if(e.pointerType==='mouse'&&G.running&&!G.over){
+      G.hoverTarget=pickTarget(e.clientX,e.clientY,false);
+      renderer.domElement.style.cursor=G.hoverTarget?'pointer':'default';
+    }
+  });
   renderer.domElement.addEventListener('pointerdown',e=>{
     updateAim(e);
-    if(e.pointerType==='mouse'){input.attackHeld=true;input.attackQueued=true;}
+    if(!G.running||G.over)return;
+    if(e.button===2){clearLock();return;}
+    const picked=pickTarget(e.clientX,e.clientY,e.pointerType!=='mouse');
+    if(picked){
+      setLock(picked);
+      G.moveDest=null;
+      // desktop click also starts attacking the lock while held;
+      // mobile tap only locks — ĐÁNH button chases + attacks
+      if(e.pointerType==='mouse')pressAttack();
+    }else if(input.aim){
+      // click/tap ground: move there, keep the lock
+      G.moveDest={x:clamp(input.aim.x,-MAP+2,MAP-2),z:clamp(input.aim.z,-MAP+2,MAP-2)};
+      if(vfxOn())spawnShock(G.moveDest.x,G.moveDest.z,0x8dff6e,1.6,.5);
+    }
   });
   addEventListener('pointerup',e=>{
     if(e.pointerType==='mouse')input.attackHeld=false;
@@ -2023,7 +2273,7 @@ function bindInput(){
     el.addEventListener('pointerleave',up);
     el.addEventListener('pointercancel',up);
   };
-  bindBtn('btnAtk',d=>{input.attackHeld=d;if(d)input.attackQueued=true;});
+  bindBtn('btnAtk',d=>{if(d)pressAttack();else input.attackHeld=false;});
   bindBtn('btnS1',d=>{if(d)playerCast(0);});
   bindBtn('btnS2',d=>{if(d)playerCast(1);});
   bindBtn('btnUlt',d=>{if(d)playerCast(2);});
@@ -2105,6 +2355,8 @@ function updateHUD(){
     }
     if(p._prevCds)p._prevCds[i]=p.cds[i];
   }
+  updateTargetFrame();
+  $('targetHint').style.display=(G.running&&!G.lockEver&&G.hintT>0&&p.alive)?'block':'none';
   G.hurtFlash=Math.max(0,G.hurtFlash-.14);
   $('hurtFlash').style.opacity=G.hurtFlash.toFixed(2);
   $('deathOverlay').style.display=p.alive?'none':'flex';
@@ -2135,6 +2387,10 @@ function drawMinimap(){
   for(const m of G.minions){
     g.fillStyle=m.team?'rgba(255,110,110,.85)':'rgba(110,180,255,.85)';
     g.beginPath();g.arc(S(m.x),S(m.z),2.4,0,7);g.fill();
+  }
+  if(G.lockTarget&&G.lockTarget.alive){
+    g.strokeStyle=Math.floor(G.time*4)%2?'#fff':'#ff2f2f';g.lineWidth=3;
+    g.beginPath();g.arc(S(G.lockTarget.x),S(G.lockTarget.z),11,0,7);g.stroke();
   }
   for(const h of G.heroes){
     if(!h.alive)continue;
@@ -2277,6 +2533,7 @@ function syncVisuals(dt){
     if(n.target)n.visual.rotation.y=Math.atan2(n.target.x-n.x,n.target.z-n.z)+Math.PI;
   }
   updateVfx(dt);
+  updateTargetFx();
   // camera: low angled perspective, leads movement, wheel zoom
   const focus=G.allBots?{x:0,z:0}:G.player;
   const lead=G.allBots?0:2.4;
@@ -2374,6 +2631,18 @@ window.__MOBA={
       winner:G.over?(G.cores[0].alive?0:1):null};
   },
   cast:idx=>playerCast(idx),
+  pick:(x,y,touch)=>{const e=pickTarget(x,y,!!touch);if(e)setLock(e);
+    return e?entityName(e):null;},
+  cycle:()=>{cycleTarget();return G.lockTarget?entityName(G.lockTarget):null;},
+  clearLock:()=>clearLock(),
+  screenOf:e=>entityScreenPos(e),
+  targetState:()=>({lock:G.lockTarget?entityName(G.lockTarget):null,
+    lockHp:G.lockTarget?Math.round(G.lockTarget.hp):null,
+    soft:G.softTarget?entityName(G.softTarget):null,
+    hover:G.hoverTarget?entityName(G.hoverTarget):null,
+    frameVisible:$('targetFrame').style.display!=='none',
+    frameText:$('targetFrame').querySelector('.tname').textContent,
+    hintVisible:$('targetHint').style.display!=='none'}),
   castSkill:(h,idx,aim)=>castSkill(h,idx,aim),
   vfxCounts:()=>({effects:G.effects.length,projectiles:G.projectiles.length,
     floaters:floaterPool.filter(f=>f.sp.visible).length,
