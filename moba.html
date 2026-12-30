@@ -45,7 +45,7 @@ canvas{display:block}
 #targetHp span{position:absolute;inset:0;text-align:center;font-size:10px;font-weight:800;line-height:12px;text-shadow:0 1px 2px #000}
 #targetHint{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);background:rgba(10,14,30,.85);border:2px solid #ffd76e;border-radius:999px;padding:9px 20px;font-weight:800;font-size:clamp(13px,2.4vw,17px);text-align:center;display:none;animation:hintPulse 1.2s ease-in-out infinite;white-space:nowrap;max-width:94vw}
 @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,110,.55)}50%{box-shadow:0 0 0 12px rgba(255,215,110,0)}}
-#banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:2px;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
+#banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:2px;text-shadow:0 3px 14px #000,0 0 26px rgba(0,0,0,.55);opacity:0;transition:opacity .3s;text-align:center;white-space:normal;width:max-content;max-width:94vw;line-height:1.18;pointer-events:none;z-index:8}
 #playerPanel{position:absolute;left:12px;bottom:12px;background:rgba(10,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;backdrop-filter:blur(6px)}
 #playerPanel .pname{font-weight:800;font-size:15px}
 #playerPanel .plvl{color:#ffd76e;font-weight:700;font-size:12.5px}
@@ -80,6 +80,30 @@ canvas{display:block}
 .shop-item .own{font-size:11.5px;color:#8dff6e;font-weight:800;min-height:15px}
 .shop-item button{margin-top:6px;padding:9px 18px;border:none;border-radius:999px;font-weight:900;font-size:14px;color:#20160a;background:linear-gradient(180deg,#ffe29a,#ffb52e);cursor:pointer}
 .shop-item button:disabled{opacity:.38;cursor:default}
+/* ===== Scoreboard (V6) — panel only captures clicks, game keys still work ===== */
+#scoreOverlay{position:fixed;inset:0;z-index:25;display:none;align-items:flex-start;justify-content:center;pointer-events:none;padding:54px 8px 8px}
+#scorePanel{pointer-events:auto;width:min(680px,97vw);max-height:calc(100vh - 66px);overflow-y:auto;background:linear-gradient(165deg,rgba(27,37,71,.96),rgba(16,24,48,.96));border:2px solid #6ee7ff;border-radius:18px;padding:12px 14px 10px;box-shadow:0 14px 50px rgba(0,0,0,.65);backdrop-filter:blur(5px)}
+#scoreHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#scoreHead h2{font-size:20px;letter-spacing:1px;color:#bdf1ff}
+#scoreClose{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:17px;font-weight:900;cursor:pointer;flex:none}
+.score-team{margin-top:10px}
+.score-team h3{font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 9px;border-radius:9px}
+.score-team.blue h3{background:rgba(47,123,255,.22);color:#9ad1ff}
+.score-team.red h3{background:rgba(255,71,71,.20);color:#ffb3b3}
+.score-team h3 .tot{color:#ffd76e;font-variant-numeric:tabular-nums}
+.score-cols,.score-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 74px 78px 124px;gap:6px;align-items:center;padding:4px 9px}
+.score-cols{font-size:10.5px;font-weight:900;letter-spacing:.6px;color:#8fa0c9;text-transform:uppercase}
+.score-row{font-size:13.5px;border-top:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+.score-row.me{background:rgba(255,215,110,.13);border-radius:8px}
+.score-row.dead{opacity:.55}
+.score-row .who{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.score-row .who small{display:block;font-weight:600;color:#aebadd;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-row .num{text-align:center}
+.score-row .goldc{text-align:right;color:#ffd76e;font-weight:800}
+.score-row .items{font-size:16px;letter-spacing:1px;white-space:nowrap;overflow:hidden;padding-left:8px}
+.score-row .items .empty{opacity:.3;font-size:12px}
+#scoreNote{text-align:center;font-size:11.5px;color:#8fa0c9;margin-top:9px;line-height:1.5}
+#dragonBuff{display:none;margin-top:7px;background:linear-gradient(90deg,rgba(255,181,46,.30),rgba(255,215,110,.14));border:1.5px solid #ffd76e;color:#ffe29a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;text-align:center;box-shadow:0 0 14px rgba(255,181,46,.35)}
 #shopClose{display:block;margin:14px auto 2px;padding:11px 40px;border:none;border-radius:999px;font-weight:900;font-size:15px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.35)}
 #skills{position:absolute;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
 .sbtn{position:relative;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(20,28,55,.85) 70%);color:#fff;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px #000;overflow:hidden}
@@ -118,6 +142,14 @@ canvas{display:block}
   .ubtn{width:54px;height:54px;font-size:18px}
   #recallBar{bottom:262px}
   #itemSlots .slot{width:25px;height:25px;font-size:14px}
+  #banner{top:31%}
+  #scoreOverlay{padding-top:46px}
+  #scorePanel{padding:9px 8px 8px}
+  #scoreHead h2{font-size:16px}
+  .score-cols,.score-row{grid-template-columns:minmax(0,1fr) 32px 58px 60px 86px;gap:4px;padding:4px 5px}
+  .score-row{font-size:12px}
+  .score-row .items{font-size:13px;letter-spacing:0}
+  .score-team h3{font-size:13px}
 }
 </style>
 <script type="importmap">
@@ -133,7 +165,7 @@ canvas{display:block}
   <div class="vs"><span class="b">🔵 Đội Aria (anh + 4 bot)</span><span>VS</span><span class="r">🔴 Đội Marlowe (em + 4 bot)</span></div>
   <div id="heroes"></div>
   <button id="startBtn" disabled>CHỌN TƯỚNG ĐỂ BẮT ĐẦU</button>
-  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R) &nbsp;•&nbsp; <b>B</b> biến về nhà &nbsp;•&nbsp; <b>P</b> mở shop mua đồ (mua ở nhà chính / khi hồi sinh)<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
+  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R) &nbsp;•&nbsp; <b>B</b> biến về nhà &nbsp;•&nbsp; <b>P</b> mở shop mua đồ (mua ở nhà chính / khi hồi sinh) &nbsp;•&nbsp; <b>O</b> bảng điểm<br>🐉 Giữa bản đồ là <b>Rồng Nguyên Tố</b>: đội hạ được +12% sát thương, +8% tốc chạy trong 90 giây — rồng hồi sinh sau 150 giây!<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
 </div>
 
 <div id="hud">
@@ -151,10 +183,12 @@ canvas{display:block}
     <div class="bar" id="hpBar"><i style="width:100%"></i><span></span></div>
     <div class="bar" id="mpBar"><i style="width:100%"></i></div>
     <div class="gold" id="pGold">🪙 300</div>
+    <div id="dragonBuff"></div>
     <div id="itemSlots"></div>
   </div>
   <div id="recallBar"><div class="rtxt">🏠 Đang biến về…</div><div id="recallTrack"><i id="recallFill"></i></div></div>
   <div id="utilBtns">
+    <button class="ubtn" id="btnScore">📊<small>ĐIỂM · O</small></button>
     <button class="ubtn" id="btnRecall">🏠<small>BIẾN VỀ · B</small></button>
     <button class="ubtn" id="btnShop">🛒<small>SHOP · P</small></button>
   </div>
@@ -168,6 +202,11 @@ canvas{display:block}
   <div id="deathOverlay"><div>💀 ANH ĐÃ BỊ HẠ!</div><div style="font-size:20px;margin-top:10px" id="respawnTxt"></div></div>
 </div>
 
+<div id="scoreOverlay"><div id="scorePanel">
+  <div id="scoreHead"><h2>📊 BẢNG ĐIỂM</h2><button id="scoreClose" title="Đóng bảng điểm">✕</button></div>
+  <div id="scoreBody"></div>
+  <div id="scoreNote">Bấm <b>O</b> / nút 📊 / ✕ để đóng — bảng tự cập nhật, anh vẫn di chuyển &amp; đánh được khi đang mở. Tab vẫn là đổi mục tiêu 🎯</div>
+</div></div>
 <div id="shopOverlay"><div id="shopPanel">
   <h2>🛒 SHOP MUA ĐỒ</h2>
   <div id="shopGold">🪙 0 vàng</div>
@@ -185,7 +224,7 @@ canvas{display:block}
 
 <script type="module">
 /* ================================================================
-   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4 + MOBA_SHOP_RECALL_V5 (prepared, not uploaded)
+   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4 + MOBA_SHOP_RECALL_V5 + MOBA_ANNOUNCE_SCORE_DRAGON_V6 (prepared, NOT uploaded — live stays v5)
    Original heroes, no copyrighted assets. Character models:
    Quaternius "RPG Characters" pack (Warrior/Wizard/Cleric/Monk/
    Ranger/Rogue), CC0, weapons bone-attached (models/CREDITS.txt).
@@ -196,6 +235,20 @@ canvas{display:block}
    or while dead). Bots on BOTH teams recall + auto-buy with the exact
    same catalog/prices/thresholds/build order. Old passive unspent-gold
    damage scaling REMOVED so gold is not double-counted.
+   V6 (prepared locally, awaiting Aria's approval, NOT uploaded):
+   1) Kill announcements — First Blood / Double..Penta Kill (10s
+      window between kills) / Ace, both teams, banner priority
+      Ace > Penta > Quadra > Triple > Double > First Blood >
+      normal player/Marlowe kill banner.
+   2) Scoreboard — O key / ` key / 📊 button (Tab stays target
+      cycle): both teams, level, K/D/A, gold, item icons, team
+      totals; live-updates, panel-only pointer capture.
+   3) Dragon — center big neutral is Rồng Nguyên Tố (1800 HP,
+      70 dmg): killing team gets +12% damage +8% move speed for
+      90s (refresh, never stacks), respawn 150s with announcement.
+      Bot contest: identical code/thresholds both teams; squad =
+      heroes[1..3] of each team (captains Aria/Marlowe excluded so
+      the human-vs-bot captain difference cannot skew it).
    ================================================================ */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -637,7 +690,7 @@ function weaponMesh(kind,color){
 function nameSprite(text,color){
   const c=document.createElement('canvas');c.width=256;c.height=64;
   const g=c.getContext('2d');
-  g.font='900 34px "Segoe UI",sans-serif';g.textAlign='center';
+  g.font=`900 ${text.length>11?25:34}px "Segoe UI",sans-serif`;g.textAlign='center';
   g.strokeStyle='rgba(0,0,0,.85)';g.lineWidth=7;g.strokeText(text,128,42);
   g.fillStyle=color;g.fillText(text,128,42);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
@@ -879,6 +932,14 @@ function makeNeutralVisual(big){
     const foot=new THREE.Mesh(new THREE.SphereGeometry(big?.42:.3,8,7),body.material);
     foot.position.set(s*(big?.7:.48),.22,-(big?.5:.35));foot.scale.y=.55;root.add(foot);
   }
+  if(big){ // 🐉 Rồng Nguyên Tố: gold ring + name plate so the objective reads at a glance
+    const ring=new THREE.Mesh(new THREE.RingGeometry(2.35,2.75,44),
+      new THREE.MeshBasicMaterial({color:0xffd76e,transparent:true,opacity:.9,
+        side:THREE.DoubleSide,depthWrite:false}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=.12;root.add(ring);
+    const plate=nameSprite('🐉 RỒNG NGUYÊN TỐ','#ffd76e');
+    plate.scale.set(6.6,1.65,1);plate.position.y=4.6;root.add(plate);
+  }
   root.userData={body,flashMats:[body.material]};
   return root;
 }
@@ -890,7 +951,13 @@ const G={
   kills:[0,0],waveTimer:6,waveCount:0,allBots:false,playerIdle:false,
   fastForward:false,cameraTarget:{x:0,z:0},shake:0,camZoom:16.5,hitStop:0,hurtFlash:0,
   lockTarget:null,softTarget:null,hoverTarget:null,lockEver:false,hintT:60,moveDest:null,
+  firstBloodDone:false,dragonBuff:[0,0],dragonKills:[0,0],announcements:[],
 };
+/* V6 constants — one set of numbers for BOTH teams */
+const STREAK_WINDOW=10;                       // seconds between kills to keep a streak
+const DRAGON={hp:1800,dmg:70,buffDur:90,dmgMul:1.12,spdMul:1.08,respawn:150};
+const TEAM_NAME=['Đội Aria','Đội Marlowe'];
+const cleanName=h=>h.name.replace(/ ⭐| 👑/g,'');
 const XP_NEED=lvl=>180+lvl*120;
 /* ---------------- Shop items (V5) ----------------
    One catalog for everyone: Aria, Marlowe and all 8 bots share the
@@ -913,7 +980,7 @@ function heroStats(h){
   return{
     maxHp:d.hp+l*110+n('giap')*220,
     dmg:d.dmg+l*7+itemDmg, itemDmg,
-    spd:d.spd*(1+n('giay')*0.08), range:d.range,
+    spd:d.spd*(1+n('giay')*0.08)*((G.dragonBuff&&G.dragonBuff[h.team]>0)?DRAGON.spdMul:1), range:d.range,
     atkRate:d.atkRate*(1+n('giay')*0.12),
     maxMana:d.mana+l*32+n('ngoc')*140,
     armor:Math.min(0.24,n('giap')*0.08),
@@ -995,7 +1062,7 @@ function makeHero(defIdx,team,name,isPlayer,lane){
     hp:def.hp,mana:def.mana,level:1,xp:0,gold:300,items:[],recall:null,recallCd:0,shopT:0,
     alive:true,respawnT:0,atkCd:0,cds:[0,0,0],facing:team?Math.PI*0.75:-Math.PI*0.25,
     moveX:0,moveZ:0,target:null,slowT:0,slowMul:1,stunT:0,shield:0,shieldT:0,
-    buffSpdT:0,buffSpdMul:1,kills:0,deaths:0,assists:0,lastHitBy:null,recentDamagers:{},
+    buffSpdT:0,buffSpdMul:1,kills:0,deaths:0,assists:0,streak:0,streakT:-999,bestStreak:0,lastHitBy:null,recentDamagers:{},
     bot:{thinkT:rand(0,.2),dest:null,state:'lane',retreat:false},
     radius:.95,visual:null,deadT:0,
   };
@@ -1020,6 +1087,7 @@ function setupMatch(playerHeroIdx,opts={}){
   Object.assign(G,{running:true,over:false,time:0,heroes:[],minions:[],towers:[],
     neutrals:[],projectiles:[],effects:[],kills:[0,0],waveTimer:6,waveCount:0,
     lockTarget:null,softTarget:null,hoverTarget:null,hintT:60,moveDest:null,
+    firstBloodDone:false,dragonBuff:[0,0],dragonKills:[0,0],announcements:[],
     allBots:!!opts.allBots,playerIdle:!!opts.playerIdle});
   // Draft: Aria picks; Marlowe picks a different hero; bots fill without dup in team.
   const pool=HEROES.map((_,i)=>i);
@@ -1078,8 +1146,8 @@ function setupMatch(playerHeroIdx,opts={}){
   const spots=[{x:-18,z:-6,big:false},{x:18,z:6,big:false},{x:-6,z:20,big:false},
                {x:6,z:-20,big:false},{x:0,z:0,big:true}];
   for(const s of spots){
-    const n={kind:'neutral',team:-1,x:s.x,z:s.z,homeX:s.x,homeZ:s.z,big:s.big,
-      hp:s.big?2600:950,maxHp:s.big?2600:950,dmg:s.big?95:42,range:3.0,atkCd:0,
+    const n={kind:'neutral',team:-1,x:s.x,z:s.z,homeX:s.x,homeZ:s.z,big:s.big,isDragon:!!s.big,
+      hp:s.big?DRAGON.hp:950,maxHp:s.big?DRAGON.hp:950,dmg:s.big?DRAGON.dmg:42,range:3.0,atkCd:0,
       alive:true,respawnT:0,radius:s.big?1.7:1.15,target:null,lastHitBy:null,recentDamagers:{}};
     n.visual=makeNeutralVisual(s.big);
     n.visual.position.set(s.x,0,s.z);
@@ -1087,6 +1155,7 @@ function setupMatch(playerHeroIdx,opts={}){
   }
   G.cameraTarget={x:G.player.x,z:G.player.z};
   $('shopOverlay').style.display='none';$('recallBar').style.display='none';
+  $('scoreOverlay').style.display='none';$('dragonBuff').style.display='none';
   updateHUDStatic();
   banner('⚔️ TRẬN ĐẤU BẮT ĐẦU! ⚔️','#ffd76e');
   feed(`<span class="b">Aria</span> cầm <b>${HEROES[playerHeroIdx].name}</b> — <span class="r">Marlowe</span> cầm <b>${HEROES[marloweIdx].name}</b>`);
@@ -1116,7 +1185,7 @@ function targetables(){
 function entityName(e){
   if(!e)return '—';
   if(e.kind==='hero')return `${e.def.icon} ${e.name.replace(/ ⭐| 👑/g,'')} • ${e.def.name}`;
-  if(e.kind==='neutral')return e.big?'🐉 Quái Khổng Lồ':'🐺 Quái Rừng';
+  if(e.kind==='neutral')return e.big?'🐉 Rồng Nguyên Tố':'🐺 Quái Rừng';
   if(e.kind==='minion')return e.type==='siege'?'🛡️ Lính xe pháo':e.type==='ranged'?'🏹 Lính xạ thủ':'⚔️ Lính cận chiến';
   if(e.kind==='tower')return '🗼 Trụ địch';
   if(e.kind==='core')return '💎 Nhà chính địch';
@@ -1296,6 +1365,7 @@ function dealDamage(src,target,amt){
   }
   // towers take reduced hero damage while their lane outer tower stands? keep simple:
   let dmg=amt;
+  if(src&&src.kind==='hero'&&G.dragonBuff[src.team]>0)dmg*=DRAGON.dmgMul; // 🐉 team buff, both teams same
   if(src&&src.kind==='hero'&&(target.kind==='tower'||target.kind==='core'))dmg*=1.55;
   if(target.kind==='hero')dmg*=1-heroStats(target).armor; // Giáp Đồng
   if(target.kind==='hero'&&target.recall&&dmg>0)cancelRecall(target,'bị đánh trúng');
@@ -1327,6 +1397,86 @@ function dealDamage(src,target,amt){
   }
   if(target.hp<=0)killEntity(src,target);
 }
+
+/* ---------------- Kill announcements (V6) ----------------
+   First Blood, Double/Triple/Quadra/Penta Kill (streak window
+   STREAK_WINDOW seconds between kills by the same hero) and Ace
+   (whole enemy team dead at once). Identical rules/banners for
+   both teams; the banner names the hero and their team.
+   Priority: Ace > Penta > Quadra > Triple > Double > First Blood
+   > the normal player/Marlowe kill banner (kept, in killEntity). */
+const STREAK_BANNER={
+  2:{kind:'double',icon:'🔥',label:'DOUBLE KILL — Hạ Gục Đôi!',color:'#ffb52e',scale:0.94,ms:2400},
+  3:{kind:'triple',icon:'💥',label:'TRIPLE KILL — Hạ Gục Ba!',color:'#ff7eb6',scale:1.02,ms:2600},
+  4:{kind:'quadra',icon:'🌪️',label:'QUADRA KILL — Hạ Gục Bốn!',color:'#c084ff',scale:1.12,ms:2900},
+  5:{kind:'penta',icon:'👑',label:'PENTA KILL — Hạ Gục Năm!!!',color:'#ff4747',scale:1.24,ms:3400},
+};
+function logAnnouncement(kind,text,team,heroName){
+  G.announcements.push({t:Math.round(G.time*10)/10,kind,text,team,hero:heroName||null});
+  if(G.announcements.length>60)G.announcements.shift();
+}
+/* Called on every hero death. Returns the announcement shown, or
+   null when the normal kill banner should be used instead. */
+function announceHeroKill(src,target){
+  target.streak=0;target.streakT=-999;      // dying ends your streak
+  const killer=(src&&src.kind==='hero')?src:null;
+  let streak=0;
+  if(killer){
+    streak=(G.time-killer.streakT<=STREAK_WINDOW)?killer.streak+1:1;
+    killer.streak=streak;killer.streakT=G.time;
+    killer.bestStreak=Math.max(killer.bestStreak,streak);
+  }
+  const team=killer?killer.team:1-target.team;
+  const who=killer?`${cleanName(killer)} (${TEAM_NAME[team]})`:TEAM_NAME[team];
+  const isFirst=!G.firstBloodDone;
+  if(isFirst)G.firstBloodDone=true;
+  const isAce=G.heroes.filter(h=>h.team===target.team).every(h=>!h.alive);
+  let ann=null;
+  if(isAce)ann={kind:'ace',text:`🧹 QUÉT SẠCH — ACE! ${TEAM_NAME[team]} quét sạch cả đội địch!`,
+    color:team?'#ff8f8f':'#6ee7ff',scale:1.16,ms:3400};
+  else if(streak>=2){const b=STREAK_BANNER[Math.min(streak,5)];
+    ann={kind:b.kind,text:`${b.icon} ${b.label} ${who}`,color:b.color,scale:b.scale,ms:b.ms};}
+  else if(isFirst)ann={kind:'firstblood',
+    text:`🩸 CHIẾN CÔNG ĐẦU — FIRST BLOOD! ${who}`,color:'#ffd76e',scale:0.98,ms:2700};
+  if(!ann)return null;
+  banner(ann.text,ann.color,ann.ms,ann.scale);
+  feed(`<span class="${team?'r':'b'}">${ann.text}</span>`);
+  logAnnouncement(ann.kind,ann.text,team,killer?cleanName(killer):null);
+  sfx(ann.kind==='ace'||ann.kind==='penta'?'ult':'level');
+  if(vfxOn()&&killer){
+    spawnPillar(killer.x,killer.z,TEAM_COLOR[team],2.4,13,1.0,.42);
+    spawnParticles(killer.x,2,killer.z,TEAM_COLOR[team],44,{speed:8,up:11,life:1.1});
+  }
+  return ann;
+}
+/* Dragon objective (V6): credit the killing hero's team (or the
+   last hero who hit it if a minion/tower landed the final blow),
+   refresh — never stack — the 90s team buff, announce both ways. */
+function dragonSlain(src,dragon){
+  const killer=(src&&src.kind==='hero')?src:
+    (dragon.lastHitBy&&dragon.lastHitBy.kind==='hero'?dragon.lastHitBy:null);
+  if(!killer){
+    feed('🐉 Rồng Nguyên Tố đã bị hạ — không đội nào nhận buff');
+    logAnnouncement('dragon-none','🐉 Rồng Nguyên Tố đã bị hạ — không đội nào nhận buff',-1,null);
+    return null;
+  }
+  const team=killer.team;
+  G.dragonBuff[team]=DRAGON.buffDur;
+  G.dragonKills[team]++;
+  const text=`🐉 ${TEAM_NAME[team].toUpperCase()} HẠ RỒNG NGUYÊN TỐ! +12% sát thương • +8% tốc chạy (${DRAGON.buffDur}s)`;
+  banner(text,team?'#ff8f8f':'#6ee7ff',3200,0.82);
+  feed(`<span class="${team?'r':'b'}">${cleanName(killer)}</span> 🐉 hạ <b>Rồng Nguyên Tố</b> — ${TEAM_NAME[team]} +12% dame, +8% tốc chạy trong ${DRAGON.buffDur}s!`);
+  logAnnouncement('dragon',text,team,cleanName(killer));
+  sfx('ult');
+  if(vfxOn()){
+    spawnPillar(dragon.x,dragon.z,0xffd76e,3.4,16,1.3,.5);
+    spawnShock(dragon.x,dragon.z,0xffd76e,9,1.0);
+    spawnParticles(dragon.x,2.5,dragon.z,0xffd76e,80,{speed:11,up:13,life:1.4,spread:2});
+    for(const h of G.heroes)if(h.alive&&h.team===team)
+      spawnFloater(h.x,5.2,h.z,'🐉 +12% DAME','#ffd76e',1.0);
+  }
+  return team;
+}
 function killEntity(src,target){
   target.hp=0;target.alive=false;
   if(target===G.lockTarget||target===G.softTarget||target===G.hoverTarget){
@@ -1357,9 +1507,12 @@ function killEntity(src,target){
     for(const h of G.heroes)
       if(h.alive&&h.team!==target.team&&dist(h,target)<17)gainXp(h,80);
     feed(`<span class="${src&&src.team?'r':'b'}">${src?src.name:'?'}</span> ⚔️ hạ <span class="${target.team?'r':'b'}">${target.name}</span>`);
-    if(target.isPlayer){banner('💀 ANH BỊ HẠ!','#ff6b6b',1800);}
-    else if(src&&src.isPlayer){banner('🎯 ANH HẠ '+target.name.replace(/ ⭐| 👑/g,'')+'! +300🪙','#8dff6e',1600);}
-    else if(target===G.marlowe){banner('👑 MARLOWE ĐÃ BỊ HẠ!','#ffd76e',2000);}
+    // V6 announcements take priority; normal banners otherwise
+    if(!announceHeroKill(src,target)){
+      if(target.isPlayer){banner('💀 ANH BỊ HẠ!','#ff6b6b',1800);}
+      else if(src&&src.isPlayer){banner('🎯 ANH HẠ '+cleanName(target)+'! +300🪙','#8dff6e',1600);}
+      else if(target===G.marlowe){banner('👑 MARLOWE ĐÃ BỊ HẠ!','#ffd76e',2000);}
+    }
     spawnEffect(target.x,target.z,TEAM_COLOR[target.team],3.4,.9,'burst');
     spawnPillar(target.x,target.z,TEAM_COLOR[target.team],1.7,11,.9,.4);
     spawnParticles(target.x,1.4,target.z,TEAM_COLOR[target.team],42,
@@ -1374,12 +1527,12 @@ function killEntity(src,target){
       spawnFloater(target.x,3.2,target.z,'+'+target.gold+' 🪙','#ffe29a',.78);
     if(target.visual)scene.remove(target.visual);
   }else if(target.kind==='neutral'){
-    target.respawnT=target.big?100:55;
+    target.respawnT=target.big?DRAGON.respawn:55;
     if(src&&src.kind==='hero'){
       src.gold+=target.big?350:120;gainXp(src,target.big?320:150);
-      if(target.big){src.hp=Math.min(heroStats(src).maxHp,src.hp+420);
-        feed(`<span class="${src.team?'r':'b'}">${src.name}</span> 🐉 hạ Quái Khổng Lồ!`);}
+      if(target.big)src.hp=Math.min(heroStats(src).maxHp,src.hp+420);
     }
+    if(target.big)dragonSlain(src,target);
     if(target.visual)target.visual.visible=false;
   }else if(target.kind==='tower'){
     if(src&&src.kind==='hero'){src.gold+=250;}
@@ -1959,6 +2112,27 @@ function botThink(h){
     if(enemyHero&&dist(h,enemyHero)<13)tryBotSkills(h,enemyHero);
     return;
   }
+  // 🐉 Dragon contest (V6) — IDENTICAL code + thresholds for both
+  // teams. Squad = heroes[1..3] of the bot's own team (3 bots);
+  // captains (Aria the human, Marlowe the bot) are excluded on both
+  // sides so that difference can never skew who contests. Simple
+  // and symmetric on purpose: basic attacks only, no skill casting
+  // at the dragon, retreat/fight/tower logic above still wins.
+  {
+    const dragon=G.neutrals.find(n=>n.isDragon&&n.alive);
+    const squad=G.heroes.filter(x=>x.team===h.team).slice(1,4);
+    if(dragon&&squad.includes(h)&&G.time>120&&hpFrac>0.65&&manaFrac>0.35
+       &&G.dragonBuff[h.team]<=30                       // don't re-camp while our buff is fresh
+       &&G.kills[h.team]>=G.kills[1-h.team]-1            // ahead, even, or behind by at most 1
+       &&dist(h,dragon)<48){                             // near enough to actually come
+      const matesReady=squad.filter(x=>x.alive&&x.hp/heroStats(x).maxHp>0.5).length;
+      const foesNear=G.heroes.filter(x=>x.alive&&x.team!==h.team&&dist(x,dragon)<20).length;
+      const alliesNear=G.heroes.filter(x=>x.alive&&x.team===h.team&&dist(x,dragon)<20).length;
+      if(matesReady>=2&&foesNear<=alliesNear+1){
+        b.attackTarget=dragon;b.dest=null;return;
+      }
+    }
+  }
   // jungle snack when lane quiet and healthy (same rule both teams)
   if(hpFrac>0.75&&G.time>90){
     let prey=null,pd=17;
@@ -2252,8 +2426,17 @@ function updateNeutral(n,dt){
   if(!n.alive){
     n.respawnT-=dt;
     if(n.respawnT<=0){
-      n.alive=true;n.hp=n.maxHp;n.x=n.homeX;n.z=n.homeZ;n.target=null;
+      n.alive=true;n.hp=n.maxHp;n.x=n.homeX;n.z=n.homeZ;n.target=null;n.lastHitBy=null;n.recentDamagers={};
       if(n.visual)n.visual.visible=true;
+      if(n.isDragon){
+        const text='🐉 RỒNG NGUYÊN TỐ ĐÃ HỒI SINH Ở GIỮA BẢN ĐỒ!';
+        banner(text,'#ffd76e',2600,0.95);
+        feed('🐉 <b>Rồng Nguyên Tố</b> đã hồi sinh ở giữa bản đồ — đội nào ăn buff đây?');
+        logAnnouncement('dragon-respawn',text,-1,null);
+        sfx('level');
+        if(vfxOn()){spawnPillar(n.x,n.z,0xffd76e,3.0,15,1.1,.45);
+          spawnParticles(n.x,2,n.z,0xffd76e,56,{speed:9,up:12,life:1.2,spread:1.6});}
+      }
     }
     return;
   }
@@ -2327,6 +2510,14 @@ function update(dt){
   if(!G.running||G.over)return;
   G.time+=dt;
   if(G.hintT>0)G.hintT-=dt;
+  for(const team of[0,1]){           // 🐉 buff countdown, same both teams
+    if(G.dragonBuff[team]>0){
+      G.dragonBuff[team]-=dt;
+      if(G.dragonBuff[team]<=0){G.dragonBuff[team]=0;
+        feed(`🐉 Buff Rồng của <span class="${team?'r':'b'}">${TEAM_NAME[team]}</span> đã hết`);
+        logAnnouncement('dragon-buff-end',`🐉 Buff Rồng của ${TEAM_NAME[team]} đã hết`,team,null);}
+    }
+  }
   G.waveTimer-=dt;
   if(G.waveTimer<=0){G.waveTimer=22;spawnWave();}
   for(const h of G.heroes)updateHero(h,dt);
@@ -2391,7 +2582,9 @@ function bindInput(){
     if(k==='tab'){e.preventDefault();cycleTarget();return;}
     if(k==='escape'){
       if($('shopOverlay').style.display==='flex'){$('shopOverlay').style.display='none';return;}
+      if($('scoreOverlay').style.display==='flex'){$('scoreOverlay').style.display='none';return;}
       clearLock();G.moveDest=null;return;}
+    if((k==='o'||k==='`')&&!e.repeat){toggleScoreboard();return;}
     if(k==='b'&&!e.repeat){if(G.running&&G.player.alive)startRecall(G.player);return;}
     if(k==='p'&&!e.repeat){toggleShop();return;}
     if((k==='j'||k===' ')&&!e.repeat)pressAttack();
@@ -2461,6 +2654,8 @@ function bindInput(){
   bindBtn('btnUlt',d=>{if(d)playerCast(2);});
   bindBtn('btnRecall',d=>{if(d&&G.running&&G.player.alive)startRecall(G.player);});
   bindBtn('btnShop',d=>{if(d)toggleShop();});
+  bindBtn('btnScore',d=>{if(d)toggleScoreboard();});
+  $('scoreClose').addEventListener('click',()=>{$('scoreOverlay').style.display='none';});
   $('shopClose').addEventListener('click',()=>{$('shopOverlay').style.display='none';});
   // joystick
   const joy=$('joy'),knob=$('joyKnob');
@@ -2487,10 +2682,11 @@ function bindInput(){
 
 /* ---------------- HUD ---------------- */
 let bannerTimer=null;
-function banner(txt,color='#fff',ms=2200){
+function banner(txt,color='#fff',ms=2200,scale=1){
   if(G.fastForward)return;
   const b=$('banner');
   b.textContent=txt;b.style.color=color;b.style.opacity=1;
+  b.style.fontSize=`clamp(${Math.round(26*scale)}px,${(6*scale).toFixed(2)}vw,${Math.round(52*scale)}px)`;
   clearTimeout(bannerTimer);
   bannerTimer=setTimeout(()=>b.style.opacity=0,ms);
 }
@@ -2503,6 +2699,47 @@ function feed(html){
   setTimeout(()=>{if(div.parentNode)div.remove();},6500);
 }
 const SKILL_ICON={proj:'🎯',aoe:'💥',selfaoe:'🌀',dash:'💨',heal:'💚',shield:'🛡️',buff:'👟',multi:'🏹'};
+
+/* ---------------- Scoreboard (V6) ----------------
+   O / ` / 📊 button toggles. Only the panel captures pointer
+   events (overlay is pointer-events:none) and no input inside it
+   takes keyboard focus, so movement/attack keys keep working.
+   Body re-renders from updateHUD while open; the close button
+   lives outside the re-rendered body so it is never rebuilt. */
+function toggleScoreboard(){
+  if(!G.running)return;
+  const el=$('scoreOverlay');
+  const open=el.style.display!=='flex';
+  el.style.display=open?'flex':'none';
+  if(open)renderScoreboard();
+}
+function renderScoreboard(){
+  const body=$('scoreBody');if(!body||!G.heroes.length)return;
+  let html='';
+  for(const team of[0,1]){
+    const mates=G.heroes.filter(h=>h.team===team);
+    const teamGold=mates.reduce((a,h)=>a+Math.floor(h.gold),0);
+    const buff=G.dragonBuff[team]>0?` • 🐉 buff còn ${Math.ceil(G.dragonBuff[team])}s`:'';
+    html+=`<div class="score-team ${team?'red':'blue'}"><h3><span>${team?'🔴':'🔵'} ${TEAM_NAME[team]}</span>`+
+      `<span class="tot">⚔️ ${G.kills[team]} hạ gục • 🪙 ${teamGold} vàng • 🐉 ×${G.dragonKills[team]}${buff}</span></h3>`+
+      `<div class="score-cols"><span>Tướng</span><span class="num">Cấp</span><span class="num">Hạ/Bị/Hỗ</span>`+
+      `<span style="text-align:right">Vàng</span><span>Đồ</span></div>`;
+    for(const h of mates){
+      const items=h.items.length
+        ?h.items.map(id=>`<span title="${ITEM_BY_ID[id].name}">${ITEM_BY_ID[id].icon}</span>`).join('')
+        :'<span class="empty">chưa có đồ</span>';
+      const dead=h.alive?'':` 💀 ${Math.ceil(h.respawnT)}s`;
+      html+=`<div class="score-row${h.isPlayer?' me':''}${h.alive?'':' dead'}">`+
+        `<span class="who">${h.def.icon} ${h.name}${dead}<small>${h.def.name} • ${h.def.role}</small></span>`+
+        `<span class="num">${h.level}</span>`+
+        `<span class="num">${h.kills}/${h.deaths}/${h.assists}</span>`+
+        `<span class="goldc">🪙 ${Math.floor(h.gold)}</span>`+
+        `<span class="items">${items}</span></div>`;
+    }
+    html+='</div>';
+  }
+  body.innerHTML=html;
+}
 function updateHUDStatic(){
   const p=G.player;
   $('pName').textContent=`${p.def.icon} ${p.def.name}`;
@@ -2579,6 +2816,12 @@ function updateHUD(){
     $('recallFill').style.width=(p.recall.t/p.recall.dur*100)+'%';
   }else $('recallBar').style.display='none';
   if($('shopOverlay').style.display==='flex')renderShop();
+  const db=$('dragonBuff');
+  if(G.dragonBuff[0]>0){
+    db.style.display='block';
+    db.textContent=`🐉 Buff Rồng: +12% dame • +8% tốc — còn ${Math.ceil(G.dragonBuff[0])}s`;
+  }else db.style.display='none';
+  if($('scoreOverlay').style.display==='flex')renderScoreboard();
   const btns=[$('btnS1'),$('btnS2'),$('btnUlt')];
   for(let i=0;i<3;i++){
     const sk=p.def.skills[i];
@@ -2622,6 +2865,13 @@ function drawMinimap(){
     g.beginPath();g.arc(S(core.x),S(core.z),9,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
   }
+  {const dr=G.neutrals.find(n=>n.isDragon);
+   if(dr&&dr.alive){
+     g.fillStyle='#ffd76e';g.beginPath();g.arc(S(dr.x),S(dr.z),7,0,7);g.fill();
+     g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+     g.fillStyle='#20160a';g.font='900 9px sans-serif';g.textAlign='center';
+     g.fillText('🐉',S(dr.x),S(dr.z)+3.5);
+   }}
   for(const m of G.minions){
     g.fillStyle=m.team?'rgba(255,110,110,.85)':'rgba(110,180,255,.85)';
     g.beginPath();g.arc(S(m.x),S(m.z),2.4,0,7);g.fill();
@@ -2863,10 +3113,17 @@ window.__MOBA={
       coreHp:G.cores.map(c=>Math.round(c.hp)),
       coreVuln:[coreVulnerable(0),coreVulnerable(1)],
       heroes:G.heroes.map(h=>({name:h.name,team:h.team,hero:h.def.name,level:h.level,
-        kills:h.kills,deaths:h.deaths,gold:Math.floor(h.gold),alive:h.alive,
+        kills:h.kills,deaths:h.deaths,assists:h.assists,streak:h.streak,bestStreak:h.bestStreak,gold:Math.floor(h.gold),alive:h.alive,
         items:[...h.items],recalling:!!h.recall,hp:Math.round(h.hp),
         x:Math.round(h.x),z:Math.round(h.z)})),
       minions:G.minions.length,
+      firstBloodDone:G.firstBloodDone,
+      dragonBuff:G.dragonBuff.map(v=>Math.round(v*10)/10),
+      dragonKills:[...G.dragonKills],
+      dragon:(()=>{const d=G.neutrals.find(n=>n.isDragon);
+        return d?{alive:d.alive,hp:Math.round(d.hp),maxHp:d.maxHp,
+          respawnT:Math.round(d.respawnT*10)/10,x:Math.round(d.x),z:Math.round(d.z)}:null;})(),
+      announcements:G.announcements.map(a=>({...a})),
       winner:G.over?(G.cores[0].alive?0:1):null};
   },
   cast:idx=>playerCast(idx),
@@ -2885,7 +3142,8 @@ window.__MOBA={
   castSkill:(h,idx,aim)=>castSkill(h,idx,aim),
   recall:()=>startRecall(G.player),
   startRecall,buy:id=>buyItem(G.player,id),buyFor:(h,id)=>buyItem(h,id),
-  toggleShop,items:ITEMS,heroStats,damage:(s,t,a)=>dealDamage(s,t,a),
+  toggleShop,toggleScoreboard,renderScoreboard,items:ITEMS,heroStats,damage:(s,t,a)=>dealDamage(s,t,a),
+  constants:{STREAK_WINDOW,DRAGON:{...DRAGON}},
   vfxCounts:()=>({effects:G.effects.length,projectiles:G.projectiles.length,
     floaters:floaterPool.filter(f=>f.sp.visible).length,
     flashes:flashPool.filter(f=>f.visible).length,
