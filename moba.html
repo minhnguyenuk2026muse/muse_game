@@ -46,7 +46,7 @@ canvas{display:block}
 #targetHint{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);background:rgba(10,14,30,.85);border:2px solid #ffd76e;border-radius:999px;padding:9px 20px;font-weight:800;font-size:clamp(13px,2.4vw,17px);text-align:center;display:none;animation:hintPulse 1.2s ease-in-out infinite;white-space:nowrap;max-width:94vw}
 @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,110,.55)}50%{box-shadow:0 0 0 12px rgba(255,215,110,0)}}
 #banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:2px;text-shadow:0 3px 14px #000,0 0 26px rgba(0,0,0,.55);opacity:0;transition:opacity .3s;text-align:center;white-space:normal;width:max-content;max-width:94vw;line-height:1.18;pointer-events:none;z-index:8}
-#playerPanel{position:absolute;left:12px;bottom:12px;background:rgba(10,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;backdrop-filter:blur(6px)}
+#playerPanel{position:absolute;left:12px;bottom:12px;max-width:min(400px,92vw);background:rgba(10,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;backdrop-filter:blur(6px)}
 #playerPanel .pname{font-weight:800;font-size:15px}
 #playerPanel .plvl{color:#ffd76e;font-weight:700;font-size:12.5px}
 .bar{height:13px;border-radius:7px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden;position:relative}
@@ -103,6 +103,10 @@ canvas{display:block}
 .score-row .items{font-size:16px;letter-spacing:1px;white-space:nowrap;overflow:hidden;padding-left:8px}
 .score-row .items .empty{opacity:.3;font-size:12px}
 #scoreNote{text-align:center;font-size:11.5px;color:#8fa0c9;margin-top:9px;line-height:1.5}
+#buffBar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.buff-pill{display:none;border-radius:999px;padding:4px 10px;font-size:11.5px;white-space:nowrap;font-weight:900;text-align:center}
+#buffBlue{background:linear-gradient(90deg,rgba(47,140,255,.38),rgba(110,231,255,.16));border:1.5px solid #4db8ff;color:#bfe6ff;box-shadow:0 0 14px rgba(77,184,255,.4)}
+#buffRed{background:linear-gradient(90deg,rgba(255,59,48,.38),rgba(255,138,92,.16));border:1.5px solid #ff6b5c;color:#ffd2c2;box-shadow:0 0 14px rgba(255,90,70,.4)}
 #dragonBuff{display:none;margin-top:7px;background:linear-gradient(90deg,rgba(255,181,46,.30),rgba(255,215,110,.14));border:1.5px solid #ffd76e;color:#ffe29a;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;text-align:center;box-shadow:0 0 14px rgba(255,181,46,.35)}
 #shopClose{display:block;margin:14px auto 2px;padding:11px 40px;border:none;border-radius:999px;font-weight:900;font-size:15px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.35)}
 #skills{position:absolute;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
@@ -131,16 +135,16 @@ canvas{display:block}
 @media (max-width:640px){
   #minimap{width:88px;height:88px}
   #topbar{left:auto;right:8px;transform:none;font-size:13px;padding:5px 12px;gap:8px}
-  #playerPanel{min-width:138px;padding:7px 9px;bottom:262px;transform:scale(.9);transform-origin:bottom left}
+  #playerPanel{min-width:138px;padding:7px 9px;bottom:234px;transform:scale(.9);transform-origin:bottom left}
   #feed{font-size:10.5px;top:48px}
-  #targetFrame{top:50px;min-width:190px;padding:5px 10px 7px}
+  #targetFrame{top:102px;min-width:190px;padding:5px 10px 7px}
   #targetFrame .tname{font-size:14px}
   #targetHint{top:150px;bottom:auto;white-space:normal;border-radius:18px;line-height:1.45;width:92vw}
   #btnAtk{width:76px;height:76px}.sbtn.skill{width:56px;height:56px}#btnUlt{width:68px;height:68px}
   #joy{display:block}
   #utilBtns{right:10px;bottom:104px;gap:8px}
   .ubtn{width:54px;height:54px;font-size:18px}
-  #recallBar{bottom:262px}
+  #recallBar{bottom:438px}
   #itemSlots .slot{width:25px;height:25px;font-size:14px}
   #banner{top:31%}
   #scoreOverlay{padding-top:46px}
@@ -165,7 +169,7 @@ canvas{display:block}
   <div class="vs"><span class="b">🔵 Đội Aria (anh + 4 bot)</span><span>VS</span><span class="r">🔴 Đội Marlowe (em + 4 bot)</span></div>
   <div id="heroes"></div>
   <button id="startBtn" disabled>CHỌN TƯỚNG ĐỂ BẮT ĐẦU</button>
-  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R) &nbsp;•&nbsp; <b>B</b> biến về nhà &nbsp;•&nbsp; <b>P</b> mở shop mua đồ (mua ở nhà chính / khi hồi sinh) &nbsp;•&nbsp; <b>O</b> bảng điểm<br>🐉 Giữa bản đồ là <b>Rồng Nguyên Tố</b>: đội hạ được +12% sát thương, +8% tốc chạy trong 90 giây — rồng hồi sinh sau 150 giây!<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
+  <div class="hint">Tướng 3D: Quaternius RPG Characters (CC0) — models/CREDITS.txt<br>Di chuyển: WASD / phím mũi tên / joystick &nbsp;•&nbsp; Bấm vào quái/tướng địch để <b>khóa mục tiêu</b> 🎯 rồi bấm ĐÁNH (J) &nbsp;•&nbsp; Tab đổi mục tiêu &nbsp;•&nbsp; Esc bỏ khóa &nbsp;•&nbsp; Click mặt đất để di chuyển &nbsp;•&nbsp; Chiêu: 1 • 2 • 3 (Q • E • R) &nbsp;•&nbsp; <b>B</b> biến về nhà &nbsp;•&nbsp; <b>P</b> mở shop mua đồ (mua ở nhà chính / khi hồi sinh) &nbsp;•&nbsp; <b>O</b> bảng điểm<br>🐉 Giữa bản đồ là <b>Rồng Nguyên Tố</b>: đội hạ được +12% sát thương, +8% tốc chạy trong 90 giây — rồng hồi sinh sau 150 giây!<br>💙 <b>Bùa Xanh</b> (rừng nhà mình): chiêu hồi nhanh hơn 20% + hồi mana nhanh. ❤️ <b>Bùa Đỏ</b>: đánh thường +18% sát thương, đánh trúng làm chậm địch. Mỗi đội có 1 xanh + 1 đỏ riêng, buff giữ 80 giây, quái bùa hồi sinh sau 90 giây — bấm vào quái bùa để khóa mục tiêu như quái rừng thường!<br>Hai đội ngang nhau hoàn toàn: cùng chỉ số, cùng vàng/kinh nghiệm, cùng sức bot — thắng thua do anh đánh hay!</div>
 </div>
 
 <div id="hud">
@@ -184,6 +188,7 @@ canvas{display:block}
     <div class="bar" id="mpBar"><i style="width:100%"></i></div>
     <div class="gold" id="pGold">🪙 300</div>
     <div id="dragonBuff"></div>
+    <div id="buffBar"><div class="buff-pill" id="buffBlue"></div><div class="buff-pill" id="buffRed"></div></div>
     <div id="itemSlots"></div>
   </div>
   <div id="recallBar"><div class="rtxt">🏠 Đang biến về…</div><div id="recallTrack"><i id="recallFill"></i></div></div>
@@ -224,7 +229,7 @@ canvas{display:block}
 
 <script type="module">
 /* ================================================================
-   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4 + MOBA_SHOP_RECALL_V5 + MOBA_ANNOUNCE_SCORE_DRAGON_V6 (prepared, NOT uploaded — live stays v5)
+   ĐẤU TRƯỜNG ARIA — MOBA 5v5 (Aria + 4 bot vs Marlowe + 4 bot) — MOBA_TARGETING_V4 + MOBA_SHOP_RECALL_V5 + MOBA_ANNOUNCE_SCORE_DRAGON_V6 + MOBA_JUNGLE_BUFFS_V7 (prepared, NOT uploaded — live stays v6)
    Original heroes, no copyrighted assets. Character models:
    Quaternius "RPG Characters" pack (Warrior/Wizard/Cleric/Monk/
    Ranger/Rogue), CC0, weapons bone-attached (models/CREDITS.txt).
@@ -235,7 +240,7 @@ canvas{display:block}
    or while dead). Bots on BOTH teams recall + auto-buy with the exact
    same catalog/prices/thresholds/build order. Old passive unspent-gold
    damage scaling REMOVED so gold is not double-counted.
-   V6 (prepared locally, awaiting Aria's approval, NOT uploaded):
+   V6 (live):
    1) Kill announcements — First Blood / Double..Penta Kill (10s
       window between kills) / Ace, both teams, banner priority
       Ace > Penta > Quadra > Triple > Double > First Blood >
@@ -249,6 +254,24 @@ canvas{display:block}
       Bot contest: identical code/thresholds both teams; squad =
       heroes[1..3] of each team (captains Aria/Marlowe excluded so
       the human-vs-bot captain difference cannot skew it).
+   V7 MOBA_JUNGLE_BUFFS_V7 (prepared locally, awaiting Aria's
+   approval, NOT uploaded): jungle buffs, Liên Quân-style. The 4
+   small jungle monsters become buff camps — each side of the map
+   has its own Bùa Xanh (blue) + Bùa Đỏ (red), rotationally
+   mirrored, identical HP/damage/gold/XP/respawn (850 HP, 36 dmg,
+   140 gold, 180 XP, respawn 90s). Killer gets the buff for 80s
+   (refresh on re-kill, lost on death, enemy can steal it):
+   blue = -20% skill cooldown (stacks with Ngọc Mana, total cap
+   50%) +6 mana/s; red = +18% basic-attack damage and basic hits
+   slow enemy heroes 25% for 1.2s. Colored aura ring under any
+   hero carrying a buff, HUD pill + countdown for the player,
+   name plate + HP bar on each camp, minimap dot that dims and
+   shows the respawn countdown while the camp is down. Camps are
+   lock-on targetable like other jungle monsters. Bots: one
+   designated bot per camp per team (same slots both teams,
+   captains excluded like the dragon squad) farms its own side's
+   buffs under identical thresholds (assignee slots mirrored by
+   180° rotation so travel distance is equal) — no hidden buff.
    ================================================================ */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -538,7 +561,8 @@ function buildDecor(){
   const rockM=new THREE.MeshStandardMaterial({color:0x8b93a1,roughness:1,flatShading:true});
   const rockG=new THREE.DodecahedronGeometry(1.1,0);
   const nearLane=(x,z)=>LANES.some(l=>l.some(p=>Math.hypot(p.x-x,p.z-z)<7.5))||
-    Math.hypot(BASE[0].x-x,BASE[0].z-z)<12||Math.hypot(BASE[1].x-x,BASE[1].z-z)<12;
+    Math.hypot(BASE[0].x-x,BASE[0].z-z)<12||Math.hypot(BASE[1].x-x,BASE[1].z-z)<12||
+    BUFF_CAMPS.some(c=>Math.hypot(c.x-x,c.z-z)<6.5)||Math.hypot(x,z)<7; // keep camps/dragon pit clear (V7)
   const ballG=new THREE.IcosahedronGeometry(1.55,1);
   let placed=0,tries=0;
   while(placed<110&&tries++<900){
@@ -768,6 +792,13 @@ function makeHeroVisual(hero,team,displayName){
   const ring=new THREE.Mesh(new THREE.RingGeometry(.95,1.2,28),
     new THREE.MeshBasicMaterial({color:TEAM_COLOR[team],transparent:true,opacity:.9,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.06;root.add(ring);
+  // V7 jungle-buff aura rings (shown while the hero carries a buff)
+  const buffRingBlue=new THREE.Mesh(new THREE.RingGeometry(1.32,1.56,36),
+    new THREE.MeshBasicMaterial({color:0x2fa8ff,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));
+  buffRingBlue.rotation.x=-Math.PI/2;buffRingBlue.position.y=.10;buffRingBlue.visible=false;root.add(buffRingBlue);
+  const buffRingRed=new THREE.Mesh(new THREE.RingGeometry(1.62,1.88,36),
+    new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));
+  buffRingRed.rotation.x=-Math.PI/2;buffRingRed.position.y=.09;buffRingRed.visible=false;root.add(buffRingRed);
   // name + hp bar sprites
   const name=nameSprite(displayName,team?'#ffb3b3':'#bfe0ff');
   name.scale.set(3.3,.83,1);
@@ -776,7 +807,7 @@ function makeHeroVisual(hero,team,displayName){
   const hpTex=new THREE.CanvasTexture(hpC);hpTex.colorSpace=THREE.SRGBColorSpace;
   const hpSp=new THREE.Sprite(new THREE.SpriteMaterial({map:hpTex,transparent:true,depthTest:false,toneMapped:false}));
   hpSp.scale.set(2.15,.3,1);hpSp.position.y=3.5;root.add(hpSp);
-  root.userData={mixer,actions,anim:'Idle',ring,wpn,hpC,hpTex,lastHpFrac:-1,lastLvl:-1,
+  root.userData={mixer,actions,anim:'Idle',ring,buffRingBlue,buffRingRed,wpn,hpC,hpTex,lastHpFrac:-1,lastLvl:-1,
     bubble,glow,mat:root.children.find(c=>c.children&&c.children.length)?null:null,
     dispFrac:1,flashMats:[]};
   root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&o!==bubble)
@@ -904,43 +935,70 @@ function makeCoreVisual(team){
   root.userData={crystal,cglow,shardGrp,shield,hpC,hpTex,lastHpFrac:-1,flashMats:[crystal.material]};
   return root;
 }
-function makeNeutralVisual(big){
+function makeNeutralVisual(big,buffType){
   const root=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.SphereGeometry(big?1.5:1.0,12,10),
-    new THREE.MeshStandardMaterial({color:big?0x7a4fd0:0x5d8a4a,roughness:.85,flatShading:true}));
-  body.position.y=big?1.5:1.0;body.scale.y=.85;body.castShadow=true;root.add(body);
-  const belly=new THREE.Mesh(new THREE.SphereGeometry(big?1.05:.7,12,10),
-    new THREE.MeshStandardMaterial({color:big?0xb79ae8:0xa8c68f,roughness:.9,flatShading:true}));
-  belly.position.set(0,big?1.25:.85,-(big?.75:.5));belly.scale.y=.9;root.add(belly);
+  const R=big?1.5:buffType?1.28:1.0;                 // buff camps read bigger than plain jungle
+  const bodyCol=big?0x7a4fd0:buffType==='blue'?0x2f7fe0:buffType==='red'?0xd63a2f:0x5d8a4a;
+  const bellyCol=big?0xb79ae8:buffType==='blue'?0xa8d4ff:buffType==='red'?0xffb59a:0xa8c68f;
+  const body=new THREE.Mesh(new THREE.SphereGeometry(R,14,11),
+    new THREE.MeshStandardMaterial({color:bodyCol,roughness:.8,flatShading:true,
+      emissive:buffType?(buffType==='blue'?0x0b3a66:0x661408):0x000000,emissiveIntensity:buffType?.55:1}));
+  body.position.y=R;body.scale.y=.85;body.castShadow=true;root.add(body);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(R*.7,12,10),
+    new THREE.MeshStandardMaterial({color:bellyCol,roughness:.9,flatShading:true}));
+  belly.position.set(0,R*.83,-R*.5);belly.scale.y=.9;root.add(belly);
   for(let i=0;i<5;i++){
-    const spike=new THREE.Mesh(new THREE.ConeGeometry(.2,big?.85:.55,5),
+    const spike=new THREE.Mesh(new THREE.ConeGeometry(.2,R*.57,5),
       new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.6,flatShading:true}));
-    spike.position.set(0,(big?2.5:1.7)-Math.abs(i-2)*.28,(i-2)*(big?.55:.38));
+    spike.position.set(0,R*1.67-Math.abs(i-2)*R*.19,(i-2)*R*.37);
     spike.rotation.x=.35;root.add(spike);
   }
-  for(const s of[-1,1]){
-    const horn=new THREE.Mesh(new THREE.ConeGeometry(.22,big?1.1:.7,6),
+  for(const sd of[-1,1]){
+    const horn=new THREE.Mesh(new THREE.ConeGeometry(.22,R*.73,6),
       new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.6}));
-    horn.position.set(s*(big?.8:.55),big?2.6:1.75,0);horn.rotation.z=-s*.5;root.add(horn);
+    horn.position.set(sd*R*.53,R*1.73,0);horn.rotation.z=-sd*.5;root.add(horn);
     const eye=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),
       new THREE.MeshBasicMaterial({color:0xffdd44}));
-    eye.position.set(s*.38,big?1.85:1.25,-(big?1.32:.9));root.add(eye);
-    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(big?.34:.24,big?.8:.55,4,8),
+    eye.position.set(sd*R*.25,R*1.23,-R*.88);root.add(eye);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(R*.23,R*.53,4,8),
       body.material);
-    arm.position.set(s*(big?1.55:1.05),big?1.5:1.0,0);arm.rotation.z=s*.55;
+    arm.position.set(sd*R*1.03,R,0);arm.rotation.z=sd*.55;
     arm.castShadow=true;root.add(arm);
-    const foot=new THREE.Mesh(new THREE.SphereGeometry(big?.42:.3,8,7),body.material);
-    foot.position.set(s*(big?.7:.48),.22,-(big?.5:.35));foot.scale.y=.55;root.add(foot);
+    const foot=new THREE.Mesh(new THREE.SphereGeometry(R*.28,8,7),body.material);
+    foot.position.set(sd*R*.47,.22,-R*.23);foot.scale.y=.55;root.add(foot);
   }
+  let ring=null,crystal=null,hpC=null,hpTex=null;
   if(big){ // 🐉 Rồng Nguyên Tố: gold ring + name plate so the objective reads at a glance
-    const ring=new THREE.Mesh(new THREE.RingGeometry(2.35,2.75,44),
+    ring=new THREE.Mesh(new THREE.RingGeometry(2.35,2.75,44),
       new THREE.MeshBasicMaterial({color:0xffd76e,transparent:true,opacity:.9,
         side:THREE.DoubleSide,depthWrite:false}));
     ring.rotation.x=-Math.PI/2;ring.position.y=.12;root.add(ring);
     const plate=nameSprite('🐉 RỒNG NGUYÊN TỐ','#ffd76e');
     plate.scale.set(6.6,1.65,1);plate.position.y=4.6;root.add(plate);
   }
-  root.userData={body,flashMats:[body.material]};
+  if(buffType){ // V7 buff camp: colored ring + floating crystal + name plate + HP bar
+    const col=buffType==='blue'?0x2fa8ff:0xff3b30;
+    ring=new THREE.Mesh(new THREE.RingGeometry(1.95,2.3,44),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,
+        side:THREE.DoubleSide,depthWrite:false}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=.12;root.add(ring);
+    crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.52,0),
+      new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.85,
+        roughness:.25,metalness:.1,flatShading:true}));
+    crystal.position.y=3.55;root.add(crystal);
+    const cglow=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:glowTexture('rgba(255,255,255,1)'),color:col,transparent:true,
+      opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+    cglow.scale.set(3.6,3.6,1);cglow.position.y=3.55;root.add(cglow);
+    const plate=nameSprite(buffType==='blue'?'💙 BÙA XANH':'❤️ BÙA ĐỎ',
+      buffType==='blue'?'#8fd0ff':'#ffb59a');
+    plate.scale.set(5.2,1.3,1);plate.position.y=4.75;root.add(plate);
+    hpC=document.createElement('canvas');hpC.width=128;hpC.height=16;
+    hpTex=new THREE.CanvasTexture(hpC);hpTex.colorSpace=THREE.SRGBColorSpace;
+    const hpSp=new THREE.Sprite(new THREE.SpriteMaterial({map:hpTex,transparent:true,depthTest:false,toneMapped:false}));
+    hpSp.scale.set(2.9,.36,1);hpSp.position.y=3.05;root.add(hpSp);
+  }
+  root.userData={body,ring,crystal,hpC,hpTex,lastHpFrac:-1,flashMats:[body.material]};
   return root;
 }
 
@@ -952,10 +1010,25 @@ const G={
   fastForward:false,cameraTarget:{x:0,z:0},shake:0,camZoom:16.5,hitStop:0,hurtFlash:0,
   lockTarget:null,softTarget:null,hoverTarget:null,lockEver:false,hintT:60,moveDest:null,
   firstBloodDone:false,dragonBuff:[0,0],dragonKills:[0,0],announcements:[],
+  buffKills:{blue:[0,0],red:[0,0]},
 };
 /* V6 constants — one set of numbers for BOTH teams */
 const STREAK_WINDOW=10;                       // seconds between kills to keep a streak
 const DRAGON={hp:1800,dmg:70,buffDur:90,dmgMul:1.12,spdMul:1.08,respawn:150};
+/* V7 jungle buffs (MOBA_JUNGLE_BUFFS_V7) — one set of numbers for
+   BOTH teams; camps are rotationally mirrored (x,z)->(-x,-z) so
+   each side's jungle is identical. side = whose jungle it sits in
+   (bots only farm their own side; the player may steal). */
+const BUFF={duration:80,respawn:90,hp:850,dmg:36,gold:140,xp:180,
+  blue:{cdr:0.20,mpRegen:6},                        // -20% cooldown, +6 mana/s
+  red:{basicDmgMul:1.18,slow:0.25,slowDur:1.2}};    // +18% basic dmg, hits slow 25%/1.2s
+const BUFF_CAMPS=[
+  {buff:'blue',side:0,x:-6,z:20},{buff:'red',side:0,x:-18,z:-6},
+  {buff:'blue',side:1,x:6,z:-20},{buff:'red',side:1,x:18,z:6},
+];
+const BUFF_NAME={blue:'💙 Bùa Xanh',red:'❤️ Bùa Đỏ'};
+const BUFF_DESC={blue:'chiêu hồi nhanh hơn 20% + hồi mana nhanh',
+                 red:'đánh thường +18% sát thương, đánh trúng làm chậm địch'};
 const TEAM_NAME=['Đội Aria','Đội Marlowe'];
 const cleanName=h=>h.name.replace(/ ⭐| 👑/g,'');
 const XP_NEED=lvl=>180+lvl*120;
@@ -984,9 +1057,9 @@ function heroStats(h){
     atkRate:d.atkRate*(1+n('giay')*0.12),
     maxMana:d.mana+l*32+n('ngoc')*140,
     armor:Math.min(0.24,n('giap')*0.08),
-    cdr:Math.min(0.30,n('ngoc')*0.10),
+    cdr:Math.min(0.50,n('ngoc')*0.10+((h.buffBlueT>0)?BUFF.blue.cdr:0)),
     lifesteal:n('hut')*0.10,
-    hpRegen:n('hoi')*6, mpRegen:n('hoi')*4,
+    hpRegen:n('hoi')*6, mpRegen:n('hoi')*4+((h.buffBlueT>0)?BUFF.blue.mpRegen:0),
   };
 }
 const atFountain=h=>dist(h,BASE[h.team])<15; // covers spawn formation
@@ -1062,7 +1135,7 @@ function makeHero(defIdx,team,name,isPlayer,lane){
     hp:def.hp,mana:def.mana,level:1,xp:0,gold:300,items:[],recall:null,recallCd:0,shopT:0,
     alive:true,respawnT:0,atkCd:0,cds:[0,0,0],facing:team?Math.PI*0.75:-Math.PI*0.25,
     moveX:0,moveZ:0,target:null,slowT:0,slowMul:1,stunT:0,shield:0,shieldT:0,
-    buffSpdT:0,buffSpdMul:1,kills:0,deaths:0,assists:0,streak:0,streakT:-999,bestStreak:0,lastHitBy:null,recentDamagers:{},
+    buffSpdT:0,buffSpdMul:1,buffBlueT:0,buffRedT:0,kills:0,deaths:0,assists:0,streak:0,streakT:-999,bestStreak:0,lastHitBy:null,recentDamagers:{},
     bot:{thinkT:rand(0,.2),dest:null,state:'lane',retreat:false},
     radius:.95,visual:null,deadT:0,
   };
@@ -1088,6 +1161,7 @@ function setupMatch(playerHeroIdx,opts={}){
     neutrals:[],projectiles:[],effects:[],kills:[0,0],waveTimer:6,waveCount:0,
     lockTarget:null,softTarget:null,hoverTarget:null,hintT:60,moveDest:null,
     firstBloodDone:false,dragonBuff:[0,0],dragonKills:[0,0],announcements:[],
+    buffKills:{blue:[0,0],red:[0,0]},
     allBots:!!opts.allBots,playerIdle:!!opts.playerIdle});
   // Draft: Aria picks; Marlowe picks a different hero; bots fill without dup in team.
   const pool=HEROES.map((_,i)=>i);
@@ -1142,20 +1216,28 @@ function setupMatch(playerHeroIdx,opts={}){
     c.visual.position.set(c.x,0,c.z);
     scene.add(c.visual);G.cores[team]=c;
   }
-  // Neutral jungle monsters (mirrored pairs)
-  const spots=[{x:-18,z:-6,big:false},{x:18,z:6,big:false},{x:-6,z:20,big:false},
-               {x:6,z:-20,big:false},{x:0,z:0,big:true}];
-  for(const s of spots){
-    const n={kind:'neutral',team:-1,x:s.x,z:s.z,homeX:s.x,homeZ:s.z,big:s.big,isDragon:!!s.big,
-      hp:s.big?DRAGON.hp:950,maxHp:s.big?DRAGON.hp:950,dmg:s.big?DRAGON.dmg:42,range:3.0,atkCd:0,
-      alive:true,respawnT:0,radius:s.big?1.7:1.15,target:null,lastHitBy:null,recentDamagers:{}};
-    n.visual=makeNeutralVisual(s.big);
-    n.visual.position.set(s.x,0,s.z);
+  // V7 jungle buff camps (mirrored, identical stats both sides)
+  // + Rồng Nguyên Tố at center. Buff camps are lock-on targetable
+  // neutrals exactly like the old jungle monsters.
+  for(const c of BUFF_CAMPS){
+    const n={kind:'neutral',team:-1,x:c.x,z:c.z,homeX:c.x,homeZ:c.z,big:false,isDragon:false,
+      buffType:c.buff,side:c.side,
+      hp:BUFF.hp,maxHp:BUFF.hp,dmg:BUFF.dmg,range:3.0,atkCd:0,
+      alive:true,respawnT:0,radius:1.35,target:null,lastHitBy:null,recentDamagers:{}};
+    n.visual=makeNeutralVisual(false,c.buff);
+    n.visual.position.set(c.x,0,c.z);
     scene.add(n.visual);G.neutrals.push(n);
   }
+  {const n={kind:'neutral',team:-1,x:0,z:0,homeX:0,homeZ:0,big:true,isDragon:true,
+      hp:DRAGON.hp,maxHp:DRAGON.hp,dmg:DRAGON.dmg,range:3.0,atkCd:0,
+      alive:true,respawnT:0,radius:1.7,target:null,lastHitBy:null,recentDamagers:{}};
+    n.visual=makeNeutralVisual(true);
+    n.visual.position.set(0,0,0);
+    scene.add(n.visual);G.neutrals.push(n);}
   G.cameraTarget={x:G.player.x,z:G.player.z};
   $('shopOverlay').style.display='none';$('recallBar').style.display='none';
   $('scoreOverlay').style.display='none';$('dragonBuff').style.display='none';
+  $('buffBlue').style.display='none';$('buffRed').style.display='none';
   updateHUDStatic();
   banner('⚔️ TRẬN ĐẤU BẮT ĐẦU! ⚔️','#ffd76e');
   feed(`<span class="b">Aria</span> cầm <b>${HEROES[playerHeroIdx].name}</b> — <span class="r">Marlowe</span> cầm <b>${HEROES[marloweIdx].name}</b>`);
@@ -1185,7 +1267,7 @@ function targetables(){
 function entityName(e){
   if(!e)return '—';
   if(e.kind==='hero')return `${e.def.icon} ${e.name.replace(/ ⭐| 👑/g,'')} • ${e.def.name}`;
-  if(e.kind==='neutral')return e.big?'🐉 Rồng Nguyên Tố':'🐺 Quái Rừng';
+  if(e.kind==='neutral')return e.big?'🐉 Rồng Nguyên Tố':e.buffType?BUFF_NAME[e.buffType]+' (hạ để nhận buff '+BUFF.duration+'s)':'🐺 Quái Rừng';
   if(e.kind==='minion')return e.type==='siege'?'🛡️ Lính xe pháo':e.type==='ranged'?'🏹 Lính xạ thủ':'⚔️ Lính cận chiến';
   if(e.kind==='tower')return '🗼 Trụ địch';
   if(e.kind==='core')return '💎 Nhà chính địch';
@@ -1194,7 +1276,7 @@ function entityName(e){
 function entityMaxHp(e){return e.kind==='hero'?heroStats(e).maxHp:e.maxHp;}
 function entityAimY(e){
   return e.kind==='tower'?5.5:e.kind==='core'?4.2:e.kind==='hero'?2.3:
-         e.kind==='neutral'?(e.big?2.6:1.9):1.5;
+         e.kind==='neutral'?(e.big?2.6:e.buffType?2.3:1.9):1.5;
 }
 function entityScreenPos(e){
   if(!camera)return null;
@@ -1477,6 +1559,35 @@ function dragonSlain(src,dragon){
   }
   return team;
 }
+/* Jungle buff grant (V7): killer hero (or last hero who hit it)
+   carries the buff for BUFF.duration seconds — refresh, never
+   stack; lost on death (killEntity hero branch). Same for Aria,
+   Marlowe and every bot; stealing the enemy camp is allowed. */
+function grantBuff(src,camp){
+  const killer=(src&&src.kind==='hero')?src:
+    (camp.lastHitBy&&camp.lastHitBy.kind==='hero'?camp.lastHitBy:null);
+  if(!killer||!camp.buffType)return null;
+  if(camp.buffType==='blue')killer.buffBlueT=BUFF.duration;
+  else killer.buffRedT=BUFF.duration;
+  G.buffKills[camp.buffType][killer.team]++;
+  const col=camp.buffType==='blue'?0x2fa8ff:0xff3b30;
+  feed(`<span class="${killer.team?'r':'b'}">${cleanName(killer)}</span> nhận <b>${BUFF_NAME[camp.buffType]}</b> — ${BUFF_DESC[camp.buffType]} (${BUFF.duration}s)`);
+  logAnnouncement('buff-'+camp.buffType,
+    `${BUFF_NAME[camp.buffType]} → ${cleanName(killer)} (${TEAM_NAME[killer.team]})`,killer.team,cleanName(killer));
+  if(killer.isPlayer){
+    banner(`${BUFF_NAME[camp.buffType].toUpperCase()}! ${BUFF_DESC[camp.buffType]} (${BUFF.duration}s)`,
+      camp.buffType==='blue'?'#8fd0ff':'#ffb59a',2400,0.8);
+    sfx('level');
+  }
+  if(vfxOn()){
+    spawnPillar(killer.x,killer.z,col,2.0,11,.9,.45);
+    spawnShock(killer.x,killer.z,col,4.2,.7);
+    spawnParticles(killer.x,.4,killer.z,col,36,{speed:3.5,up:9,life:.95,grav:-1});
+    spawnFloater(killer.x,5.4,killer.z,BUFF_NAME[camp.buffType]+' '+BUFF.duration+'s',
+      camp.buffType==='blue'?'#8fd0ff':'#ffb59a',1.05);
+  }
+  return killer;
+}
 function killEntity(src,target){
   target.hp=0;target.alive=false;
   if(target===G.lockTarget||target===G.softTarget||target===G.hoverTarget){
@@ -1488,7 +1599,7 @@ function killEntity(src,target){
     updateTargetFrame();
   }
   if(target.isPlayer){G.lockTarget=null;G.softTarget=null;G.moveDest=null;updateTargetFrame();}
-  if(target.kind==='hero')target.recall=null;
+  if(target.kind==='hero'){target.recall=null;target.buffBlueT=0;target.buffRedT=0;} // V7: buffs lost on death
   if(target.kind==='hero'){
     target.deaths++;
     target.respawnT=6+target.level*1.6;
@@ -1527,12 +1638,14 @@ function killEntity(src,target){
       spawnFloater(target.x,3.2,target.z,'+'+target.gold+' 🪙','#ffe29a',.78);
     if(target.visual)scene.remove(target.visual);
   }else if(target.kind==='neutral'){
-    target.respawnT=target.big?DRAGON.respawn:55;
+    target.respawnT=target.big?DRAGON.respawn:target.buffType?BUFF.respawn:55;
     if(src&&src.kind==='hero'){
-      src.gold+=target.big?350:120;gainXp(src,target.big?320:150);
+      src.gold+=target.big?350:target.buffType?BUFF.gold:120;
+      gainXp(src,target.big?320:target.buffType?BUFF.xp:150);
       if(target.big)src.hp=Math.min(heroStats(src).maxHp,src.hp+420);
     }
     if(target.big)dragonSlain(src,target);
+    if(target.buffType)grantBuff(src,target);
     if(target.visual)target.visual.visible=false;
   }else if(target.kind==='tower'){
     if(src&&src.kind==='hero'){src.gold+=250;}
@@ -2112,6 +2225,33 @@ function botThink(h){
     if(enemyHero&&dist(h,enemyHero)<13)tryBotSkills(h,enemyHero);
     return;
   }
+  // 💙❤️ Jungle buffs (V7) — IDENTICAL code + thresholds for both
+  // teams. One designated bot per camp per team (same slots on
+  // both sides, color flipped by team for 180° map symmetry:
+  // top-lane bot takes the top-side camp, bot-lane bot the
+  // bot-side camp; captains
+  // Aria/Marlowe excluded like the dragon squad, so the human-vs-
+  // bot captain difference cannot skew it). Bots farm only their
+  // OWN side's camps, skip a buff they already carry, and the
+  // retreat / enemy-hero fight logic above still wins. Basic
+  // attacks only, same as the dragon contest.
+  {
+    const slot=G.heroes.filter(x=>x.team===h.team).indexOf(h);
+    // Rotational symmetry: the camp near the top lane belongs to the
+    // top-lane bot (slot 1) and the camp near the bot lane to the
+    // bot-lane bot (slot 3) — which color that is flips by team,
+    // because the camps mirror by 180° rotation, not by lane name.
+    const want=slot===1?(h.team?'blue':'red'):slot===3?(h.team?'red':'blue'):null;
+    if(want&&G.time>30){
+      const camp=G.neutrals.find(n=>n.buffType===want&&n.side===h.team&&n.alive);
+      const carried=want==='blue'?h.buffBlueT:h.buffRedT;
+      const hpNeed=G.time>360?0.75:0.55;   // late game: don't leave the team fight hurt
+      if(camp&&carried<=20&&hpFrac>hpNeed&&manaFrac>0.25&&dist(h,camp)<58
+         &&!(enemyHero&&dist(h,enemyHero)<12)){
+        b.attackTarget=camp;b.dest=null;return;
+      }
+    }
+  }
   // 🐉 Dragon contest (V6) — IDENTICAL code + thresholds for both
   // teams. Squad = heroes[1..3] of the bot's own team (3 bots);
   // captains (Aria the human, Marlowe the bot) are excluded on both
@@ -2133,11 +2273,12 @@ function botThink(h){
       }
     }
   }
-  // jungle snack when lane quiet and healthy (same rule both teams)
+  // jungle snack when lane quiet and healthy (same rule both teams;
+  // buff camps are handled by the designated-bot rule above)
   if(hpFrac>0.75&&G.time>90){
     let prey=null,pd=17;
     for(const n of G.neutrals){
-      if(!n.alive||n.big)continue;
+      if(!n.alive||n.big||n.buffType)continue;
       const d=dist(h,n);if(d<pd){pd=d;prey=n;}
     }
     if(prey&&minionsWithMe===0){b.attackTarget=prey;b.dest=null;return;}
@@ -2200,14 +2341,23 @@ function basicAttack(h,target){
   h.facing=Math.atan2(target.x-h.x,target.z-h.z);
   h.swingT=.32;
   if(h.visual)setAnim(h.visual,'Punch');
+  // ❤️ Bùa Đỏ (V7): +18% basic-attack damage, hits slow enemy
+  // heroes 25% for 1.2s — same for player and every bot.
+  const red=h.buffRedT>0;
+  const dmg=st.dmg*(red?BUFF.red.basicDmgMul:1);
   if(st.range>4.5){
     const a=h.facing;
     spawnProjectile(h,h.x,h.z,Math.sin(a),Math.cos(a),{
-      dmg:st.dmg,speed:30,range:st.range+4,color:h.def.color,radius:1.0,homing:target});
+      dmg,speed:30,range:st.range+4,color:red?0xff3b30:h.def.color,radius:1.0,homing:target,
+      slow:red?BUFF.red.slow:undefined,slowDur:red?BUFF.red.slowDur:undefined});
   }else{
-    spawnSlash(h.x,h.z,h.facing,h.def.color,2.9);
-    dealDamage(h,target,st.dmg);
-    impactFx(target.x,target.z,h.def.color,false);
+    spawnSlash(h.x,h.z,h.facing,red?0xff3b30:h.def.color,2.9);
+    dealDamage(h,target,dmg);
+    if(red&&target.alive&&target.kind==='hero'){
+      target.slowMul=Math.min(target.slowMul,1-BUFF.red.slow);
+      target.slowT=Math.max(target.slowT,BUFF.red.slowDur);
+    }
+    impactFx(target.x,target.z,red?0xff3b30:h.def.color,false);
   }
 }
 function updateHero(h,dt){
@@ -2217,7 +2367,7 @@ function updateHero(h,dt){
     h.respawnT-=dt;h.deadT+=dt;
     if(h.visual&&h.deadT>1.4)h.visual.visible=false;
     if(h.respawnT<=0){
-      h.alive=true;h.hp=st.maxHp;h.mana=st.maxMana;h.shield=0;
+      h.alive=true;h.hp=st.maxHp;h.mana=st.maxMana;h.shield=0;h.buffBlueT=0;h.buffRedT=0;
       h.x=BASE[h.team].x+(h.team?-9.5:9.5)+rand(-2.2,2.2);h.z=BASE[h.team].z+(h.team?9.5:-9.5)+rand(-2.2,2.2);
       h.bot.retreat=false;h.recentDamagers={};
       if(h.visual){h.visual.visible=true;setAnim(h.visual,'Idle');}
@@ -2243,6 +2393,13 @@ function updateHero(h,dt){
   if(h.stunT>0)h.stunT-=dt;
   if(h.shieldT>0){h.shieldT-=dt;if(h.shieldT<=0)h.shield=0;}
   if(h.buffSpdT>0){h.buffSpdT-=dt;if(h.buffSpdT<=0)h.buffSpdMul=1;}
+  // V7 jungle buff countdown — same duration for everyone
+  for(const key of['buffBlueT','buffRedT']){
+    if(h[key]>0){h[key]-=dt;
+      if(h[key]<=0){h[key]=0;
+        if(h.isPlayer){feed(`${key==='buffBlueT'?'💙 Bùa Xanh':'❤️ Bùa Đỏ'} của anh đã hết — quái bùa hồi sinh sau ${BUFF.respawn}s kể từ lúc hạ`);
+          if(vfxOn())spawnFloater(h.x,4.8,h.z,(key==='buffBlueT'?'💙':'❤️')+' HẾT BUFF','#c6d0ee',.9);}}}
+  }
   const spd=st.spd*h.slowMul*h.buffSpdMul;
   h.moveX=0;h.moveZ=0;
   if(h.recall){
@@ -2428,6 +2585,15 @@ function updateNeutral(n,dt){
     if(n.respawnT<=0){
       n.alive=true;n.hp=n.maxHp;n.x=n.homeX;n.z=n.homeZ;n.target=null;n.lastHitBy=null;n.recentDamagers={};
       if(n.visual)n.visual.visible=true;
+      if(n.buffType){
+        feed(`${BUFF_NAME[n.buffType]} đã hồi sinh ở rừng ${n.side?'đội Marlowe':'đội Aria'}!`);
+        logAnnouncement('buff-respawn',`${BUFF_NAME[n.buffType]} đã hồi sinh (rừng ${TEAM_NAME[n.side]})`,n.side,null);
+        if(vfxOn()){const col=n.buffType==='blue'?0x2fa8ff:0xff3b30;
+          spawnPillar(n.x,n.z,col,2.2,11,.9,.42);
+          spawnParticles(n.x,1.5,n.z,col,34,{speed:6,up:10,life:1.0,spread:1.2});
+          spawnFloater(n.x,5.6,n.z,BUFF_NAME[n.buffType]+' HỒI SINH!',
+            n.buffType==='blue'?'#8fd0ff':'#ffb59a',.95);}
+      }
       if(n.isDragon){
         const text='🐉 RỒNG NGUYÊN TỐ ĐÃ HỒI SINH Ở GIỮA BẢN ĐỒ!';
         banner(text,'#ffd76e',2600,0.95);
@@ -2729,8 +2895,9 @@ function renderScoreboard(){
         ?h.items.map(id=>`<span title="${ITEM_BY_ID[id].name}">${ITEM_BY_ID[id].icon}</span>`).join('')
         :'<span class="empty">chưa có đồ</span>';
       const dead=h.alive?'':` 💀 ${Math.ceil(h.respawnT)}s`;
+      const buffs=(h.buffBlueT>0?` 💙${Math.ceil(h.buffBlueT)}s`:'')+(h.buffRedT>0?` ❤️${Math.ceil(h.buffRedT)}s`:'');
       html+=`<div class="score-row${h.isPlayer?' me':''}${h.alive?'':' dead'}">`+
-        `<span class="who">${h.def.icon} ${h.name}${dead}<small>${h.def.name} • ${h.def.role}</small></span>`+
+        `<span class="who">${h.def.icon} ${h.name}${dead}${buffs}<small>${h.def.name} • ${h.def.role}</small></span>`+
         `<span class="num">${h.level}</span>`+
         `<span class="num">${h.kills}/${h.deaths}/${h.assists}</span>`+
         `<span class="goldc">🪙 ${Math.floor(h.gold)}</span>`+
@@ -2821,6 +2988,13 @@ function updateHUD(){
     db.style.display='block';
     db.textContent=`🐉 Buff Rồng: +12% dame • +8% tốc — còn ${Math.ceil(G.dragonBuff[0])}s`;
   }else db.style.display='none';
+  const bb=$('buffBlue'),br=$('buffRed');   // V7 buff pills + countdown
+  if(p.buffBlueT>0){bb.style.display='block';
+    bb.textContent=`💙 Bùa Xanh: −20% hồi chiêu • +mana — ${Math.ceil(p.buffBlueT)}s`;
+  }else bb.style.display='none';
+  if(p.buffRedT>0){br.style.display='block';
+    br.textContent=`❤️ Bùa Đỏ: +18% đánh thường, làm chậm — ${Math.ceil(p.buffRedT)}s`;
+  }else br.style.display='none';
   if($('scoreOverlay').style.display==='flex')renderScoreboard();
   const btns=[$('btnS1'),$('btnS2'),$('btnUlt')];
   for(let i=0;i<3;i++){
@@ -2864,6 +3038,21 @@ function drawMinimap(){
     g.fillStyle=team?'#ff5252':'#4da3ff';
     g.beginPath();g.arc(S(core.x),S(core.z),9,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  }
+  for(const n of G.neutrals){   // V7 buff camps: bright dot alive, dim + countdown while down
+    if(!n.buffType)continue;
+    const col=n.buffType==='blue'?'#2fa8ff':'#ff3b30';
+    if(n.alive){
+      g.fillStyle=col;g.beginPath();g.arc(S(n.x),S(n.z),8,0,7);g.fill();
+      g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+      g.fillStyle='#fff';g.font='900 10px sans-serif';g.textAlign='center';
+      g.fillText(n.buffType==='blue'?'X':'Đ',S(n.x),S(n.z)+3.5);
+    }else{
+      g.fillStyle='rgba(20,26,22,.75)';g.beginPath();g.arc(S(n.x),S(n.z),8,0,7);g.fill();
+      g.strokeStyle=col;g.lineWidth=1.5;g.stroke();
+      g.fillStyle=col;g.font='900 9px sans-serif';g.textAlign='center';
+      g.fillText(String(Math.ceil(n.respawnT)),S(n.x),S(n.z)+3.5);
+    }
   }
   {const dr=G.neutrals.find(n=>n.isDragon);
    if(dr&&dr.alive){
@@ -2949,6 +3138,17 @@ function syncVisuals(dt){
       const pr=1-Math.max(0,h.castPopT)/.3;
       h.visual.scale.setScalar(1.32*(1+Math.sin(pr*Math.PI)*.13));
     }else h.visual.scale.setScalar(1.32);
+    // V7 buff aura rings + sparkles (readable on any hero, both teams)
+    if(u.buffRingBlue){
+      const onB=h.alive&&h.buffBlueT>0,onR=h.alive&&h.buffRedT>0;
+      u.buffRingBlue.visible=onB;u.buffRingRed.visible=onR;
+      if(onB){const p=1+Math.sin(G.time*6)*.06;u.buffRingBlue.scale.set(p,p,1);
+        u.buffRingBlue.material.opacity=.8+Math.sin(G.time*6)*.2;
+        if(Math.random()<.35)spawnParticles(h.x,.4,h.z,0x2fa8ff,1,{speed:.8,up:3.2,life:.6,grav:-1,spread:1.1});}
+      if(onR){const p=1+Math.cos(G.time*6)*.06;u.buffRingRed.scale.set(p,p,1);
+        u.buffRingRed.material.opacity=.8+Math.cos(G.time*6)*.2;
+        if(Math.random()<.35)spawnParticles(h.x,.4,h.z,0xff3b30,1,{speed:.8,up:3.2,life:.6,grav:-1,spread:1.3});}
+    }
     if(h.alive&&h.buffSpdT>0&&moving&&Math.random()<.6)
       spawnParticles(h.x,.5,h.z,h.def.color,2,{speed:1,up:2.4,life:.45,grav:0});
     if(h.alive&&h.stunT>0){
@@ -3019,6 +3219,18 @@ function syncVisuals(dt){
     n.visual.position.set(n.x,Math.abs(Math.sin(G.time*5+n.homeX))*.12,n.z);
     applyFlash(n,dt);
     if(n.target)n.visual.rotation.y=Math.atan2(n.target.x-n.x,n.target.z-n.z)+Math.PI;
+    const nu=n.visual.userData;
+    if(nu.crystal){nu.crystal.rotation.y+=dt*2.4;
+      nu.crystal.position.y=3.55+Math.sin(G.time*3+n.homeX)*.22;}
+    if(nu.ring&&n.buffType){const p=1+Math.sin(G.time*4+n.homeX)*.05;nu.ring.scale.set(p,p,1);}
+    if(nu.hpC){const frac=n.hp/n.maxHp;
+      if(Math.abs(frac-nu.lastHpFrac)>.005){nu.lastHpFrac=frac;
+        const g=nu.hpC.getContext('2d');
+        g.clearRect(0,0,128,16);g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,0,128,16);
+        g.fillStyle=n.buffType==='blue'?'#2fa8ff':'#ff3b30';
+        g.fillRect(2,2,124*clamp(frac,0,1),12);
+        g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.strokeRect(1,1,126,14);
+        nu.hpTex.needsUpdate=true;}}
   }
   updateVfx(dt);
   updateTargetFx();
@@ -3115,11 +3327,16 @@ window.__MOBA={
       heroes:G.heroes.map(h=>({name:h.name,team:h.team,hero:h.def.name,level:h.level,
         kills:h.kills,deaths:h.deaths,assists:h.assists,streak:h.streak,bestStreak:h.bestStreak,gold:Math.floor(h.gold),alive:h.alive,
         items:[...h.items],recalling:!!h.recall,hp:Math.round(h.hp),
+        buffBlue:Math.round(h.buffBlueT*10)/10,buffRed:Math.round(h.buffRedT*10)/10,
         x:Math.round(h.x),z:Math.round(h.z)})),
       minions:G.minions.length,
       firstBloodDone:G.firstBloodDone,
       dragonBuff:G.dragonBuff.map(v=>Math.round(v*10)/10),
       dragonKills:[...G.dragonKills],
+      buffKills:{blue:[...G.buffKills.blue],red:[...G.buffKills.red]},
+      buffCamps:G.neutrals.filter(n=>n.buffType).map(n=>({buff:n.buffType,side:n.side,
+        alive:n.alive,hp:Math.round(n.hp),maxHp:n.maxHp,
+        respawnT:Math.round(n.respawnT*10)/10,x:n.x,z:n.z})),
       dragon:(()=>{const d=G.neutrals.find(n=>n.isDragon);
         return d?{alive:d.alive,hp:Math.round(d.hp),maxHp:d.maxHp,
           respawnT:Math.round(d.respawnT*10)/10,x:Math.round(d.x),z:Math.round(d.z)}:null;})(),
@@ -3140,10 +3357,12 @@ window.__MOBA={
     frameText:$('targetFrame').querySelector('.tname').textContent,
     hintVisible:$('targetHint').style.display!=='none'}),
   castSkill:(h,idx,aim)=>castSkill(h,idx,aim),
+  basicAttack:(h,t)=>basicAttack(h,t),grantBuff,
   recall:()=>startRecall(G.player),
   startRecall,buy:id=>buyItem(G.player,id),buyFor:(h,id)=>buyItem(h,id),
   toggleShop,toggleScoreboard,renderScoreboard,items:ITEMS,heroStats,damage:(s,t,a)=>dealDamage(s,t,a),
-  constants:{STREAK_WINDOW,DRAGON:{...DRAGON}},
+  constants:{STREAK_WINDOW,DRAGON:{...DRAGON},BUFF:JSON.parse(JSON.stringify(BUFF)),
+    BUFF_CAMPS:BUFF_CAMPS.map(c=>({...c}))},
   vfxCounts:()=>({effects:G.effects.length,projectiles:G.projectiles.length,
     floaters:floaterPool.filter(f=>f.sp.visible).length,
     flashes:flashPool.filter(f=>f.visible).length,
