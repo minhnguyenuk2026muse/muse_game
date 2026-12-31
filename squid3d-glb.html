@@ -794,7 +794,7 @@ const G={screen:'menu',round:0,alive:456,pot:0,timeLeft:0,holding:false,keys:{},
   camLook:new THREE.Vector3(0,2,0)};
 const msgEl=$('msg'),hintEl=$('hint'),overlay=$('overlay'),controlsEl=$('controls');
 function updateHUD(){
-  $('hRound').textContent=G.round?G.round+' / 6':'—';
+  $('hRound').textContent=G.round===7?'Mở màn':(G.round?G.round+' / 6':'—');
   $('hAlive').textContent=G.alive;
   $('hPot').textContent=fmtPot(G.pot);
   $('hTime').textContent=G.screen==='play'?Math.max(0,Math.ceil(G.timeLeft))+'s':'—';
@@ -823,6 +823,7 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowRight')bridgeJump(1);
   }
   if(G.screen==='play'&&G.round===3&&e.code==='Space'&&!e.repeat)tugTap();
+  if(G.screen==='play'&&G.round===7&&e.code==='Space'&&!e.repeat)ddakjiThrow();
   if(G.screen==='play'&&G.round===6){
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
     if(e.code==='Space'&&!e.repeat)finalShove(R6.player,R6.ai);
@@ -885,9 +886,9 @@ function muzzleFlash(pos){
 }
 /* ================= round groups ================= */
 const grpR1=new THREE.Group(),grpR2=new THREE.Group(),
-      grpTug=new THREE.Group(),grpR3=new THREE.Group(),grpR4=new THREE.Group(),grpR6=new THREE.Group();
-scene.add(grpR1,grpR2,grpTug,grpR3,grpR4,grpR6);
-function showGroup(g){[grpR1,grpR2,grpTug,grpR3,grpR4,grpR6].forEach(x=>x.visible=x===g);}
+      grpTug=new THREE.Group(),grpR3=new THREE.Group(),grpR4=new THREE.Group(),grpR6=new THREE.Group(),grpDdakji=new THREE.Group();
+scene.add(grpR1,grpR2,grpTug,grpR3,grpR4,grpR6,grpDdakji);
+function showGroup(g){[grpR1,grpR2,grpTug,grpR3,grpR4,grpR6,grpDdakji].forEach(x=>x.visible=x===g);}
 
 /* ================= ROUND 1 arena ================= */
 const TRACK_LEN=62,START_Z=31;
@@ -2593,6 +2594,293 @@ function updateR6(dt){
   finalBars();updateHUD();
 }
 
+
+/* ================= BONUS PROLOGUE: Ddakji (đập giấy tuyển mộ) =================
+   Recruitment trial from the show, played before Round 1. Bonus round:
+   nobody is eliminated, alive/pot untouched (456 / 0). Flip the recruiter's
+   blue tile twice to earn the ○△□ card; a miss earns a slap, like the show.
+   Timing skill: aim marker sweeps sinusoidally; flip if |aim|<=0.42, then
+   <=0.34 at higher sweep speed for the second flip. 60s, retry/skip on timeout. */
+const DDAK={player:null,recruiter:null,phase:'idle',phaseT:0,aimPhase:0,aim:0,
+  flips:0,attempts:0,slaps:0,throwFrom:new THREE.Vector3(),throwTo:new THREE.Vector3(),
+  flipOk:false,wobble:false,blueFlip:0,recoil:0};
+let ddakBlue,ddakRed,ddakMarker,ddakSweet;
+const ddakStatic=[];
+{
+  // subway platform floor
+  const floorTex=canvasTex(512,512,(g,w,h)=>{
+    g.fillStyle='#3d4450';g.fillRect(0,0,w,h);
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      g.fillStyle=(x+y)%2?'#454e5c':'#39414d';g.fillRect(x*64+2,y*64+2,60,60);}
+    g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=3;
+    for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();
+      g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}
+  });
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(5,3);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(38,22),
+    new THREE.MeshStandardMaterial({map:floorTex,roughness:.55,envMapIntensity:.5}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;grpDdakji.add(floor);
+  // yellow safety line
+  const yline=new THREE.Mesh(new THREE.PlaneGeometry(38,.55),
+    new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.7}));
+  yline.rotation.x=-Math.PI/2;yline.position.set(0,.015,6.4);grpDdakji.add(yline);
+  // back wall + sign
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(38,11),
+    new THREE.MeshStandardMaterial({color:0x2c3542,roughness:.9}));
+  wall.position.set(0,5.5,-8.5);wall.receiveShadow=true;grpDdakji.add(wall);
+  const signTex=canvasTex(1024,192,(g,w,h)=>{
+    g.fillStyle='#101826';g.fillRect(0,0,w,h);
+    g.strokeStyle='#ff4d7e';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);
+    g.fillStyle='#fff';g.font='bold 92px Arial';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('○  △  □   GA TÀU ĐIỆN',w/2,h/2+4);
+  });
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(15,2.8),
+    new THREE.MeshBasicMaterial({map:signTex}));
+  sign.position.set(0,5.55,-8.4);sign.scale.setScalar(.82);grpDdakji.add(sign);
+  // pillars + bench + hanging lamps
+  [-11,-5.5,5.5,11].forEach(x=>{
+    const pil=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,11,14),
+      new THREE.MeshStandardMaterial({color:0x59636f,roughness:.6,metalness:.25}));
+    pil.position.set(x,5.5,-6.8);pil.castShadow=true;grpDdakji.add(pil);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.5,14),
+      new THREE.MeshStandardMaterial({color:0xff2d6e,roughness:.6}));
+    band.position.set(x,3.1,-6.8);grpDdakji.add(band);
+  });
+  const bench=new THREE.Group();
+  for(let i=0;i<4;i++){const slat=new THREE.Mesh(new THREE.BoxGeometry(5.4,.12,.42),M.wood);
+    slat.position.set(0,.78,-.75+i*.5);slat.castShadow=true;bench.add(slat);}
+  [-2.3,2.3].forEach(x=>{const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.78,1.7),M.steel);
+    leg.position.set(x,.39,0);bench.add(leg);});
+  bench.position.set(-8.6,0,-5.2);grpDdakji.add(bench);
+  [-7,0,7].forEach(x=>{
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(3.4,.16,.7),
+      new THREE.MeshStandardMaterial({color:0x222831,emissive:0xfff3d6,emissiveIntensity:2.2}));
+    lamp.position.set(x,9.6,-1);grpDdakji.add(lamp);
+    const glow=glowSprite('rgba(255,246,220,1)','rgba(255,214,150,.45)',6,.55);
+    glow.position.set(x,9.4,-1);grpDdakji.add(glow);
+  });
+  const dl=new THREE.PointLight(0xffe9c4,220,55,1.9);dl.position.set(0,8.5,4);grpDdakji.add(dl);
+  // pink guard watching
+  const gd=makeGuard('triangle');gd.position.set(-6.4,0,-4.2);
+  gd.rotation.y=Math.atan2(-(0+6.4),-(0+4.2));grpDdakji.add(gd);
+  const gd2=makeGuard('circle');gd2.position.set(6.8,0,-4.6);
+  gd2.rotation.y=Math.atan2(-(0-6.8),-(0+4.6));grpDdakji.add(gd2);
+  // briefcase beside the recruiter
+  const bc=new THREE.Group();
+  const caseBody=new THREE.Mesh(new THREE.BoxGeometry(1.15,.85,.32),
+    new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.55}));
+  caseBody.position.y=.44;caseBody.castShadow=true;bc.add(caseBody);
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,18,Math.PI),M.black);
+  handle.position.y=.88;bc.add(handle);
+  const clasp=new THREE.Mesh(new THREE.BoxGeometry(.3,.14,.05),M.gold);
+  clasp.position.set(0,.62,.18);bc.add(clasp);
+  bc.position.set(4.6,0,-1.4);bc.rotation.y=-.5;grpDdakji.add(bc);
+  // folded paper tiles: blue = recruiter's (target), red = player's
+  function paperTile(topColor,underColor,size){
+    const side=new THREE.MeshStandardMaterial({color:0xf3ead8,roughness:.85});
+    const top=new THREE.MeshStandardMaterial({color:topColor,roughness:.8});
+    const under=new THREE.MeshStandardMaterial({color:underColor,roughness:.8});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(size,.13,size),
+      [side,side,top,under,side,side]);
+    m.castShadow=true;m.receiveShadow=true;
+    const fold=new THREE.Mesh(new THREE.BoxGeometry(size*1.02,.03,.09),side);
+    fold.position.y=.075;m.add(fold);
+    const fold2=fold.clone();fold2.rotation.y=Math.PI/2;m.add(fold2);
+    return m;
+  }
+  ddakBlue=paperTile(0x2456c8,0x9db9ee,1.6);
+  ddakBlue.position.set(0,.08,0);ddakBlue.rotation.y=Math.PI/4;grpDdakji.add(ddakBlue);
+  ddakRed=paperTile(0xd92338,0xf0a8ae,1.15);
+  ddakRed.position.set(-2.35,1.55,1.9);ddakRed.rotation.set(.5,.4,.2);grpDdakji.add(ddakRed);
+  // sweet-zone ring + sweeping aim marker over the blue tile
+  ddakSweet=new THREE.Mesh(new THREE.RingGeometry(1.28,1.5,48),
+    new THREE.MeshBasicMaterial({color:0x37d67a,side:THREE.DoubleSide,transparent:true,opacity:.9}));
+  ddakSweet.rotation.x=-Math.PI/2;ddakSweet.position.set(0,.05,0);grpDdakji.add(ddakSweet);
+  ddakMarker=new THREE.Mesh(new THREE.RingGeometry(.3,.44,32),
+    new THREE.MeshBasicMaterial({color:0xffd166,side:THREE.DoubleSide,transparent:true,opacity:.95}));
+  ddakMarker.rotation.x=-Math.PI/2;ddakMarker.position.set(0,.06,0);grpDdakji.add(ddakMarker);
+  ddakStatic.push(...grpDdakji.children);
+}
+function ddakjiIntro(){
+  G.screen='intro';G.round=7;G.holding=false;
+  showGroup(grpDdakji);
+  scene.background.set(0x141c26);scene.fog.color.set(0x141c26);
+  scene.fog.near=34;scene.fog.far=110;sun.intensity=.7;hemi.intensity=.6;
+  G.camPos.set(0,camera.aspect<0.75?11:7.6,camera.aspect<0.75?17:13);
+  G.camLook.set(0,1.1,-.6);
+  setControls('');hintEl.textContent='';
+  showOverlay('<h2>🎴 VÒNG MỞ MÀN — ĐẬP GIẤY DDAKJI</h2>'+
+    '<p>Ga tàu điện, một người đàn ông mặc vest chặn anh lại: <i>"Chơi đập giấy với tôi không? Lật được tấm giấy xanh của tôi thì nhận thẻ này."</i></p>'+
+    '<p>Đây là <b style="color:#ffd166">vòng bonus tuyển mộ</b> — thua không bị loại, chỉ ăn tát như trong phim. Lật úp tấm giấy xanh <b>2 lần</b> trong 60 giây để nhận thẻ ○△□ rồi vào vòng 1.</p>'+
+    '<p>🎮 Vòng ngắm vàng quét qua quét lại trên tấm giấy xanh — bấm <b>SPACE</b> hoặc nút <b>🎴 ĐẬP!</b> đúng lúc nó vào <b>vòng xanh ở giữa</b> để ném giấy đỏ. Lần lật thứ hai vòng ngắm quét nhanh hơn và vùng xanh hẹp lại.</p>'+
+    '<button class="btn" id="btnGo">🎴 CHƠI ĐẬP GIẤY</button>');
+  $('btnGo').onclick=startDdakji;
+  updateHUD();
+}
+function startDdakji(){
+  G.round=7;G.screen='play';G.timeLeft=60;G.elimThisRound=0;G.holding=false;
+  showGroup(grpDdakji);
+  scene.background.set(0x141c26);scene.fog.color.set(0x141c26);
+  scene.fog.near=34;scene.fog.far=110;sun.intensity=.7;hemi.intensity=.6;
+  clearGroupActors(grpDdakji,ddakStatic);
+  DDAK.player=makeContestant(456);DDAK.player.position.set(-3.3,0,2.7);
+  DDAK.player.rotation.y=Math.atan2(-(0+3.3),-(0-2.7));grpDdakji.add(DDAK.player);
+  DDAK.recruiter=makeContestant(0,{suit:0x27324a,skinTone:0xf2c49b});
+  const panels=[];DDAK.recruiter.traverse(o=>{
+    if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')panels.push(o);});
+  panels.forEach(o=>o.parent.remove(o)); // recruiter wears a suit, no number panel
+  DDAK.recruiter.position.set(3.3,0,-2.5);
+  DDAK.recruiter.rotation.y=Math.atan2(-(-3.3-3.3),-(2.7+2.5));grpDdakji.add(DDAK.recruiter);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,32),
+    new THREE.MeshBasicMaterial({color:0xffd166,side:THREE.DoubleSide,transparent:true,opacity:.95}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(-3.3,.05,2.7);grpDdakji.add(ring);
+  DDAK.phase='aim';DDAK.phaseT=0;DDAK.aimPhase=rand(0,6);DDAK.flips=0;
+  DDAK.attempts=0;DDAK.slaps=0;DDAK.blueFlip=0;DDAK.recoil=0;
+  ddakBlue.position.set(0,.08,0);ddakBlue.rotation.set(0,Math.PI/4,0);
+  ddakRed.position.set(-2.35,1.55,1.9);ddakRed.rotation.set(.5,.4,.2);ddakRed.visible=true;
+  ddakMarker.visible=true;ddakSweet.visible=true;
+  G.camPos.set(0,camera.aspect<0.75?11:7.6,camera.aspect<0.75?17:13);
+  G.camLook.set(0,1.1,-.6);
+  setControls('<button class="cbtn big" id="btnDdak">🎴 ĐẬP!</button>');
+  $('btnDdak').addEventListener('pointerdown',e=>{e.preventDefault();ddakjiThrow();});
+  $('progLab').textContent='🎯 Vòng ngắm — bấm khi vào giữa';
+  $('crackLab').textContent='🎴 Đã lật giấy xanh';
+  $('progBar').style.background='#ffd166';$('crackBar').style.background='#37d67a';
+  $('barWrap').style.display='block';$('barWrap').style.bottom='auto';
+  $('barWrap').style.top=innerWidth<560?'168px':'124px';
+  $('barWrap').style.width='min(560px,92vw)';
+  hintEl.style.bottom=innerWidth<560?'198px':'212px';
+  hintEl.textContent='SPACE hoặc nút ĐẬP! khi vòng ngắm vàng vào vòng xanh ở giữa. Lật giấy xanh 2 lần là nhận thẻ — hụt là ăn tát!';
+  overlay.style.display='none';
+  say('🎴 "Chơi đập giấy với tôi không?"',2.6);beep(392,.2,'triangle',.07);
+  ddakjiBars();updateHUD();
+}
+function ddakjiBars(){
+  $('progBar').style.width=((DDAK.aim+1)/2*100)+'%';
+  $('progPct').textContent=Math.abs(DDAK.aim)<=(DDAK.flips?0.34:0.42)?'🎯 GIỮA!':'';
+  $('crackBar').style.width=(DDAK.flips/2*100)+'%';
+  $('crackPct').textContent=DDAK.flips+' / 2';
+}
+function ddakjiThrow(){
+  if(G.screen!=='play'||G.round!==7||DDAK.phase!=='aim')return false;
+  DDAK.attempts++;
+  const thresh=DDAK.flips?0.34:0.42;
+  DDAK.flipOk=Math.abs(DDAK.aim)<=thresh;
+  DDAK.wobble=!DDAK.flipOk&&Math.abs(DDAK.aim)<=thresh+.22;
+  DDAK.throwFrom.copy(ddakRed.position);
+  DDAK.throwTo.set(DDAK.aim*1.9,.16,rand(-.25,.25));
+  DDAK.phase='throw';DDAK.phaseT=0;
+  ddakMarker.visible=false;
+  beep(660,.09,'square',.05);
+  return true;
+}
+function ddakjiResult(){
+  DDAK.phase='result';DDAK.phaseT=0;
+  if(DDAK.flipOk){
+    DDAK.flips++;DDAK.blueFlip=0;
+    say(DDAK.flips>=2?'🎴 LẬT ÚP RỒI!':'🎴 Lật được rồi! Còn 1 lần nữa!',2.2);
+    sfx.win();
+    spawnParticles(new THREE.Vector3(0,1,0),
+      [0x2456c8,0xffd166,0xffffff,0xff5c8f],46,{life:1.6,up:4,spread:3,grav:4.5,size:.15,opacity:.95});
+  }else{
+    DDAK.slaps++;DDAK.recoil=1;G.shake=Math.max(G.shake,.45);
+    say(DDAK.wobble?'👋 BỐP! Suýt lật được… ăn tát!':'👋 BỐP! Hụt rồi, ăn tát!',2.2);
+    beep(150,.16,'square',.1);setTimeout(()=>beep(90,.2,'sawtooth',.08),40);
+    spawnParticles(new THREE.Vector3(-3.3,2.2,2.7),
+      [0xff4040,0xffd166],18,{life:.8,up:1.6,spread:2.2,grav:3,size:.14,opacity:.95});
+    if(DDAK.recruiter.userData.isGLB&&DDAK.recruiter.userData.actions.Punch)
+      setGLBAnim(DDAK.recruiter,'Punch',0,0);
+  }
+  ddakjiBars();updateHUD();
+}
+function ddakjiEnd(won){
+  DDAK.phase='done';G.screen='clear';G.holding=false;
+  setControls('');hintEl.textContent='';$('barWrap').style.display='none';
+  if(won){
+    sfx.win();
+    spawnParticles(new THREE.Vector3(0,3.4,0),
+      [0xff5c8f,0xffd166,0x37d67a,0x40c4ff,0xffffff],130,
+      {life:2.6,up:5.5,spread:5,grav:4.2,size:.17,opacity:.95});
+    showOverlay('<h2>🎴 NHẬN THẺ ○ △ □!</h2>'+
+      '<p>Người đàn ông đưa anh tấm thẻ và mỉm cười: <i>"Hẹn gặp lại trong trò chơi."</i></p>'+
+      '<p>Anh lật giấy xanh 2 lần sau <b style="color:#ffd166">'+DDAK.attempts+' cú đập</b>, ăn <b style="color:#ff8fab">'+DDAK.slaps+' cái tát</b>. Vòng bonus không ai bị loại — 456 người vẫn nguyên vẹn, quỹ thưởng vẫn 0.</p>'+
+      '<button class="btn" id="btnNext">VÒNG 1 — ĐÈN ĐỎ ĐÈN XANH ▶</button>');
+  }else{
+    showOverlay('<h2>🎴 HẾT GIỜ ĐẬP GIẤY!</h2>'+
+      '<p>Má anh đỏ ửng sau <b style="color:#ff8fab">'+DDAK.slaps+' cái tát</b>, nhưng đây chỉ là vòng tuyển mộ — không bị loại đâu.</p>'+
+      '<button class="btn" id="btnRetryDdak">↻ ĐẬP LẠI</button>'+
+      '<br><button class="btn alt" id="btnSkipDdak">Bỏ qua, vào vòng 1 luôn ▶</button>');
+    $('btnRetryDdak').onclick=startDdakji;
+    $('btnSkipDdak').onclick=()=>roundIntro(1);
+  }
+  if(won)$('btnNext').onclick=()=>roundIntro(1);
+  updateHUD();
+}
+function updateDdakji(dt){
+  G.timeLeft-=dt;
+  const speed=Math.min(3.6,2.4+DDAK.flips*.7+DDAK.attempts*.04);
+  if(DDAK.phase==='aim'){
+    DDAK.aimPhase+=dt*speed;
+    DDAK.aim=Math.sin(DDAK.aimPhase);
+    ddakMarker.position.x=DDAK.aim*1.9;
+    const inZone=Math.abs(DDAK.aim)<=(DDAK.flips?0.34:0.42);
+    ddakMarker.material.color.set(inZone?0x37d67a:0xffd166);
+    const pulse=1+Math.sin(performance.now()*.008)*.12;
+    ddakSweet.scale.setScalar(pulse);
+    ddakRed.position.y=1.55+Math.sin(performance.now()*.004)*.07;
+    ddakRed.rotation.y+=dt*1.2;
+    ddakjiBars();
+  }else if(DDAK.phase==='throw'){
+    DDAK.phaseT+=dt;
+    const t=Math.min(1,DDAK.phaseT/.55);
+    ddakRed.position.lerpVectors(DDAK.throwFrom,DDAK.throwTo,t);
+    ddakRed.position.y+=Math.sin(t*Math.PI)*1.5;
+    ddakRed.rotation.x+=dt*16;ddakRed.rotation.z+=dt*9;
+    if(t>=1){
+      ddakRed.position.copy(DDAK.throwTo);
+      ddakRed.rotation.set(0,rand(0,3),0);
+      beep(220,.12,'square',.08);G.shake=Math.max(G.shake,.18);
+      spawnParticles(DDAK.throwTo,[0xd9c9a8,0xffffff],12,
+        {life:.7,up:1.4,spread:1.8,grav:3,size:.12,opacity:.8});
+      ddakjiResult();
+    }
+  }else if(DDAK.phase==='result'){
+    DDAK.phaseT+=dt;
+    if(DDAK.flipOk&&DDAK.blueFlip<1){
+      DDAK.blueFlip=Math.min(1,DDAK.blueFlip+dt*2.4);
+      const f=DDAK.blueFlip;
+      ddakBlue.rotation.x=f*Math.PI;
+      ddakBlue.position.y=.08+Math.sin(f*Math.PI)*.85;
+      ddakBlue.position.x=Math.sin(f*Math.PI)*.5;
+    }
+    if(DDAK.wobble&&DDAK.phaseT<.6){
+      ddakBlue.rotation.z=Math.sin(DDAK.phaseT*26)*.14*(1-DDAK.phaseT/.6);
+    }
+    if(DDAK.recoil>0){
+      DDAK.recoil=Math.max(0,DDAK.recoil-dt*2.2);
+      DDAK.player.rotation.z=Math.sin(DDAK.recoil*Math.PI)*.28;
+    }
+    if(DDAK.phaseT>1.15){
+      if(DDAK.flips>=2)return ddakjiEnd(true);
+      // reset tiles for the next attempt
+      ddakBlue.position.set(0,.08,0);ddakBlue.rotation.set(0,Math.PI/4,0);
+      ddakRed.position.set(-2.35,1.55,1.9);ddakRed.rotation.set(.5,.4,.2);
+      DDAK.player.rotation.z=0;
+      ddakMarker.visible=true;
+      DDAK.phase='aim';
+      say(DDAK.flips?'🎴 Lật thêm 1 lần nữa là nhận thẻ!':'🎴 Đập lại nào!',1.6);
+    }
+  }
+  if(DDAK.player)animateRunner(DDAK.player,dt,0,false);
+  if(DDAK.recruiter&&DDAK.phase!=='result')animateRunner(DDAK.recruiter,dt,0,false);
+  else if(DDAK.recruiter&&DDAK.recruiter.userData.isGLB)DDAK.recruiter.userData.mixer.update(dt);
+  G.camPos.lerp(new THREE.Vector3(Math.sin(performance.now()*.00025)*1.6,
+    camera.aspect<0.75?11:7.6,camera.aspect<0.75?17:13),Math.min(1,dt*2));
+  G.camLook.lerp(new THREE.Vector3(0,1.1,-.6),Math.min(1,dt*2));
+  updateHUD();
+  if(G.timeLeft<=0&&DDAK.phase!=='done')return ddakjiEnd(false);
+}
+
 /* ================= flow ================= */
 const ROUNDS=[
   {name:'VÒNG 1 — ĐÈN ĐỎ ĐÈN XANH',start:startR1,
@@ -2621,10 +2909,11 @@ function menu(){
     '<div class="shapes">○ △ □</div>'+
     '<h1>TRÒ CHƠI CON MỰC 3D GLB</h1>'+
     '<p>Bản thử nhân vật <b style="color:#ffd166">model GLB thật</b> (Animated Human by Quaternius, CC0) cho cả người chơi lẫn lính gác hồng, thay cho nhân vật hộp khối.</p>'+
-    '<p>456 người chơi. 6 trò chơi tuổi thơ, vòng cuối là sân mực chung kết. Mỗi người bị loại, quỹ thưởng tăng thêm <b>100 triệu won</b>.</p>'+
+    '<p>456 người chơi. Mở màn bằng vòng bonus <b style="color:#ffd166">đập giấy Ddakji</b> ở ga tàu điện, rồi 6 trò chơi tuổi thơ, vòng cuối là sân mực chung kết. Mỗi người bị loại, quỹ thưởng tăng thêm <b>100 triệu won</b>.</p>'+
     '<p>Bạn là người chơi số <b style="color:#ffd166">456</b>. Sống sót qua cả 6 vòng để ôm trọn quỹ thưởng!</p>'+
-    '<button class="btn" id="btnStart">▶ VÀO TRÒ CHƠI</button>');
-  $('btnStart').onclick=()=>roundIntro(1);
+    '<button class="btn" id="btnStart">🎴 VÀO TRÒ CHƠI — ĐẬP GIẤY TRƯỚC</button>'+ '<br><button class="btn alt" id="btnSkip">Bỏ qua mở màn, vào vòng 1 luôn</button>');
+  $('btnStart').onclick=ddakjiIntro;
+  $('btnSkip').onclick=()=>roundIntro(1);
   updateHUD();
 }
 function roundIntro(n){
@@ -2698,6 +2987,7 @@ function loop(ts){
     else if(G.round===4)updateR3(dt);
     else if(G.round===5)updateR4(dt);
     else if(G.round===6)updateR6(dt);
+    else if(G.round===7)updateDdakji(dt);
   }else if(G.screen==='menu'){
     const t=ts*.00012;
     G.camPos.lerp(new THREE.Vector3(Math.sin(t)*16,7.5,26),Math.min(1,dt*2));
@@ -2714,7 +3004,7 @@ function loop(ts){
   cloudGroup.visible=dayScene;sunSprite.visible=dayScene;
   const skyTarget=G.round===3?[0x2b3a67,0xd96c4f,0xf2c48d]:
     dayScene?[0x3f8fd2,0x9fd2f2,0xeaf6ff]:
-    (G.round===5||G.round===6?[0x050914,0x101c38,0x1c2c4e]:[0x141c2c,0x1e2a42,0x2a3852]);
+    (G.round===5||G.round===6?[0x050914,0x101c38,0x1c2c4e]:G.round===7?[0x0d1420,0x16202e,0x1e2c3a]:[0x141c2c,0x1e2a42,0x2a3852]);
   ['top','mid','bot'].forEach((k,i)=>{
     skyUni[k].value.lerp(new THREE.Color(skyTarget[i]),Math.min(1,dt*2.2));});
   const targetFov=(G.screen==='play'&&G.round===6&&camera.aspect<0.75)?68:
@@ -2739,7 +3029,7 @@ function loop(ts){
 }
 menu();
 requestAnimationFrame(loop);
-window.__squid3d={G,R1,R2,R_TUG,R3,R4,R6,FINAL,insideCourt,outwardDir,finalShove,finalEnd,updateR6,startR1,startR2,startTug,startR3,startR4,startR6,roundIntro,roundClear,menu,guardMixers,grpR1,grpR2,grpTug,grpR3,grpR4,grpR6};/* SQUID_FINAL_V1 prepared, not published */
+window.__squid3d={G,R1,R2,R_TUG,R3,R4,R6,DDAK,FINAL,insideCourt,outwardDir,finalShove,finalEnd,updateR6,startR1,startR2,startTug,startR3,startR4,startR6,ddakjiIntro,startDdakji,ddakjiThrow,updateDdakji,roundIntro,roundClear,menu,guardMixers,grpR1,grpR2,grpTug,grpR3,grpR4,grpR6,grpDdakji};/* SQUID_DDAKJI_V1 bonus prologue */
 </script>
 </body>
 </html>
