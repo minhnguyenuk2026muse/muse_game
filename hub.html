@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sảnh Game của Aria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e1a;color:#eef1ff}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(30px,6vw,52px);margin:6px 0 4px;letter-spacing:.5px}
+h1 span{background:linear-gradient(90deg,#ffd166,#ff5d8f,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#aab3d6;margin:0 0 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1px solid #333a5e;background:#151a30;color:#cfd6ff;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip.on{background:#ffd166;color:#191200;border-color:#ffd166;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1a2040,#12162b);border:1px solid #2b335c;border-radius:16px;padding:18px;transition:.15s}
+.card:hover{transform:translateY(-3px);border-color:#ffd166}
+.ico{font-size:34px}.card h2{margin:10px 0 6px;font-size:19px}.card p{margin:0;color:#aab3d6;font-size:14px;line-height:1.45}
+.tag{display:inline-block;margin-top:12px;font-size:12px;color:#ffd166;border:1px solid #5a4a1e;padding:3px 9px;border-radius:999px}
+.feat{grid-column:span 2;background:linear-gradient(140deg,#2a1450,#12162b 60%);border-color:#7c5cff}
+@media(max-width:560px){.feat{grid-column:span 1}}
+footer{color:#7780a8;font-size:13px;margin-top:28px}
+</style></head><body><div class="wrap">
+<h1>🎮 Sảnh Game của <span>Aria</span></h1>
+<p class="sub">12 game của anh ở một chỗ, bấm là chơi. Hai game mới nhất nằm trên cùng.</p>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+<footer>Aria vs Marlowe — chơi công bằng, không ai được buff ngầm 😤</footer>
+</div>
+<script>
+const B="https://minhnguyenuk2026muse.github.io/muse_game/";
+const G=[
+["⚔️","Đấu Trường Aria — MOBA 5v5","moba.html","Chọn tướng, đi 3 đường, ăn Rồng với bùa xanh/đỏ, phá nhà chính đội Marlowe.","MOBA",1],
+["🦑","Trò Chơi Con Mực 3D","squid3d-glb.html","456 vào 6 vòng sinh tồn: Đập Giấy, Đèn Đỏ Đèn Xanh, Kéo Co, Cầu Kính…","Sinh tồn",1],
+["🐵","Hắc Thần Thoại: Ngộ Không","wukong.html","Boss-rush: hạ từng con quái, sau mỗi boss hồi đầy máu và hồ lô.","Hành động"],
+["🌙","Đêm Săn Quái — Aria Survivor","survivor.html","Sống sót giữa bầy quái, lên cấp chọn chiêu, càng lâu càng đông.","Sinh tồn"],
+["🏝️","Đế Chế Đảo — Aria vs Marlowe","ikariam.html","Xây đảo, đóng quân, cướp đất của Marlowe. Hai bên xuất phát bằng nhau.","Chiến thuật"],
+["🏯","Tam Quốc Chí — Aria vs Marlowe","tamquoc.html","Chiêu mộ Quan Vũ, Lữ Bố, Tào Tháo… chiếm Hứa Xương là thắng.","Chiến thuật"],
+["🐉","Thao Thiết — Đấu Trường Đồng","", "Chiến binh đấu boss Thao Thiết trong đấu trường đá và đồng.","Hành động"],
+["🔫","Contra — Rừng Xanh","contra.html","Chạy và bắn xuyên rừng kiểu Contra cổ điển.","Hành động"],
+["🎵","Nhịp Đập Neon — Aria Dash","dash.html","Nhảy theo nhịp, né gai, về đích không vỡ hình.","Nhịp điệu"],
+["🌾","Nông Trại Vui Vẻ","farm.html","Trồng cây, tưới nước, nuôi thú, thu hoạch bán lấy tiền mua hạt.","Thư giãn"],
+["🦑","Trò Chơi Con Mực (bản 2D)","squid.html","Bản đầu tiên 4 vòng, nhẹ máy, chơi nhanh.","Sinh tồn"],
+["🎲","Trò Chơi Con Mực 3D (bản trước)","squid3d.html","Bản 3D trước khi có model GLB, giữ lại để so sánh.","Sinh tồn"]];
+const cats=["Tất cả",...new Set(G.map(g=>g[4]))];
+const chips=document.getElementById('chips'),grid=document.getElementById('grid');
+function show(c){grid.innerHTML=G.filter(g=>c==="Tất cả"||g[4]===c).map(g=>
+`<a class="card${g[5]?' feat':''}" href="${B}${g[2]}"><div class="ico">${g[0]}</div><h2>${g[1]}</h2><p>${g[3]}</p><span class="tag">${g[4]}</span></a>`).join('');
+[...chips.children].forEach(b=>b.classList.toggle('on',b.textContent===c));}
+cats.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>show(c);chips.appendChild(b);});
+show("Tất cả");
+</script></body></html>
